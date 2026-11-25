@@ -24,8 +24,7 @@ tar -xzf "$archive" --no-same-owner -C "$target"
 chmod -R a+rX "$target"
 test -s "$target/index.html"
 test -s "$target/en/index.html"
-test -s "$target/assets/v2/wechat-group-3.png"
-test -s "$target/assets/v2/wechat-group-3-code.png"
+test -s "$target/assets/v2/wechat-personal.jpg"
 test -s "$target/assets/v2/promo-poster.webp"
 (cd "$target" && sha256sum --check --status SHA256SUMS)
 # Keep content-addressed assets usable for visitors with an already open old page.
@@ -52,16 +51,34 @@ for page in / /en/; do
   # A graceful reload can briefly serve a request from the preceding worker.
   for attempt in {1..10}; do
     body="$(curl -fsS --max-time 20 --resolve zerowallscience.org:443:127.0.0.1 "https://zerowallscience.org$page")"
-    [[ "$body" == *'/assets/v2/wechat-group-3-code.png'* ]] && break
+    [[ "$body" == *'/assets/v2/wechat-personal.jpg'* ]] && break
     sleep 1
   done
-  [[ "$body" == *'id="community"'* && "$body" == *'/assets/v2/wechat-group-3-code.png'* ]]
+  [[ "$body" == *'id="community"'* && "$body" == *'/assets/v2/wechat-personal.jpg'* ]]
   [[ "$body" == *'id="film"'* && "$body" == *'https://zerowall.chengxunkeji.cn/webfiles/zerowallsciencevideo.mp4'* ]]
   [[ "$body" != *'film-caption'* && "$body" != *'ppt-sample-link'* ]]
 done
-curl -fsS --max-time 20 http://127.0.0.1:13001/api/health >/dev/null
-curl -fsS --max-time 20 --resolve zerowallscience.org:443:127.0.0.1 https://zerowallscience.org/docs/ >/dev/null
-curl -fsS --max-time 20 --resolve zerowallscience.org:443:127.0.0.1 https://zerowallscience.org/admin/ >/dev/null
+assert_health_json() {
+  python3 -c 'import json,sys; p=json.load(sys.stdin); assert p.get("status")=="ok" and p.get("service")=="nowen-note", "Unexpected docs health response"'
+}
+curl -fsS --max-time 20 http://127.0.0.1:13001/api/health | assert_health_json
+# A static fallback can return 200 for broken API/docs routes. Verify response content
+# through both the strict-TLS origin and the real public DNS/edge path.
+for scope in origin public; do
+  resolve_args=()
+  if [[ "$scope" == origin ]]; then
+    resolve_args=(--resolve zerowallscience.org:443:127.0.0.1)
+  fi
+  curl -fsS --max-time 20 "${resolve_args[@]}" https://zerowallscience.org/api/health | assert_health_json
+  home="$(curl -fsS --max-time 20 "${resolve_args[@]}" https://zerowallscience.org/)"
+  [[ "$home" == *'/assets/v2/wechat-personal.jpg'* ]]
+  for route in /docs/ /admin/; do
+    response="$(curl -fsS --max-time 20 "${resolve_args[@]}" "https://zerowallscience.org$route")"
+    [[ "$response" == *'<html'* && "$response" != "$home" ]]
+  done
+  english="$(curl -fsS --max-time 20 "${resolve_args[@]}" https://zerowallscience.org/en/)"
+  [[ "$english" == *'<html lang="en">'* && "$english" == *'/assets/v2/wechat-personal.jpg'* ]]
+done
 [[ "$nginx_before" == "$(sha256sum /etc/nginx/conf.d/zerowallscience-web.*.conf)" ]]
 trap - ERR
 printf '{"revision":"%s","release":"releases/%s","previousRelease":"%s","nginxChanged":false,"docsRestarted":false}\n' "$revision" "$release" "$old_release"
