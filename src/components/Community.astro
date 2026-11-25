@@ -4,7 +4,7 @@ import type { SiteCopy } from '../content/site';
 interface Props { t: SiteCopy; }
 const { t } = Astro.props;
 const copy = t.community;
-const original = '/assets/v2/wechat-group-3.png';
+const qrSrc = '/assets/v2/wechat-personal.jpg';
 ---
 <section class="community-section section-pad" id="community" aria-labelledby="community-heading">
   <div class="community-layout shell">
@@ -14,15 +14,15 @@ const original = '/assets/v2/wechat-group-3.png';
       <p class="community-description">{copy.description}</p>
       <ul class="community-topics" aria-label={copy.topicsLabel}>{copy.topics.map(topic => <li>{topic}</li>)}</ul>
       <div class="community-actions">
-        <a class="button button-secondary" href={original} data-zoom data-zoom-kind="qr" data-zoom-label={copy.preview} aria-haspopup="dialog">{copy.enlarge}<Icon name="plus" size={18} /></a>
-        <a class="text-link" href={original} download="ZeroWallScience-WeChat-Group-3.png">{copy.save}<Icon name="download" size={18} /></a>
+        <a class="button button-secondary" href={qrSrc} data-zoom data-zoom-kind="qr" data-zoom-label={copy.preview} aria-haspopup="dialog">{copy.enlarge}<Icon name="plus" size={18} /></a>
+        <a class="text-link" href={qrSrc} download="ZeroWallScience-WeChat.jpg">{copy.save}<Icon name="download" size={18} /></a>
       </div>
       <p class="community-instructions">{copy.instructions} <a href="https://zerowallscience.org/docs/" target="_blank" rel="noreferrer">{t.docs}<Icon name="external" size={13} /></a></p>
     </div>
     <figure class="community-qr">
-      <figcaption><strong>{copy.scan}</strong><span>{copy.validUntil}<time datetime="2026-11-22">{copy.date}</time></span></figcaption>
-      <div class="community-group"><span class="status-dot" aria-hidden="true"></span><span>{copy.group}</span><span class="community-group-badge">{copy.groupNumber}</span></div>
-      <a class="community-code" href={original} data-zoom data-zoom-kind="qr" data-zoom-label={copy.preview} aria-label={copy.enlarge} aria-haspopup="dialog"><img src="/assets/v2/wechat-group-3-code.png" alt={copy.alt} width="320" height="320" loading="lazy" /></a>
+      <figcaption><strong>{copy.scan}</strong><span>{copy.sub}</span></figcaption>
+      <div class="community-group"><span class="status-dot" aria-hidden="true"></span><span>{copy.group}</span></div>
+      <a class="community-code" href={qrSrc} data-zoom data-zoom-kind="qr" data-zoom-label={copy.preview} aria-label={copy.enlarge} aria-haspopup="dialog"><img src={qrSrc} alt={copy.alt} width="320" height="320" loading="lazy" /></a>
     </figure>
   </div>
 </section>
