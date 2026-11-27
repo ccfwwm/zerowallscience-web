@@ -207,12 +207,6 @@
       "usages": [
         {
           "path": "/assets/v2/app-workspace.webp",
-          "alt": "ZeroWall Science 8.4.0 科研工具界面，包含显微图像、病理切片和分子结构查看入口",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/app-workspace.webp",
           "alt": "ZeroWall Science 9.1.13 科研工作台界面",
           "language": "zh-CN",
           "page": "/"
@@ -222,12 +216,6 @@
           "alt": "",
           "language": "zh-CN",
           "page": "/"
-        },
-        {
-          "path": "/assets/v2/app-workspace.webp",
-          "alt": "ZeroWall Science 8.4.0 research tools: microscopy, histology and molecular viewers",
-          "language": "en",
-          "page": "/en/"
         },
         {
           "path": "/assets/v2/app-workspace.webp",

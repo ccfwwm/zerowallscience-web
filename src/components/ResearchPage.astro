@@ -6,6 +6,7 @@ import DownloadLink from './DownloadLink.astro';
 import FeatureVisual from './FeatureVisual.astro';
 import Community from './Community.astro';
 import PromoVideo from './PromoVideo.astro';
+import V3Intro from './V3Intro.astro';
 import { release, releaseSize } from '../lib/release';
 import type { SiteCopy } from '../content/site';
 interface Props { t: SiteCopy; lang: 'en' | 'zh'; }
@@ -14,23 +15,7 @@ const { t, lang } = Astro.props;
 <Base title={t.meta.title} description={t.meta.description} lang={lang}>
   <Nav lang={lang} t={t} />
   <main id="main">
-    <section class="hero" id="top">
-      <div class="hero-inner shell">
-        <div class="hero-copy">
-          <p class="eyebrow hero-eyebrow"><span class="status-dot"></span>{t.hero.eyebrow}</p>
-          <h1>{t.hero.line1}<br /><span>{t.hero.line2}</span></h1>
-          <p class="hero-sub">{t.hero.sub}</p>
-          <div class="hero-actions"><DownloadLink label={t.download} /><a class="text-link" href="#film">{lang === 'zh' ? '看看它如何工作' : 'See it in action'}<Icon name="arrow" size={16} /></a></div>
-          <p class="hero-release"><span data-release-version>v{release.version}</span><span>{t.hero.platform}</span></p>
-        </div>
-        <figure class="hero-device">
-          <a class="hero-workspace" href="/assets/v2/app-workspace.webp" data-zoom data-zoom-label={t.realUI} aria-label={t.preview}>
-            <div class="hero-window-bar" aria-hidden="true"><i></i><i></i><i></i><span>ZeroWall Science / Research workspace</span><Icon name="plus" size={12} /></div>
-            <img src="/assets/v2/app-workspace.webp" width="1440" height="900" alt={lang === 'zh' ? 'ZeroWall Science 8.4.0 科研工具界面，包含显微图像、病理切片和分子结构查看入口' : 'ZeroWall Science 8.4.0 research tools: microscopy, histology and molecular viewers'} fetchpriority="high" />
-          </a>
-        </figure>
-      </div>
-    </section>
+    <V3Intro t={t} lang={lang} />
     <PromoVideo t={t} />
     <section class="research-intro shell" aria-labelledby="research-heading"><p class="eyebrow">RESEARCH, WITHOUT WALLS</p><h2 id="research-heading">{lang === 'zh' ? '一个科研工作台，' : 'One research workspace.'}<br class="mobile-break" />{lang === 'zh' ? '五种核心能力。' : ' Five core capabilities.'}</h2><p>{t.storyLabel}</p><nav class="story-index" aria-label={lang === 'zh' ? '科研能力章节' : 'Research chapters'}>{t.nav.map((label, i) => <a href={`#${t.features[i].id}`} data-story-link={i}><span>0{i + 1}</span>{label}<Icon name="down" size={15} /></a>)}</nav></section>
     <section class="research-story" aria-label={t.storyLabel} data-story>

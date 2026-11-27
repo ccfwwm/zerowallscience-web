@@ -105,7 +105,7 @@ try {
   assert.equal(await page.locator('.capture-link').evaluate(n => n === document.activeElement), true);
   report.interactions.push('direct hash, history back, medical keyboard tabs, PPTX object selection, dialog Escape and focus return');
   const appearance = await page.evaluate(() => ({ background: getComputedStyle(document.body).backgroundColor, primary: getComputedStyle(document.querySelector('.hero .button-primary')).backgroundColor, radius: getComputedStyle(document.querySelector('.hero .button-primary')).borderRadius }));
-  assert.deepEqual(appearance, { background: 'rgb(243, 247, 245)', primary: 'rgb(36, 114, 99)', radius: '12px' });
+  assert.deepEqual(appearance, { background: 'rgb(11, 21, 38)', primary: 'rgb(0, 229, 200)', radius: '10px' });
   for (const lang of ['zh', 'en']) {
     const zoom = await browser.newPage({ viewport: { width: 1440, height: 960 } });
     await zoom.goto(base + (lang === 'en' ? '/en/' : '/'));
@@ -159,7 +159,7 @@ try {
   await mobile.goto(`${base}/#presentation`); await mobile.locator('[data-ppt-page="2"]').click(); await mobile.locator('[data-ppt-mode="objects"]').click();
   await mobile.locator('.visual-presentation').scrollIntoViewIfNeeded(); await mobile.screenshot({ path: join(out, 'mobile-editable-objects.png') });
   const allAssets = await mobile.locator('img[src]').evaluateAll(nodes => { nodes.forEach(n => n.loading = 'eager'); return nodes.map(n => n.getAttribute('src')); });
-  assert(allAssets.every(path => path.startsWith('/assets/v2/')), 'no legacy visible image paths');
+  assert(allAssets.every(path => path.startsWith('/assets/v2/') || path.startsWith('/assets/v3/')), 'no legacy visible image paths');
   for (const path of new Set(allAssets)) assert.equal((await mobile.request.get(base + path)).status(), 200, path);
   report.interactions.push('mobile keyboard menu, medical switch, editable modes; every image path new and returns HTTP 200');
   await mobile.close();

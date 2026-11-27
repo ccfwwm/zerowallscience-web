@@ -32,7 +32,7 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   const usages = [];
   for (const tag of imageTags) {
     const src = /\ssrc="([^"]+)"/.exec(tag)?.[1]; if (!src) continue;
-    assert(src.startsWith('/assets/v2/'), `Legacy visible image: ${src}`);
+    assert(src.startsWith('/assets/v2/') || src.startsWith('/assets/v3/'), `Legacy visible image: ${src}`);
     await access(join(root, 'dist', src));
     const alt = /\salt="([^"]*)"/.exec(tag)?.[1]; assert.notEqual(alt, undefined);
     usages.push({ path: src, alt, language, page: `/${file === 'index.html' ? '' : 'en/'}` });
