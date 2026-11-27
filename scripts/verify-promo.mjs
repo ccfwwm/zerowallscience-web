@@ -13,7 +13,7 @@ try {
   for (const lang of ['zh', 'en']) for (const width of [1440, 1280, 768, 390]) {
     const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : 960 } });
     let videoRequests = 0;
-    page.on('request', request => { if (request.url().endsWith('/zerowallsciencevideo.mp4')) videoRequests++; });
+    page.on('request', request => { if (request.url().endsWith('/zerowall-promo.mp4')) videoRequests++; });
     page.on('pageerror', error => report.errors.push(`${lang}/${width}: ${error.message}`));
     page.on('console', message => { if (message.type() === 'error') report.errors.push(`${lang}/${width}: ${message.text()}`); });
     await page.goto(`${base}${lang === 'en' ? '/en/' : '/'}?video-check=${width}`);
@@ -54,7 +54,7 @@ try {
       await playPage.keyboard.press('Enter');
       await playPage.waitForFunction(() => { const v = document.querySelector('video'); return !v.paused && v.currentTime > .3 && v.readyState >= 2; }, null, { timeout: 45000 });
       const playback = await playPage.locator('video').evaluate(video => ({ width: video.videoWidth, height: video.videoHeight, duration: video.duration, controls: video.controls, inline: video.playsInline, time: video.currentTime }));
-      assert.equal(playback.width, 2560); assert.equal(playback.height, 1440); assert(playback.duration > 15 && playback.duration < 16);
+      assert.equal(playback.width, 1920); assert.equal(playback.height, 1080); assert(playback.duration > 59 && playback.duration < 60);
       assert(playback.controls && playback.inline);
       assert.equal(await playPage.locator('[data-video-play]').isVisible(), false);
       assert.equal(await playPage.locator('video').evaluate(video => video === document.activeElement), true, 'Keyboard focus transfers to video');
@@ -78,13 +78,13 @@ try {
   assert.equal(await noJs.locator('[data-video-play]').isVisible(), false);
   report.noJavaScriptNativeControls = true; await noJs.close();
   const failure = await browser.newPage();
-  await failure.route('**/zerowallsciencevideo.mp4', route => route.fulfill({ status: 503, body: '' }));
+  await failure.route('**/zerowall-promo.mp4', route => route.fulfill({ status: 503, body: '' }));
   await failure.goto(base + '/#film');
   await failure.locator('[data-video-play]').waitFor({ state: 'visible' });
   await failure.locator('[data-video-play]').click();
   await failure.locator('[data-video-error]').waitFor({ state: 'visible' });
   assert.equal(await failure.locator('[data-video-play]').isEnabled(), true);
-  await failure.unroute('**/zerowallsciencevideo.mp4');
+  await failure.unroute('**/zerowall-promo.mp4');
   await failure.locator('[data-video-play]').click();
   await failure.waitForFunction(() => { const video = document.querySelector('video'); return !video.paused && video.currentTime > .3; }, null, { timeout: 30000 });
   report.failureRetryAndOriginalLink = true; await failure.close();

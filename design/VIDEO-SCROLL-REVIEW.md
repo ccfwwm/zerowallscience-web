@@ -1,3 +1,5 @@
+> 历史记录（2026-11 已替换）：下文的旧视频源与 v2 封面已停用，现用 /assets/v3/video/zerowall-promo.mp4 与 zerowall-promo-poster.webp；下文提到的 video/source.json 已删除。
+
 # 宣传片与滚动优化 · 2026-10-19
 
 用户原视频位于 https://zerowall.chengxunkeji.cn/webfiles/zerowallsciencevideo.mp4。首页和英文页共用播放器，放在首屏之后、五项科研能力之前，首屏提供观看锚点。原视频为 2560×1440、15.084 秒，保留原有音轨和内嵌字幕，不重新编码；封面取自 1.7 秒，来源和哈希见 `video/source.json`。

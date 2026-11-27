@@ -25,7 +25,8 @@ chmod -R a+rX "$target"
 test -s "$target/index.html"
 test -s "$target/en/index.html"
 test -s "$target/assets/v2/wechat-personal.jpg"
-test -s "$target/assets/v2/promo-poster.webp"
+test -s "$target/assets/v3/video/zerowall-promo-poster.webp"
+test -s "$target/assets/v3/video/zerowall-promo.mp4"
 (cd "$target" && sha256sum --check --status SHA256SUMS)
 # Keep content-addressed assets usable for visitors with an already open old page.
 if test -d "$web/$old_release/_astro"; then
@@ -55,7 +56,7 @@ for page in / /en/; do
     sleep 1
   done
   [[ "$body" == *'id="community"'* && "$body" == *'/assets/v2/wechat-personal.jpg'* ]]
-  [[ "$body" == *'id="film"'* && "$body" == *'https://zerowall.chengxunkeji.cn/webfiles/zerowallsciencevideo.mp4'* ]]
+  [[ "$body" == *'id="film"'* && "$body" == *'/assets/v3/video/zerowall-promo.mp4'* ]]
   [[ "$body" != *'film-caption'* && "$body" != *'ppt-sample-link'* ]]
 done
 assert_health_json() {

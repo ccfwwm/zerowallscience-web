@@ -4,13 +4,13 @@ import type { SiteCopy } from '../content/site';
 interface Props { t: SiteCopy; }
 const { t } = Astro.props;
 const copy = t.film;
-const source = 'https://zerowall.chengxunkeji.cn/webfiles/zerowallsciencevideo.mp4';
+const source = '/assets/v3/video/zerowall-promo.mp4';
 ---
 <section class="film-section" id="film" aria-labelledby="film-heading">
   <div class="shell">
     <div class="film-heading"><div><p class="eyebrow">{copy.eyebrow}</p><h2 id="film-heading">{copy.title}</h2></div><p>{copy.description}</p></div>
     <div class="film-player" data-promo-player data-loading-label={copy.loading} data-play-label={copy.play}>
-      <video class="film-video" data-promo-video controls playsinline preload="none" poster="/assets/v2/promo-poster.webp" width="2560" height="1440" aria-label={copy.label} tabindex="0">
+      <video class="film-video" data-promo-video controls playsinline preload="none" poster="/assets/v3/video/zerowall-promo-poster.webp" width="1920" height="1080" aria-label={copy.label} tabindex="0">
         <source src={source} type="video/mp4" />
         <p><a href={source}>{copy.fallback}</a></p>
       </video>
