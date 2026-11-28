@@ -55,7 +55,7 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 .skip-link { position: fixed; left: 20px; top: -100px; background: var(--accent-soft); color: var(--fg); padding: 10px 20px; z-index: 200; }
 .skip-link:focus { top: 10px; }
 
-.site-header { position: fixed; inset: 0 0 auto; height: var(--nav); z-index: 100; border-bottom: 1px solid var(--line); background: rgba(11,21,38,.78); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); }
+.site-header { position: fixed; inset: 0 0 auto; height: var(--nav); z-index: 100; border-bottom: 1px solid var(--line); background: rgba(11,21,38,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .site-nav { height: 100%; display: flex; align-items: center; gap: 20px; }
 .brand { display: inline-flex; align-items: center; gap: 9px; font-family: var(--font-brand); font-size: 19px; letter-spacing: -.05em; font-weight: 800; white-space: nowrap; color: var(--fg); }
 .brand img { flex-shrink: 0; border-radius: 7px; }
@@ -128,16 +128,6 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 .section-heading { max-width: 850px; }
 .section-heading h2 { font-size: clamp(32px, 3.4vw, 46px); line-height: 1.25; margin: 18px 0 20px; }
 .section-heading > p:last-child { font-size: 17px; color: var(--muted); line-height: 1.8; }
-.workflow-section { border-top: 1px solid var(--line); background: #16253F; }
-.workflow-path { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 50px 0 0; position: relative; }
-.workflow-track { position: absolute; top: 48px; left: 0; width: 75%; height: 2px; background: #2E4263; }
-.workflow-progress { display: block; height: 100%; background: #00E5C8; transform-origin: left; }
-.workflow-path article { position: relative; }
-.workflow-number { font-family: var(--font-body); font-size: 12px; font-weight: 500; color: var(--muted); }
-.workflow-marker { height: 28px; position: relative; margin-bottom: 25px; }
-.workflow-marker i { position: absolute; width: 10px; height: 10px; background: var(--accent-soft); border: 2px solid #00E5C8; border-radius: 50%; bottom: 0; left: 0; }
-.workflow-path h3 { font-size: 24px; margin-bottom: 10px; }
-.workflow-path p { font-size: 15px; color: var(--muted); padding-right: 28px; line-height: 1.8; }
 .creative-section { border-top: 1px solid var(--line); }
 .creative-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 42px; }
 .creative-card { border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
@@ -275,14 +265,6 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
   .section-pad { padding-block: 54px; }
   .section-heading h2 { font-size: 32px; }
   .section-heading > p:last-child { font-size: 16px; }
-  .workflow-path { grid-template-columns: 1fr; gap: 28px; margin-top: 36px; }
-  .workflow-path article { padding-left: 44px; }
-  .workflow-number { position: absolute; left: 0; top: 4px; }
-  .workflow-marker { display: none; }
-  .workflow-track { left: 11px; top: 28px; bottom: 45px; width: 2px; height: auto; }
-  .workflow-progress { width: 100%; transform-origin: top; }
-  .workflow-path h3 { font-size: 22px; margin-bottom: 5px; }
-  .workflow-path p { font-size: 15px; padding: 0; }
   .creative-grid { grid-template-columns: 1fr; gap: 22px; margin-top: 30px; }
   .creative-image, .media-demo { height: 270px; }
   .media-demo { padding: 26px 18px; }
@@ -312,5 +294,4 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   [data-reveal] { opacity: 1 !important; transform: none !important; }
-  .workflow-progress { transform: none !important; }
 }

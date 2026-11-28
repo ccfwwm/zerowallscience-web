@@ -29,7 +29,7 @@ function initHero(reduced: boolean) {
 
   function layout() {
     const r = cv!.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     W = r.width; H = r.height;
     cv!.width = Math.round(W * dpr); cv!.height = Math.round(H * dpr);
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -152,35 +152,41 @@ function initFlow(reduced: boolean) {
   const colors = ['--amber', '--amber', '--cyan', '--violet', '--coral', '--merge'];
   const mq = matchMedia('(max-width: 900px)');
   const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav')) || 68;
-  let current = -1;
+  let current = -1, trackTop = 0, span = 1, ticking = false;
   const activate = (i: number) => {
     if (i === current) return; current = i;
     panes.forEach((p, n) => p.classList.toggle('is-active', n === i));
     btns.forEach((b, n) => n === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
     stage.style.setProperty('--c', `var(${colors[i]})`);
   };
-  const onScroll = () => {
-    if (mq.matches) return;
-    const r = track.getBoundingClientRect();
-    const span = r.height - (innerHeight - navH());
-    const p = Math.min(1, Math.max(0, -r.top / span));
-    activate(Math.min(panes.length - 1, Math.floor(p * panes.length)));
-    const railH = (fill.parentElement?.querySelector('ol')?.offsetHeight ?? 20) - 20;
-    fill.style.height = `${p * railH}px`;
+  // Layout is read only here, never inside the scroll handler.
+  const measure = () => {
+    trackTop = track.getBoundingClientRect().top + scrollY;
+    span = Math.max(1, track.offsetHeight - (innerHeight - navH()));
+    fill.style.height = `${Math.max(0, (fill.parentElement?.querySelector('ol')?.offsetHeight ?? 20) - 20)}px`;
   };
+  const update = () => {
+    ticking = false;
+    if (mq.matches) return;
+    const p = Math.min(1, Math.max(0, (scrollY - trackTop) / span));
+    activate(Math.min(panes.length - 1, Math.floor(p * panes.length)));
+    fill.style.transform = `scaleY(${p})`;
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   btns.forEach(b => b.addEventListener('click', () => {
+    measure();
     const i = +(b.dataset.goto ?? 0);
-    const span = track.offsetHeight - (innerHeight - navH());
-    const top = track.getBoundingClientRect().top + scrollY + span * (i + .5) / panes.length;
-    scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+    scrollTo({ top: trackTop + span * (i + .5) / panes.length, behavior: reduced ? 'auto' : 'smooth' });
   }));
   const mobileIO = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('is-active')), { threshold: .25 });
   const setMode = () => {
     if (mq.matches) { panes.forEach(p => { p.classList.remove('is-active'); mobileIO.observe(p); }); current = -1; }
-    else { mobileIO.disconnect(); current = -1; onScroll(); }
+    else { mobileIO.disconnect(); current = -1; measure(); update(); }
   };
   mq.addEventListener('change', setMode);
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
+  addEventListener('resize', () => { measure(); onScroll(); });
+  // Images and fonts above the track shift its position; re-measure when the page size changes.
+  new ResizeObserver(() => { measure(); onScroll(); }).observe(document.body);
   setMode();
 }

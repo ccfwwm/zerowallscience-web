@@ -9,21 +9,6 @@ export function initMotion() {
     animations.push(animate(element, { opacity: [0, 1], y: [12, 0] }, { duration: .32, ease: [.22, 1, .36, 1] }));
   }, { amount: .08 }));
 
-  // The indicator follows native scrolling; content is never pinned or hidden.
-  const line = document.querySelector<HTMLElement>('[data-workflow-progress]');
-  const workflow = document.querySelector<HTMLElement>('.workflow-path');
-  const narrow = matchMedia('(max-width: 767px)');
-  let stopProgress: (() => void) | undefined;
-  const bindProgress = () => {
-    stopProgress?.();
-    if (!line || !workflow) return;
-    line.style.transform = '';
-    const animation = animate(line, narrow.matches ? { scaleY: [0, 1], scaleX: 1 } : { scaleX: [0, 1], scaleY: 1 }, { ease: 'linear' });
-    animations.push(animation);
-    stopProgress = scroll(animation, { target: workflow, offset: ['start 90%', 'end 45%'] });
-  };
-  bindProgress();
-  narrow.addEventListener('change', bindProgress);
 
   // One moving plate makes the source and destination of a tab change clear.
   document.querySelectorAll<HTMLElement>('.visual-tabs').forEach(tabs => {
@@ -48,10 +33,7 @@ export function initMotion() {
   });
   const dispose = () => {
     cleanups.forEach(stop => stop());
-    stopProgress?.();
     animations.forEach(animation => animation.cancel());
-    if (line) line.style.transform = '';
-    narrow.removeEventListener('change', bindProgress);
     reduced.removeEventListener('change', dispose);
   };
   reduced.addEventListener('change', dispose, { once: true });

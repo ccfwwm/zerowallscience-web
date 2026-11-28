@@ -45,12 +45,9 @@ const step = (i: number) => `0${i + 1} / 06`;
   </section>
 
   <section id="flow" aria-labelledby="flow-title">
-    <div class="shell flow-intro">
-      <h2 id="flow-title">{c.flowTitle}</h2>
-      <p>{c.flowSub}</p>
-    </div>
     <div class="flow-track" data-flow-track>
       <div class="shell flow-stage" data-flow-stage>
+        <header class="flow-intro"><h2 id="flow-title">{c.flowTitle}</h2><p>{c.flowSub}</p></header>
         <nav class="flow-rail" aria-label={c.flowNav}>
           <span class="rail-line"></span><span class="rail-fill" data-rail-fill></span>
           <ol>{c.steps.map((s, i) => <li><button type="button" data-goto={i} aria-current={i === 0 ? 'step' : undefined}><b>0{i + 1}</b>{s.short}</button></li>)}</ol>

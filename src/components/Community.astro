@@ -6,60 +6,54 @@ const { t } = Astro.props;
 const copy = t.community;
 const qrSrc = '/assets/v2/wechat-personal.jpg';
 ---
-<section class="community-section section-pad" id="community" aria-labelledby="community-heading">
-  <div class="community-layout shell">
-    <div class="community-copy">
-      <p class="eyebrow">ZEROWALL COMMUNITY</p>
-      <h2 id="community-heading">{copy.title.split('\n').map(line => <span>{line}</span>)}</h2>
-      <p class="community-description">{copy.description}</p>
-      <ul class="community-topics" aria-label={copy.topicsLabel}>{copy.topics.map(topic => <li>{topic}</li>)}</ul>
-      <div class="community-actions">
-        <a class="button button-secondary" href={qrSrc} data-zoom data-zoom-kind="qr" data-zoom-label={copy.preview} aria-haspopup="dialog">{copy.enlarge}<Icon name="plus" size={18} /></a>
-        <a class="text-link" href={qrSrc} download="ZeroWallScience-WeChat.jpg">{copy.save}<Icon name="download" size={18} /></a>
+<section class="community-section" id="community" aria-labelledby="community-heading">
+  <div class="shell">
+    <div class="community-card">
+      <div class="community-copy">
+        <p class="community-kicker"><span class="status-dot" aria-hidden="true"></span>ZEROWALL COMMUNITY</p>
+        <h2 id="community-heading">{copy.title.split('\n').map(line => <span>{line}</span>)}</h2>
+        <p class="community-description">{copy.description}</p>
+        <ul class="community-topics" aria-label={copy.topicsLabel}>{copy.topics.map(topic => <li>{topic}</li>)}</ul>
+        <p class="community-instructions">{copy.instructions} <a href="https://zerowallscience.org/docs/" target="_blank" rel="noreferrer">{t.docs}<Icon name="external" size={13} /></a></p>
       </div>
-      <p class="community-instructions">{copy.instructions} <a href="https://zerowallscience.org/docs/" target="_blank" rel="noreferrer">{t.docs}<Icon name="external" size={13} /></a></p>
+      <figure class="community-qr">
+        <a class="community-code" href={qrSrc} data-zoom data-zoom-kind="qr" data-zoom-label={copy.preview} aria-label={copy.enlarge} aria-haspopup="dialog"><img src={qrSrc} alt={copy.alt} width="320" height="320" loading="lazy" /></a>
+        <figcaption><strong>{copy.scan}</strong><span>{copy.group}</span></figcaption>
+        <div class="community-actions">
+          <a class="community-btn" href={qrSrc} data-zoom data-zoom-kind="qr" data-zoom-label={copy.preview} aria-haspopup="dialog"><Icon name="plus" size={16} />{copy.enlarge}</a>
+          <a class="community-btn" href={qrSrc} download="ZeroWallScience-WeChat.jpg"><Icon name="download" size={16} />{copy.save}</a>
+        </div>
+      </figure>
     </div>
-    <figure class="community-qr">
-      <figcaption><strong>{copy.scan}</strong><span>{copy.sub}</span></figcaption>
-      <div class="community-group"><span class="status-dot" aria-hidden="true"></span><span>{copy.group}</span></div>
-      <a class="community-code" href={qrSrc} data-zoom data-zoom-kind="qr" data-zoom-label={copy.preview} aria-label={copy.enlarge} aria-haspopup="dialog"><img src={qrSrc} alt={copy.alt} width="320" height="320" loading="lazy" /></a>
-    </figure>
   </div>
 </section>
 
 <style>
-  .community-section { border-top: 1px solid var(--line); scroll-margin-top: var(--nav); background: var(--bg); }
-  .community-layout { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: clamp(50px, 8vw, 130px); align-items: center; }
-  .community-copy h2 { margin: 24px 0; font-size: clamp(38px, 4vw, 54px); line-height: 1.3; letter-spacing: -.01em; }
+  .community-section { padding-block: clamp(56px, 8vh, 88px); border-top: 1px solid var(--line); scroll-margin-top: var(--nav); background: var(--bg); }
+  .community-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(36px, 6vw, 88px); align-items: center; padding: clamp(28px, 4vw, 52px); border: 1px solid var(--line2); border-radius: 24px; background: radial-gradient(80% 120% at 0% 0%, rgba(0, 229, 200, .08), transparent 60%), var(--surface); box-shadow: var(--shadow-md); overflow: hidden; }
+  .community-kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; color: #00E5C8; }
+  .community-copy h2 { margin: 18px 0 16px; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.22; letter-spacing: -.015em; }
   .community-copy h2 span { display: block; }
-  .community-description { max-width: 590px; font-size: 17px; line-height: 1.85; color: var(--muted); }
-  .community-topics { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 26px; padding: 0; list-style: none; font-size: 16px; color: var(--fg); }
-  .community-topics li { display: flex; align-items: center; gap: 9px; }
-  .community-topics li::before { content: ''; width: 5px; height: 5px; background: var(--accent); transform: rotate(45deg); }
-  .community-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 32px; }
-  .community-instructions { margin-top: 18px; color: var(--muted); font-size: 15px; line-height: 1.8; }
-  .community-instructions a { display: inline-flex; gap: 4px; align-items: center; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-  .community-qr { margin: 0; padding: 25px; border: 1px solid var(--line2); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
-  .community-group { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 20px; font-size: 16px; font-weight: 600; }
-  .community-group-badge { font-size: 14px; padding: 3px 8px; border: 1px solid #9ac5b3; border-radius: 5px; color: #247263; background: var(--accent-soft); white-space: nowrap; }
-  .community-code { display: block; overflow: hidden; border-radius: 10px; background: #fafafa; }
-  .community-code img { display: block; width: 100%; height: auto; }
-  figcaption { margin-bottom: 20px; text-align: center; }
-  figcaption strong { display: block; font-size: 17px; font-weight: 600; }
-  figcaption > span { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); line-height: 1.7; }
+  .community-description { max-width: 34em; margin: 0; font-size: 16.5px; line-height: 1.8; color: var(--muted); }
+  .community-topics { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; padding: 0; list-style: none; }
+  .community-topics li { padding: 7px 14px; border: 1px solid var(--line2); border-radius: 999px; font-size: 14px; color: var(--fg); background: rgba(255, 255, 255, .03); }
+  .community-instructions { max-width: 36em; margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.8; }
+  .community-instructions a { display: inline-flex; gap: 4px; align-items: center; color: #00E5C8; text-decoration: underline; text-underline-offset: 3px; }
+  .community-qr { margin: 0; display: grid; gap: 16px; justify-items: center; text-align: center; }
+  .community-code { display: block; width: 100%; padding: 14px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 18px 48px -16px rgba(0, 229, 200, .35); transition: transform .2s; }
+  .community-code:hover { transform: translateY(-2px); }
+  .community-code img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .community-qr figcaption strong { display: block; font-size: 16px; font-weight: 600; color: var(--fg); }
+  .community-qr figcaption span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+  .community-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .community-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--fg); white-space: nowrap; transition: background-color .2s, border-color .2s; }
+  .community-btn:hover { background: rgba(255, 255, 255, .05); border-color: #3A5072; }
   @media (max-width: 900px) {
-    .community-layout { grid-template-columns: minmax(0, 1fr) 310px; gap: 32px; }
-    .community-description { font-size: 17px; }
-    .community-copy h2 { font-size: 36px; }
-    .community-qr { padding: 20px; }
-    .community-group { flex-wrap: wrap; font-size: 15px; }
+    .community-card { grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; }
   }
   @media (max-width: 767px) {
-    .community-layout { grid-template-columns: 1fr; gap: 36px; }
-    .community-copy h2 { font-size: 34px; }
-    .community-description { font-size: 17px; }
-    .community-qr { width: min(350px, 100%); justify-self: center; }
-    .community-topics { gap: 12px 20px; }
-    .community-actions { gap: 18px; }
+    .community-card { grid-template-columns: 1fr; gap: 32px; padding: 28px 22px; }
+    .community-copy h2 { font-size: 30px; }
+    .community-qr { width: min(300px, 100%); justify-self: center; }
   }
 </style>

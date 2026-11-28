@@ -165,7 +165,7 @@ try {
   await mobile.close();
   const overview = await browser.newPage({ viewport: { width: 1440, height: 960 } });
   await overview.goto(`${base}/`);
-  for (const id of ['workflow','creative','download']) {
+  for (const id of ['creative','download','community']) {
     await overview.locator(`#${id}`).scrollIntoViewIfNeeded(); await overview.waitForTimeout(900);
     await overview.screenshot({ path: join(out, `zh-1440-${id}.png`) });
   }
