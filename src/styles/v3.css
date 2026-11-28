@@ -283,7 +283,9 @@
 .v3 .case-app h3 { font-size: clamp(26px, 2.4vw, 36px); }
 .v3 .case-app p { font-size: 17px; }
 @media (min-width: 1081px) {
-.v3 .hero .shell { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 48px; }
+/* Hero: wider shell and a 2:3 split so the instrument animation leads; capped so it always fits one viewport height. */
+.v3 .hero .shell { width: min(1600px, calc(100% - 80px)); grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 48px; }
+.v3 .hero .instrument { width: 100%; max-width: calc((100vh - var(--nav) - 150px) * 1.25); justify-self: end; }
 .v3 .flow-stage { grid-template-columns: 170px minmax(0, 1fr); column-gap: 40px; row-gap: clamp(22px, 3.2vh, 36px); }
 }
 @media (min-width: 961px) { .v3 .case-head { gap: 48px; } .v3 .case-app { gap: 40px; } }
