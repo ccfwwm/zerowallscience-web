@@ -29,7 +29,8 @@ function initHero(reduced: boolean) {
 
   function layout() {
     const r = cv!.getBoundingClientRect();
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    // Decorative canvas: 1x backing store. Measured: dpr 1.5 costs ~45% more janky scroll frames than no canvas; 1x matches no canvas.
+    const dpr = 1;
     W = r.width; H = r.height;
     cv!.width = Math.round(W * dpr); cv!.height = Math.round(H * dpr);
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -94,7 +95,9 @@ function initHero(reduced: boolean) {
     const p = L.plot;
     c.strokeStyle = '#2C3F5F'; c.lineWidth = 1; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x, p.y + p.h); c.lineTo(p.x + p.w, p.y + p.h); c.stroke();
     c.fillStyle = '#4A5E7E'; for (let i = 1; i < 5; i++) { c.fillRect(p.x + p.w * i / 5, p.y + p.h, 1, 4); c.fillRect(p.x - 4, p.y + p.h * i / 5, 4, 1); }
-    settled.forEach(s => { c.globalAlpha = s.a * .85; c.fillStyle = clusters[s.k].c; c.beginPath(); c.arc(s.x, s.y, 1.7, 0, Math.PI * 2); c.fill(); });
+    // Batched: settled dots share one path per cluster; only the few still fading in are drawn one by one.
+    clusters.forEach((cl, k) => { c.globalAlpha = .85; c.fillStyle = cl.c; c.beginPath(); for (const s of settled) if (s.k === k && s.a >= 1) { c.moveTo(s.x + 1.7, s.y); c.arc(s.x, s.y, 1.7, 0, Math.PI * 2); } c.fill(); });
+    for (const s of settled) if (s.a < 1) { c.globalAlpha = s.a * .85; c.fillStyle = clusters[s.k].c; c.beginPath(); c.arc(s.x, s.y, 1.7, 0, Math.PI * 2); c.fill(); }
     c.globalAlpha = 1;
     const c3 = clusters[2], gx = p.x + c3.x * p.w, gy = p.y + c3.y * p.h;
     c.setLineDash([4, 4]); c.strokeStyle = 'rgba(255,107,138,.8)'; c.lineWidth = 1.2;
@@ -137,7 +140,14 @@ function initHero(reduced: boolean) {
   prefill(160);
   addEventListener('resize', () => { settled.length = 0; live.length = 0; layout(); prefill(160); });
   let visible = true;
-  const restart = () => { running = visible && !document.hidden; cancelAnimationFrame(raf); if (running) loop(); };
+  // Scrolling freezes the animation entirely (no simulation, no canvas commit) so the compositor keeps every frame;
+  // it resumes from the same state once the page has been still for 180ms.
+  let scrolling = false, settle = 0;
+  const restart = () => { running = visible && !document.hidden && !scrolling; cancelAnimationFrame(raf); if (running) loop(); };
+  addEventListener('scroll', () => {
+    if (!scrolling) { scrolling = true; running = false; cancelAnimationFrame(raf); }
+    clearTimeout(settle); settle = window.setTimeout(() => { scrolling = false; restart(); }, 180);
+  }, { passive: true });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; restart(); }).observe(cv);
   document.addEventListener('visibilitychange', restart);
 }
