@@ -20,6 +20,7 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   const html = await readFile(join(root, 'dist', file), 'utf8');
   assert(html.includes(`<html lang="${language}">`));
   assert(html.includes(`rel="canonical" href="${canonical}"`));
+  assert.doesNotMatch(html, /href="(?:https?:\/\/zerowallscience\.org)?\/docs(?:[/?#"])/i);
   assert(html.includes('hreflang="zh-CN"') && html.includes('hreflang="en"'));
   assert(html.includes('/assets/v2/share-') && html.includes('property="og:image"'));
   assert(html.includes('rel="icon" type="image/png" sizes="512x512" href="/assets/v2/zerowall-icon.png"'));

@@ -14,7 +14,7 @@ const qrSrc = '/assets/v2/wechat-personal.jpg';
         <h2 id="community-heading">{copy.title.split('\n').map(line => <span>{line}</span>)}</h2>
         <p class="community-description">{copy.description}</p>
         <ul class="community-topics" aria-label={copy.topicsLabel}>{copy.topics.map(topic => <li>{topic}</li>)}</ul>
-        <p class="community-instructions">{copy.instructions} <a href="https://zerowallscience.org/docs/" target="_blank" rel="noreferrer">{t.docs}<Icon name="external" size={13} /></a></p>
+        <p class="community-instructions">{copy.instructions}</p>
       </div>
       <figure class="community-qr">
         <a class="community-code" href={qrSrc} data-zoom data-zoom-kind="qr" data-zoom-label={copy.preview} aria-label={copy.enlarge} aria-haspopup="dialog"><img src={qrSrc} alt={copy.alt} width="320" height="320" loading="lazy" /></a>
@@ -39,7 +39,6 @@ const qrSrc = '/assets/v2/wechat-personal.jpg';
   .community-topics li { padding: 8px 16px; border: 1px solid var(--line2); border-radius: 999px; font-size: 14px; color: var(--fg); background: rgba(255, 255, 255, .03); transition: background-color .2s, border-color .2s; }
   .community-topics li:hover { background: rgba(255, 255, 255, .06); border-color: rgba(0, 229, 200, .4); }
   .community-instructions { display: none; max-width: 36em; margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.8; }
-  .community-instructions a { display: inline-flex; gap: 4px; align-items: center; color: #00E5C8; text-decoration: underline; text-underline-offset: 3px; }
   @media (min-width: 768px) {
     .community-instructions { display: block !important; }
   }

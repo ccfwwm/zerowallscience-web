@@ -61,10 +61,6 @@ node scripts/verify-download.mjs
 
 ## 生产发布
 
-生产站点为 https://zerowallscience.org/，运行于现有 uscavaslinux 服务器。官网静态目录为 `/var/www/zerowallscience-web/current`，文档和管理后台由现有独立服务提供。
+官网 https://zerowallscience.org/ 由 `codemeaixyz` 上的 Nginx 提供静态页面。当前版本位于 `/var/www/zerowallscience-web/current`。
 
-当前仓库的旧 GitHub Deploy 工作流处于停用状态，其旧 Nginx 配置不包含完整文档路由，不应用于本次发布。`deploy/static-site.sh` 仅将经过哈希校验的 Astro 构建切换到新的版本目录，共用现有部署锁，并在站点或文档健康检查失败时恢复上一版。它不安装 Nginx 配置，也不重启后端。
-
-发布前运行测试、类型检查和构建，为构建生成 SHA256SUMS，再上传静态归档。发布后验证中文、英文、文档、后台、二维码、原生下载和已有服务状态。发布记录保存在 `artifacts/production/`。
-
-文档系统仓库另有完整站点发布流程。未来发布该系统时，应同步其中的官网源码，避免它自带的旧 `website/` 产物覆盖新版官网。
+发布前运行测试、类型检查和构建，为产物生成 `SHA256SUMS`，再上传静态归档。使用 `deploy/static-site.sh` 校验归档并切换版本。脚本使用官网目录下的部署锁，从源站和公网验证中英文页面，检查失败时恢复上一版。仓库里的旧 GitHub Deploy 工作流已停用。
