@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.SITE_PREVIEW_URL || 'http://127.0.0.1:4323';
-const output = resolve('artifacts/manual');
+const output = resolve(process.env.BROWSER_OUTPUT_DIR || 'artifacts/manual');
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const errors = [];

@@ -587,8 +587,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "把任务要求写在同一条消息里",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 658,
+    "detailHeight": 122
   },
   "prompting-02": {
     "file": "prompting-02-9.1.14",
@@ -597,8 +597,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "核对表格、总时长与讨论问题",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 898,
+    "detailHeight": 438
   },
   "prompting-03": {
     "file": "prompting-03-9.1.14",
@@ -607,8 +607,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "在同一会话撰写具体追问",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 924,
+    "detailHeight": 145
   },
   "prompting-04": {
     "file": "prompting-04-9.1.14",
@@ -617,8 +617,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "检查修改后的时间和影响",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 901,
+    "detailHeight": 303
   },
   "skills-01": {
     "file": "skills-01-9.1.14",
@@ -627,8 +627,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "从插件进入技能目录",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 750,
+    "detailHeight": 144
   },
   "skills-02": {
     "file": "skills-02-9.1.14",
@@ -637,8 +637,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "在 Skills 管理中按名搜索并确认开关",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 1014,
+    "detailHeight": 535
   },
   "skills-03": {
     "file": "skills-03-9.1.14",
@@ -647,8 +647,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "在消息框输入斜杠查看可用指令和技能",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 936,
+    "detailHeight": 500
   },
   "skills-04": {
     "file": "skills-04-9.1.14",
@@ -657,8 +657,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "按名称筛选 PPT 技能",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 918,
+    "detailHeight": 482
   },
   "skills-05": {
     "file": "skills-05-9.1.14",
@@ -667,8 +667,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "在 ppt-maker 标签后写明制作要求",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 925,
+    "detailHeight": 151
   },
   "skills-06": {
     "file": "skills-06-9.1.14",
@@ -677,8 +677,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "查看生成的 PPTX 文件和可编辑工作台",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 501,
+    "detailHeight": 386
   },
   "mcp-01": {
     "file": "mcp-01-9.1.14",
@@ -687,8 +687,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "在设置里找到 MCP 入口",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 409,
+    "detailHeight": 552
   },
   "mcp-02": {
     "file": "mcp-02-9.1.14",
@@ -697,8 +697,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "stdio 服务器需要名称、命名空间、命令和参数",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 994,
+    "detailHeight": 771
   },
   "mcp-03": {
     "file": "mcp-03-9.1.14",
@@ -707,8 +707,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "HTTP 连接需要 MCP 地址和请求头引用",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 725,
+    "detailHeight": 700
   },
   "mcp-04": {
     "file": "mcp-04-9.1.14",
@@ -717,8 +717,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "查看已启用的 zerowallrmcp 连接",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 717,
+    "detailHeight": 353
   },
   "mcp-05": {
     "file": "mcp-05-9.1.14",
@@ -727,8 +727,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "核对只读查询返回的工具目录",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 907,
+    "detailHeight": 503
   },
   "zerowall-mcp-01": {
     "file": "zerowall-mcp-01-9.1.14",
@@ -737,8 +737,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "在环境配置中找到 zerowallrmcp",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 1293,
+    "detailHeight": 118
   },
   "zerowall-mcp-02": {
     "file": "zerowall-mcp-02-9.1.14",
@@ -747,8 +747,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "查看服务地址和密钥输入位置",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 984,
+    "detailHeight": 213
   },
   "zerowall-mcp-03": {
     "file": "zerowall-mcp-03-9.1.14",
@@ -757,8 +757,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "在 MCP 连接页检查 zerowallrmcp 状态",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 998,
+    "detailHeight": 663
   },
   "zerowall-mcp-04": {
     "file": "zerowall-mcp-04-9.1.14",
@@ -767,8 +767,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "确认连接后查看可用工具和数量",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 717,
+    "detailHeight": 353
   },
   "zerowall-mcp-05": {
     "file": "zerowall-mcp-05-9.1.14",
@@ -777,8 +777,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "发送只读 R 工具目录查询",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 925,
+    "detailHeight": 203
   },
   "zerowall-mcp-06": {
     "file": "zerowall-mcp-06-9.1.14",
@@ -787,8 +787,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "在轨迹中核对 zerowallrmcp 的调用结果",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 912,
+    "detailHeight": 604
   },
   "powerpoint-01": {
     "file": "powerpoint-01-9.1.14",
@@ -797,8 +797,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "指定两页 PPT 的比例、内容和格式",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 930,
+    "detailHeight": 210
   },
   "powerpoint-02": {
     "file": "powerpoint-02-9.1.14",
@@ -807,8 +807,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "查看可编辑 PPTX 下载项",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 501,
+    "detailHeight": 386
   },
   "powerpoint-03": {
     "file": "powerpoint-03-9.1.14",
@@ -817,8 +817,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "在工作台检查第二页的议程分配",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 728,
+    "detailHeight": 561
   },
   "powerpoint-04": {
     "file": "powerpoint-04-9.1.14",
@@ -827,8 +827,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "工作台右上角的 PPTX 导出入口",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 720,
+    "detailHeight": 135
   },
   "image-generation-01": {
     "file": "image-generation-01-9.1.14",
@@ -837,8 +837,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "使用 gpt-image-generator 发起图片任务",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 924,
+    "detailHeight": 166
   },
   "image-generation-02": {
     "file": "image-generation-02-9.1.14",
@@ -847,8 +847,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "描述 PNG 比例、构图和保存名称",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 927,
+    "detailHeight": 218
   },
   "image-generation-03": {
     "file": "image-generation-03-9.1.14",
@@ -857,8 +857,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "检查 16:9 PNG 实际预览",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 860,
+    "detailHeight": 578
   },
   "image-generation-04": {
     "file": "image-generation-04-9.1.14",
@@ -867,8 +867,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "查看 PNG 下载链接和文件卡片",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 896,
+    "detailHeight": 215
   },
   "image-models-01": {
     "file": "image-models-01-9.1.14",
@@ -877,8 +877,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "打开生图配置并查看当前模型",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 409,
+    "detailHeight": 552
   },
   "image-models-02": {
     "file": "image-models-02-9.1.14",
@@ -887,8 +887,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "展开生图模型目录并检查模型分组",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 1022,
+    "detailHeight": 586
   },
   "image-models-03": {
     "file": "image-models-03-9.1.14",
@@ -897,8 +897,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "确认协议、质量选项和保存入口",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 1021,
+    "detailHeight": 637
   },
   "image-models-04": {
     "file": "image-models-04-9.1.14",
@@ -907,7 +907,7 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "caption": "分清生图配置与环境配置的作用",
     "width": 1602,
     "height": 1020,
-    "detailWidth": 1602,
-    "detailHeight": 1020
+    "detailWidth": 1291,
+    "detailHeight": 489
   }
 };
