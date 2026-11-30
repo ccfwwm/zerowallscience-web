@@ -14,7 +14,6 @@ printf '%s  %s\n' "$expected_archive_sha256" "$archive" | sha256sum --check --st
 web=/var/www/zerowallscience-web
 exec 9>"$web/deploy.lock"
 flock -n 9 || { echo 'A production deployment is already running' >&2; exit 2; }
-nginx -t
 nginx_config=/etc/nginx/conf.d/zerowallscience-web.https.conf
 if [[ -n "$candidate_nginx" ]]; then
   [[ "$candidate_nginx" == "$web/incoming/$revision/zerowallscience-web.https.conf" ]]
@@ -29,7 +28,7 @@ tar -xzf "$archive" --no-same-owner -C "$target"
 chmod -R a+rX "$target"
 test -s "$target/index.html"
 test -s "$target/en/index.html"
-for page in /docs/ /docs/update/ /docs/release-notes/; do
+for page in /docs/ /docs/install/ /docs/cloud-account/ /docs/update/ /docs/release-notes/; do
   test -s "$target${page}index.html"
 done
 test -s "$target/assets/v2/wechat-personal.jpg"
@@ -47,41 +46,35 @@ grep -Fq '<html lang="en">' "$target/en/index.html"
 if test -d "$web/$old_release/_astro"; then
   cp -an "$web/$old_release/_astro/." "$target/_astro/"
 fi
-nginx_backup="$target/../.$release.nginx-backup"
 nginx_changed=0
 switched=0
 rollback() {
+  trap - ERR
   if [[ "$switched" == 1 ]]; then
     ln -s "$old_release" "$web/current.web-rollback"
     mv -Tf "$web/current.web-rollback" "$web/current"
     echo "Rolled back to $old_release" >&2
   fi
   if [[ "$nginx_changed" == 1 ]]; then
-    mv -Tf "$nginx_backup" "$nginx_config"
-  fi
-  if [[ "$switched" == 1 || "$nginx_changed" == 1 ]]; then
-    nginx -t && systemctl reload nginx
+    sudo -n /usr/local/sbin/zerowallscience-web-nginx rollback "$previous_config_sha"
   fi
 }
 trap rollback ERR
 if [[ -n "$candidate_nginx" ]] && ! cmp -s "$candidate_nginx" "$nginx_config"; then
-  cp -p "$nginx_config" "$nginx_backup"
-  install -m 644 "$candidate_nginx" "$nginx_config.next"
-  mv -Tf "$nginx_config.next" "$nginx_config"
+  previous_config_sha=$(sha256sum "$nginx_config" | cut -d ' ' -f1)
+  config_sha=$(sha256sum "$candidate_nginx" | cut -d ' ' -f1)
+  sudo -n /usr/local/sbin/zerowallscience-web-nginx apply "$config_sha"
   nginx_changed=1
-  nginx -t
 fi
 ln -s "releases/$release" "$web/current.web-next"
 mv -Tf "$web/current.web-next" "$web/current"
 switched=1
-# Drop cached file descriptors after switching the static directory symlink.
-systemctl reload nginx
 for scope in origin public; do
   resolve_args=()
   if [[ "$scope" == origin ]]; then
     resolve_args=(--resolve zerowallscience.org:443:127.0.0.1)
   fi
-  for page in / /en/ /docs/ /docs/install/ /docs/update/ /docs/release-notes/; do
+  for page in / /en/ /docs/ /docs/install/ /docs/cloud-account/ /docs/update/ /docs/release-notes/; do
     expected="$target${page}index.html"
     # Old Nginx workers may briefly serve the previous release after a reload.
     for attempt in {1..10}; do
@@ -96,8 +89,8 @@ for scope in origin public; do
   for missing in /docs/unknown-manual-path/ /admin/ /api/health; do
     [[ "$(curl -sS --max-time 20 "${resolve_args[@]}" -o /dev/null -w '%{http_code}' "https://zerowallscience.org$missing")" == 404 ]]
   done
-  install_assets="$(grep -oE '/assets/docs/install-[0-9]+-[0-9.]+\.webp' "$target/docs/install/index.html" | sort -u)"
-  for asset in /docs/samples/shapes.png $install_assets; do
+  manual_assets="$(grep -hoE '/assets/docs/(install|cloud-account)-[0-9]+-[0-9.]+\.webp' "$target"/docs/{install,cloud-account}/index.html | sort -u)"
+  for asset in /docs/samples/shapes.png $manual_assets; do
     curl -fsS --max-time 20 "${resolve_args[@]}" "https://zerowallscience.org$asset" | cmp -s "$target$asset" -
   done
 done

@@ -18,11 +18,14 @@ concurrency:
 
 env:
   ASTRO_TELEMETRY_DISABLED: '1'
-  DEPLOY_HOST: ${{ vars.DEPLOY_HOST || '66.154.100.202' }}
+  DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+  DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+  DEPLOY_USER: ${{ vars.DEPLOY_USER }}
   DEPLOY_PATH: /var/www/zerowallscience-web
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -53,22 +56,19 @@ jobs:
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
-          if [[ -z "$DEPLOY_KEY" ]]; then
-            echo "::error title=Production credentials::DEPLOY_KEY is missing"
-            exit 1
-          fi
+          : "${DEPLOY_HOST:?Missing production host}" "${DEPLOY_PORT:?Missing SSH port}" "${DEPLOY_USER:?Missing SSH user}"
+          : "${DEPLOY_KEY:?Missing deployment identity}" "${DEPLOY_KNOWN_HOSTS:?Missing pinned host key}"
           install -d -m 700 "$HOME/.ssh"
           key="$RUNNER_TEMP/website-deploy-key"
           (umask 077 && printf '%s\n' "$DEPLOY_KEY" > "$key")
           trap 'rm -f "$key"' EXIT
-          ssh_options=(-i "$key" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15)
-          if [[ -n "$DEPLOY_KNOWN_HOSTS" ]]; then
-            (umask 077 && printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts")
-            ssh_options+=(-o StrictHostKeyChecking=yes)
-          else
-            ssh_options+=(-o StrictHostKeyChecking=accept-new)
+          if ! ssh-keygen -y -P '' -f "$key" > /dev/null; then
+            echo "::error title=SSH key format::DEPLOY_KEY could not be loaded."
+            exit 1
           fi
-          remote="root@$DEPLOY_HOST"
+          (umask 077 && printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts")
+          ssh_options=(-i "$key" -o "Port=$DEPLOY_PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes)
+          remote="$DEPLOY_USER@$DEPLOY_HOST"
           incoming="$DEPLOY_PATH/incoming/$GITHUB_SHA"
           archive="$RUNNER_TEMP/site.tar.gz"
           archive_sha="$(sha256sum "$archive" | cut -d ' ' -f1)"
@@ -79,8 +79,6 @@ jobs:
               echo "::error title=SSH authentication::The production server rejected DEPLOY_KEY."
             elif grep -qi "host key" "$prepare_log"; then
               echo "::error title=SSH host verification::The production server host key could not be verified."
-            elif grep -qiE "invalid format|load key|libcrypto" "$prepare_log"; then
-              echo "::error title=SSH key format::DEPLOY_KEY could not be loaded."
             else
               echo "::error title=SSH connection::The workflow could not open the release directory on the production server."
             fi

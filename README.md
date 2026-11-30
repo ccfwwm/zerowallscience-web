@@ -67,4 +67,8 @@ node scripts/verify-download.mjs
 
 官网 https://zerowallscience.org/ 由 `codemeaixyz` 上的 Nginx 提供静态页面。当前版本位于 `/var/www/zerowallscience-web/current`。
 
-发布前运行测试、类型检查和构建，为产物生成 `SHA256SUMS`，再上传静态归档。使用 `deploy/static-site.sh` 校验归档并切换版本。首次启用手册时，将仓库中的 HTTPS 配置上传到该版本的 incoming 目录并作为脚本的第四个参数。脚本使用官网目录下的部署锁，从源站和公网验证首页、文档和 404，检查失败时恢复上一版及原 Nginx 配置。推送到 `main` 会触发 GitHub Actions 的 Publish website。工作流使用仓库的 `DEPLOY_KEY` 并验证公网文档路由。
+推送到 `main` 会触发 GitHub Actions 的 Publish website。工作流运行测试、类型检查和构建，为静态文件生成 `SHA256SUMS` 后上传归档。`deploy/static-site.sh` 持有发布锁，校验文件并原子切换 `current`。脚本从源站和公网逐字节核对页面与手册截图，并验证跳转和 404。检查失败时恢复上一版。
+
+仓库 Actions 变量 `DEPLOY_HOST`、`DEPLOY_PORT`、`DEPLOY_USER` 指向源站的官网专用账户。Secret `DEPLOY_KEY` 存放该账户的私钥，`DEPLOY_KNOWN_HOSTS` 存放经管理员核对的 `[主机]:端口` 主机公钥记录。更换开发电脑无需复制发布私钥。
+
+源站发布账户可写官网的 `incoming`、`releases`、发布锁及 `current` 链接。管理员把 `deploy/site-nginx.sh` 安装为 root 所有的 `/usr/local/sbin/zerowallscience-web-nginx`，并为发布账户配置仅此命令的免密 sudo。当站点 HTTPS 配置有变化时，该命令从 GitHub 的 `main` 读取配置，核对本次构建提供的 SHA-256，测试并重载 Nginx。页面验证失败时，发布脚本同时调用该命令恢复上一次配置。

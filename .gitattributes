@@ -1,1 +1,3 @@
 deploy/static-site.sh text eol=lf
+deploy/site-nginx.sh text eol=lf
+deploy/nginx/*.conf text eol=lf
