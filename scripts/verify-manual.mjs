@@ -52,7 +52,7 @@ try {
     assert(await page.getByRole('dialog').isVisible());
     const dialog = page.getByRole('dialog');
     const original = dialog.getByRole('img');
-    assert((await first.locator('img').getAttribute('src')).endsWith('-detail.webp'));
+    assert((await first.locator('img').evaluate(image => new URL(image.src).pathname)).endsWith('-detail.webp'));
     await original.evaluate(image => image.decode());
     assert((await original.getAttribute('src')).includes('.png'));
     assert((await first.locator('img').evaluate(img => img.naturalWidth)) < (await original.evaluate(img => img.naturalWidth)));

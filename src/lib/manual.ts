@@ -14,5 +14,5 @@ export function stepImage(id: string, step: number) {
   const photo = screenshotManifest[name];
   if (!photo) return undefined;
   const path = '/assets/docs/' + photo.file;
-  return { ...photo, url: path + '-detail.webp', full: path + '.png?v=2' };
+  return { ...photo, url: path + '-detail.webp?v=3', full: path + '.png?v=3' };
 }

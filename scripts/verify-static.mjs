@@ -53,7 +53,7 @@ for (const [slug, count] of [['install', 7], ['cloud-account', 12]]) {
   const photos = [...html.matchAll(/<section class="doc-step" id="step-(\d+)">([\s\S]*?)<\/section>/g)];
   assert.equal(photos.length, count, `Unexpected step count on ${slug}`);
   for (const [, number, step] of photos) {
-    const inline = step.match(/<img src="(\/assets\/docs\/[a-z0-9.-]+\.webp)"/);
+    const inline = step.match(/<img src="(\/assets\/docs\/[a-z0-9.-]+\.webp)(?:\?[^"]*)?"/);
     const full = step.match(/href="(\/assets\/docs\/[a-z0-9.-]+\.png)(?:\?[^"]*)?"/);
     assert(inline && full, `Missing screenshot or original for ${slug} step ${number}`);
     await access(join(root, 'dist', inline[1]));
