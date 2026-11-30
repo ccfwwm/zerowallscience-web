@@ -48,6 +48,18 @@ for (const item of manifest.assets) {
   const bytes = await readFile(join(root, 'public', item.path));
   assert.equal(createHash('sha256').update(bytes).digest('hex'), item.sha256, item.path);
 }
+for (const [slug, count] of [['install', 7], ['cloud-account', 12]]) {
+  const html = await readFile(join(root, 'dist/docs', slug, 'index.html'), 'utf8');
+  const photos = [...html.matchAll(/<section class="doc-step" id="step-(\d+)">([\s\S]*?)<\/section>/g)];
+  assert.equal(photos.length, count, `Unexpected step count on ${slug}`);
+  for (const [, number, step] of photos) {
+    const inline = step.match(/<img src="(\/assets\/docs\/[a-z0-9.-]+\.webp)"/);
+    const full = step.match(/href="(\/assets\/docs\/[a-z0-9.-]+\.png)"/);
+    assert(inline && full, `Missing both screenshot sizes for ${slug} step ${number}`);
+    await access(join(root, 'dist', inline[1]));
+    await access(join(root, 'dist', full[1]));
+  }
+}
 const redirect = await readFile(join(root, 'dist/zh/index.html'), 'utf8'); assert(redirect.includes('url=/'));
 manifest.inlineVisuals = [
   { purpose: 'Knockout network comparison', format: 'SVG', source: 'Original illustrative topology, no scientific data', language: 'zh/en' },

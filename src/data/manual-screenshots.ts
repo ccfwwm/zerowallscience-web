@@ -8,91 +8,11 @@ interface Screenshot {
 }
 
 export const screenshotManifest: Record<string, Screenshot | undefined> = {
-  "cloud-account-01": {
-    "file": "cloud-account-01-9.1.13",
-    "version": "9.1.13",
-    "alt": "中文 AI 平台登录窗口，标出上方的登录选项与下方的暂时跳过按钮",
-    "caption": "首次出现 AI 平台窗口时，可选择登录或暂时跳过",
-    "width": 1283,
-    "height": 823
-  },
-  "cloud-account-02": {
-    "file": "cloud-account-02-9.1.13",
-    "version": "9.1.13",
-    "alt": "中文登录窗口标出邮箱输入框、密码输入框和登录按钮",
-    "caption": "按标注顺序填写邮箱、密码并点击登录",
-    "width": 1283,
-    "height": 823
-  },
-  "install-01": {
-    "file": "install-01-9.1.14",
-    "version": "9.1.14",
-    "alt": "中文官网下载区域中用绿框标出的 Windows 下载按钮",
-    "caption": "从官网下载当前 Windows 稳定版",
-    "width": 1440,
-    "height": 646
-  },
-  "update-03": {
-    "file": "update-03-9.1.13",
-    "version": "9.1.13",
-    "alt": "发现 9.1.14 后，点击一键更新",
-    "caption": "发现 9.1.14 后，点击一键更新",
-    "width": 1202,
-    "height": 192
-  },
-  "setup-01": {
-    "file": "setup-01-9.1.14",
-    "version": "9.1.14",
-    "alt": "新会话里可以查看和切换当前工作区",
-    "caption": "新会话里可以查看和切换当前工作区",
-    "width": 1920,
-    "height": 1233
-  },
   "chat-01": {
     "file": "chat-01-9.1.14",
     "version": "9.1.14",
     "alt": "从左侧栏开启新会话",
     "caption": "从左侧栏开启新会话",
-    "width": 1280,
-    "height": 822
-  },
-  "models-01": {
-    "file": "models-01-9.1.14",
-    "version": "9.1.14",
-    "alt": "点击输入框下方的当前模型名称",
-    "caption": "点击输入框下方的当前模型名称",
-    "width": 1280,
-    "height": 822
-  },
-  "models-02": {
-    "file": "models-02-9.1.14",
-    "version": "9.1.14",
-    "alt": "模型列表展示当前分组内可以选择的型号",
-    "caption": "模型列表展示当前分组内可以选择的型号",
-    "width": 1280,
-    "height": 822
-  },
-  "models-03": {
-    "file": "models-03-9.1.14",
-    "version": "9.1.14",
-    "alt": "在搜索框定位要使用的模型",
-    "caption": "在搜索框定位要使用的模型",
-    "width": 1280,
-    "height": 822
-  },
-  "models-04": {
-    "file": "models-04-9.1.14",
-    "version": "9.1.14",
-    "alt": "选择后，输入区下方显示当前模型",
-    "caption": "选择后，输入区下方显示当前模型",
-    "width": 1280,
-    "height": 822
-  },
-  "models-05": {
-    "file": "models-05-9.1.14",
-    "version": "9.1.14",
-    "alt": "留在同一会话切换模型，再查看新的模型名",
-    "caption": "留在同一会话切换模型，再查看新的模型名",
     "width": 1280,
     "height": 822
   },
@@ -128,14 +48,6 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "width": 1280,
     "height": 822
   },
-  "models-06": {
-    "file": "models-06-9.1.14",
-    "version": "9.1.14",
-    "alt": "换用另一模型后，下一条回复仍出现在当前对话",
-    "caption": "换用另一模型后，下一条回复仍出现在当前对话",
-    "width": 1280,
-    "height": 822
-  },
   "chat-06": {
     "file": "chat-06-9.1.14",
     "version": "9.1.14",
@@ -144,53 +56,101 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "width": 1280,
     "height": 822
   },
-  "sidebars-03": {
-    "file": "sidebars-03-9.1.14",
+  "cloud-account-01": {
+    "file": "cloud-account-01-9.1.14",
     "version": "9.1.14",
-    "alt": "点击顶栏按钮收起左侧栏",
-    "caption": "点击顶栏按钮收起左侧栏",
-    "width": 1280,
-    "height": 822
+    "alt": "AI 平台窗口上方可选择「登录」或「注册」",
+    "caption": "AI 平台窗口上方可选择「登录」或「注册」",
+    "width": 820,
+    "height": 534
   },
-  "sidebars-01": {
-    "file": "sidebars-01-9.1.14",
+  "cloud-account-02": {
+    "file": "cloud-account-02-9.1.14",
     "version": "9.1.14",
-    "alt": "点击顶栏左上角图标找回左侧栏",
-    "caption": "点击顶栏左上角图标找回左侧栏",
-    "width": 1280,
-    "height": 822
-  },
-  "sidebars-02": {
-    "file": "sidebars-02-9.1.14",
-    "version": "9.1.14",
-    "alt": "从左侧栏访问工作区、历史会话和设置",
-    "caption": "从左侧栏访问工作区、历史会话和设置",
-    "width": 1280,
-    "height": 822
-  },
-  "sidebars-04": {
-    "file": "sidebars-04-9.1.14",
-    "version": "9.1.14",
-    "alt": "在会话右上角打开右侧栏",
-    "caption": "在会话右上角打开右侧栏",
-    "width": 1280,
-    "height": 822
+    "alt": "已有账号时填写注册邮箱和密码，再点击「登录」",
+    "caption": "已有账号时填写注册邮箱和密码，再点击「登录」",
+    "width": 820,
+    "height": 534
   },
   "cloud-account-03": {
     "file": "cloud-account-03-9.1.14",
     "version": "9.1.14",
-    "alt": "登录后的账户入口在左侧栏底部，示例余额已遮挡",
-    "caption": "登录后的账户入口在左侧栏底部，示例余额已遮挡",
+    "alt": "没有账号时，先点击上方的「注册」页签",
+    "caption": "没有账号时，先点击上方的「注册」页签",
+    "width": 820,
+    "height": 534
+  },
+  "cloud-account-04": {
+    "file": "cloud-account-04-9.1.14",
+    "version": "9.1.14",
+    "alt": "注册时填写能接收邮件的邮箱，并设置账户密码",
+    "caption": "注册时填写能接收邮件的邮箱，并设置账户密码",
+    "width": 820,
+    "height": 646
+  },
+  "cloud-account-05": {
+    "file": "cloud-account-05-9.1.14",
+    "version": "9.1.14",
+    "alt": "填好邮箱后发送验证码，查收邮件并填写 6 位数字",
+    "caption": "填好邮箱后发送验证码，查收邮件并填写 6 位数字",
+    "width": 820,
+    "height": 646
+  },
+  "cloud-account-06": {
+    "file": "cloud-account-06-9.1.14",
+    "version": "9.1.14",
+    "alt": "填写正确的邮箱、密码和验证码后，点击底部「注册」",
+    "caption": "填写正确的邮箱、密码和验证码后，点击底部「注册」",
+    "width": 820,
+    "height": 646
+  },
+  "cloud-account-07": {
+    "file": "cloud-account-07-9.1.14",
+    "version": "9.1.14",
+    "alt": "登录后进入账户中心，确认账户在线并查看余额，示例余额已遮挡",
+    "caption": "登录后进入账户中心，确认账户在线并查看余额，示例余额已遮挡",
+    "width": 780,
+    "height": 624
+  },
+  "cloud-account-08": {
+    "file": "cloud-account-08-9.1.14",
+    "version": "9.1.14",
+    "alt": "在账户中心概览点击「充值」",
+    "caption": "在账户中心概览点击「充值」",
+    "width": 780,
+    "height": 624
+  },
+  "cloud-account-09": {
+    "file": "cloud-account-09-9.1.14",
+    "version": "9.1.14",
+    "alt": "选择金额和支付方式，再点击「生成支付订单」",
+    "caption": "选择金额和支付方式，再点击「生成支付订单」",
+    "width": 728,
+    "height": 406
+  },
+  "cloud-account-10": {
+    "file": "cloud-account-10-9.1.14",
+    "version": "9.1.14",
+    "alt": "完成支付后，在「最近订单」查看状态，必要时点击刷新",
+    "caption": "完成支付后，在「最近订单」查看状态，必要时点击刷新",
+    "width": 728,
+    "height": 50
+  },
+  "cloud-account-11": {
+    "file": "cloud-account-11-9.1.14",
+    "version": "9.1.14",
+    "alt": "云账户同步后，可在模型菜单看到可用模型",
+    "caption": "云账户同步后，可在模型菜单看到可用模型",
     "width": 1280,
     "height": 822
   },
-  "sidebars-05": {
-    "file": "sidebars-05-9.1.14",
+  "cloud-account-12": {
+    "file": "cloud-account-12-9.1.14",
     "version": "9.1.14",
-    "alt": "在右侧文件面板查看当前会话工作区的文件",
-    "caption": "在右侧文件面板查看当前会话工作区的文件",
-    "width": 1920,
-    "height": 1233
+    "alt": "使用原注册邮箱申请重置密码",
+    "caption": "使用原注册邮箱申请重置密码",
+    "width": 820,
+    "height": 500
   },
   "files-01": {
     "file": "files-01-9.1.14",
@@ -232,6 +192,126 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "width": 1280,
     "height": 822
   },
+  "files-07": {
+    "file": "files-07-9.1.14",
+    "version": "9.1.14",
+    "alt": "用缩略图旁的移除按钮从草稿移除图片",
+    "caption": "用缩略图旁的移除按钮从草稿移除图片",
+    "width": 1280,
+    "height": 822
+  },
+  "install-01": {
+    "file": "install-01-9.1.14",
+    "version": "9.1.14",
+    "alt": "中文官网下载区域中用绿框标出的 Windows 下载按钮",
+    "caption": "从官网下载当前 Windows 稳定版",
+    "width": 1440,
+    "height": 646
+  },
+  "install-02": {
+    "file": "install-02-9.1.14",
+    "version": "9.1.14",
+    "alt": "在文件列表中找到 Windows x64 安装包，双击对应的 EXE",
+    "caption": "在文件列表中找到 Windows x64 安装包，双击对应的 EXE",
+    "width": 445,
+    "height": 67
+  },
+  "install-03": {
+    "file": "install-03-9.1.14",
+    "version": "9.1.14",
+    "alt": "安装器打开后，右下方显示「立即安装」",
+    "caption": "安装器打开后，右下方显示「立即安装」",
+    "width": 840,
+    "height": 560
+  },
+  "install-04": {
+    "file": "install-04-9.1.14",
+    "version": "9.1.14",
+    "alt": "核对安装位置，要改目录时点右侧「选择」",
+    "caption": "核对安装位置，要改目录时点右侧「选择」",
+    "width": 840,
+    "height": 560
+  },
+  "install-05": {
+    "file": "install-05-9.1.14",
+    "version": "9.1.14",
+    "alt": "安装器正在解压文件，进度走完后才会出现完成页",
+    "caption": "安装器正在解压文件，进度走完后才会出现完成页",
+    "width": 840,
+    "height": 560
+  },
+  "install-06": {
+    "file": "install-06-9.1.14",
+    "version": "9.1.14",
+    "alt": "安装成功后保留「立即启动」，再点击「完成」",
+    "caption": "安装成功后保留「立即启动」，再点击「完成」",
+    "width": 840,
+    "height": 560
+  },
+  "install-07": {
+    "file": "install-07-9.1.14",
+    "version": "9.1.14",
+    "alt": "打开后看到中文工作台、默认工作区和对话输入框；左下角显示版本号",
+    "caption": "打开后看到中文工作台、默认工作区和对话输入框；左下角显示版本号",
+    "width": 1283,
+    "height": 823
+  },
+  "models-01": {
+    "file": "models-01-9.1.14",
+    "version": "9.1.14",
+    "alt": "点击输入框下方的当前模型名称",
+    "caption": "点击输入框下方的当前模型名称",
+    "width": 1280,
+    "height": 822
+  },
+  "models-02": {
+    "file": "models-02-9.1.14",
+    "version": "9.1.14",
+    "alt": "模型列表展示当前分组内可以选择的型号",
+    "caption": "模型列表展示当前分组内可以选择的型号",
+    "width": 1280,
+    "height": 822
+  },
+  "models-03": {
+    "file": "models-03-9.1.14",
+    "version": "9.1.14",
+    "alt": "在搜索框定位要使用的模型",
+    "caption": "在搜索框定位要使用的模型",
+    "width": 1280,
+    "height": 822
+  },
+  "models-04": {
+    "file": "models-04-9.1.14",
+    "version": "9.1.14",
+    "alt": "选择后，输入区下方显示当前模型",
+    "caption": "选择后，输入区下方显示当前模型",
+    "width": 1280,
+    "height": 822
+  },
+  "models-05": {
+    "file": "models-05-9.1.14",
+    "version": "9.1.14",
+    "alt": "留在同一会话切换模型，再查看新的模型名",
+    "caption": "留在同一会话切换模型，再查看新的模型名",
+    "width": 1280,
+    "height": 822
+  },
+  "models-06": {
+    "file": "models-06-9.1.14",
+    "version": "9.1.14",
+    "alt": "换用另一模型后，下一条回复仍出现在当前对话",
+    "caption": "换用另一模型后，下一条回复仍出现在当前对话",
+    "width": 1280,
+    "height": 822
+  },
+  "setup-01": {
+    "file": "setup-01-9.1.14",
+    "version": "9.1.14",
+    "alt": "新会话里可以查看和切换当前工作区",
+    "caption": "新会话里可以查看和切换当前工作区",
+    "width": 1920,
+    "height": 1233
+  },
   "setup-04": {
     "file": "setup-04-9.1.14",
     "version": "9.1.14",
@@ -256,13 +336,53 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "width": 1280,
     "height": 822
   },
-  "update-11": {
-    "file": "update-11-9.1.14",
+  "sidebars-01": {
+    "file": "sidebars-01-9.1.14",
     "version": "9.1.14",
-    "alt": "更新页分别显示桌面应用、运行组件和插件",
-    "caption": "更新页分别显示桌面应用、运行组件和插件",
+    "alt": "点击顶栏左上角图标找回左侧栏",
+    "caption": "点击顶栏左上角图标找回左侧栏",
     "width": 1280,
     "height": 822
+  },
+  "sidebars-02": {
+    "file": "sidebars-02-9.1.14",
+    "version": "9.1.14",
+    "alt": "从左侧栏访问工作区、历史会话和设置",
+    "caption": "从左侧栏访问工作区、历史会话和设置",
+    "width": 1280,
+    "height": 822
+  },
+  "sidebars-03": {
+    "file": "sidebars-03-9.1.14",
+    "version": "9.1.14",
+    "alt": "点击顶栏按钮收起左侧栏",
+    "caption": "点击顶栏按钮收起左侧栏",
+    "width": 1280,
+    "height": 822
+  },
+  "sidebars-04": {
+    "file": "sidebars-04-9.1.14",
+    "version": "9.1.14",
+    "alt": "在会话右上角打开右侧栏",
+    "caption": "在会话右上角打开右侧栏",
+    "width": 1280,
+    "height": 822
+  },
+  "sidebars-05": {
+    "file": "sidebars-05-9.1.14",
+    "version": "9.1.14",
+    "alt": "在右侧文件面板查看当前会话工作区的文件",
+    "caption": "在右侧文件面板查看当前会话工作区的文件",
+    "width": 1920,
+    "height": 1233
+  },
+  "sidebars-06": {
+    "file": "sidebars-06-9.1.14",
+    "version": "9.1.14",
+    "alt": "打开工作区的示例图片后，可以在右侧预览",
+    "caption": "打开工作区的示例图片后，可以在右侧预览",
+    "width": 1920,
+    "height": 1233
   },
   "update-01": {
     "file": "update-01-9.1.13",
@@ -277,6 +397,14 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "version": "9.1.13",
     "alt": "在桌面应用区域选择检查更新",
     "caption": "在桌面应用区域选择检查更新",
+    "width": 1202,
+    "height": 192
+  },
+  "update-03": {
+    "file": "update-03-9.1.13",
+    "version": "9.1.13",
+    "alt": "发现 9.1.14 后，点击一键更新",
+    "caption": "发现 9.1.14 后，点击一键更新",
     "width": 1202,
     "height": 192
   },
@@ -320,14 +448,6 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "width": 1280,
     "height": 822
   },
-  "cloud-account-04": {
-    "file": "cloud-account-04-9.1.14",
-    "version": "9.1.14",
-    "alt": "云账户同步后，可在模型菜单看到可用模型",
-    "caption": "云账户同步后，可在模型菜单看到可用模型",
-    "width": 1280,
-    "height": 822
-  },
   "update-10": {
     "file": "update-10-9.1.14",
     "version": "9.1.14",
@@ -336,36 +456,12 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "width": 1280,
     "height": 822
   },
-  "files-07": {
-    "file": "files-07-9.1.14",
+  "update-11": {
+    "file": "update-11-9.1.14",
     "version": "9.1.14",
-    "alt": "用缩略图旁的移除按钮从草稿移除图片",
-    "caption": "用缩略图旁的移除按钮从草稿移除图片",
+    "alt": "更新页分别显示桌面应用、运行组件和插件",
+    "caption": "更新页分别显示桌面应用、运行组件和插件",
     "width": 1280,
     "height": 822
-  },
-  "sidebars-06": {
-    "file": "sidebars-06-9.1.14",
-    "version": "9.1.14",
-    "alt": "打开工作区的示例图片后，可以在右侧预览",
-    "caption": "打开工作区的示例图片后，可以在右侧预览",
-    "width": 1920,
-    "height": 1233
-  },
-  "install-02": {
-    "file": "install-02-9.1.14",
-    "version": "9.1.14",
-    "alt": "在文件列表中找到 Windows x64 安装包，双击对应的 EXE",
-    "caption": "在文件列表中找到 Windows x64 安装包，双击对应的 EXE",
-    "width": 445,
-    "height": 67
-  },
-  "install-07": {
-    "file": "install-07-9.1.14",
-    "version": "9.1.14",
-    "alt": "打开后看到中文工作台、默认工作区和对话输入框；左下角显示版本号",
-    "caption": "打开后看到中文工作台、默认工作区和对话输入框；左下角显示版本号",
-    "width": 1283,
-    "height": 823
   }
 };

@@ -25,13 +25,20 @@ try {
     await page.keyboard.press('Escape');
     assert.equal(await query.getAttribute('aria-expanded'), 'false');
     await page.goto(base + '/docs/install/');
-    for (const step of [1, 2, 7]) {
+    for (const step of [1, 2, 3, 4, 5, 6, 7]) {
       const photo = page.locator('#step-' + step + ' [data-doc-image] img');
       await photo.scrollIntoViewIfNeeded();
       assert(await photo.evaluate(image => image.decode().then(() => image.naturalWidth > 0)));
     }
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.goto(base + '/docs/cloud-account/');
+    assert.equal(await page.locator('.doc-step').count(), 12);
+    assert.equal(await page.locator('.doc-step figure').count(), 12);
+    for (const step of [3, 5, 8, 9, 10]) {
+      const photo = page.locator('#step-' + step + ' [data-doc-image] img');
+      await photo.scrollIntoViewIfNeeded();
+      assert(await photo.evaluate(image => image.decode().then(() => image.naturalWidth > 0)));
+    }
     if (width < 961) {
       await page.locator('.doc-mobile-nav summary').click();
       assert(await page.getByRole('link', { name: '打开左右侧边栏' }).isVisible());
