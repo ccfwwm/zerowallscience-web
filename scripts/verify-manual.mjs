@@ -11,7 +11,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const errors = [];
 try {
   for (const width of [1440, 768, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 940 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width, height: 940 }, deviceScaleFactor: width < 961 ? 2 : 1 });
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base + '/docs/');
     assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
@@ -50,8 +50,20 @@ try {
     const first = page.locator('[data-doc-image]').first();
     await first.click();
     assert(await page.getByRole('dialog').isVisible());
+    const dialog = page.getByRole('dialog');
+    const original = dialog.getByRole('img');
+    assert((await first.locator('img').getAttribute('src')).endsWith('-detail.webp'));
+    await original.evaluate(image => image.decode());
+    assert((await original.getAttribute('src')).includes('.png'));
+    assert((await first.locator('img').evaluate(img => img.naturalWidth)) < (await original.evaluate(img => img.naturalWidth)));
+    await dialog.getByRole('button', { name: '原始像素' }).click();
+    assert.equal(await dialog.getByRole('button', { name: '适合窗口' }).getAttribute('aria-pressed'), 'true');
+    assert(await original.evaluate(image => image.getBoundingClientRect().width === image.naturalWidth));
+    if (width === 390) {
+      assert(await dialog.locator('.doc-image-stage').evaluate(region => region.scrollWidth > region.clientWidth));
+    }
     await page.keyboard.press('Escape');
-    assert.equal(await page.getByRole('dialog').isVisible(), false);
+    assert.equal(await dialog.isVisible(), false);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.screenshot({ path: resolve(output, 'account-' + width + '.png') });
     await page.close();
@@ -66,7 +78,7 @@ try {
     for (const link of await indexPage.locator('.doc-toc a').evaluateAll(links => links.map(link => link.hash))) {
       assert(await indexPage.evaluate(hash => document.getElementById(decodeURIComponent(hash.slice(1))) !== null, link));
     }
-    for (const url of await indexPage.locator('[data-doc-image]').evaluateAll(links => links.flatMap(link => [link.href, link.querySelector('img').src]))) {
+    for (const url of await indexPage.locator('.doc-shot').evaluateAll(figures => figures.flatMap(figure => [figure.querySelector('a').href, figure.querySelector('img').src]))) {
       assert.equal((await indexPage.request.get(url)).status(), 200);
     }
   }

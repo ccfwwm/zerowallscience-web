@@ -60,17 +60,36 @@ if (menu) {
 
 const dialog = document.querySelector<HTMLDialogElement>('.doc-image-dialog');
 const preview = dialog?.querySelector('img');
-if (dialog && preview && typeof dialog.showModal === 'function') {
-  document.querySelectorAll<HTMLAnchorElement>('[data-doc-image]').forEach(link => {
-    link.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      preview.src = link.href;
-      preview.alt = link.querySelector('img')?.alt ?? '';
-      dialog.showModal();
+const zoom = dialog?.querySelector<HTMLButtonElement>('[data-doc-zoom]');
+const stage = dialog?.querySelector<HTMLElement>('.doc-image-stage');
+const originalLink = dialog?.querySelector<HTMLAnchorElement>('[data-doc-open]');
+if (dialog && preview && zoom && stage && originalLink && typeof dialog.showModal === 'function') {
+  function showOriginalSize(full: boolean) {
+    if (!dialog || !zoom || !stage) return;
+    dialog.toggleAttribute('data-original-size', full);
+    zoom.setAttribute('aria-pressed', String(full));
+    zoom.textContent = full ? '适合窗口' : '原始像素';
+    stage.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll<HTMLElement>('.doc-shot').forEach(figure => {
+    figure.querySelectorAll<HTMLAnchorElement>('[data-doc-image]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        preview.src = link.href;
+        preview.alt = figure.querySelector('img')?.alt ?? '';
+        originalLink.href = link.href;
+        showOriginalSize(false);
+        dialog.showModal();
+      });
     });
   });
-  dialog.querySelector('button')?.addEventListener('click', () => dialog.close());
+  zoom.addEventListener('click', () => {
+    showOriginalSize(!dialog.hasAttribute('data-original-size'));
+    if (dialog.hasAttribute('data-original-size')) stage.focus();
+  });
+  dialog.querySelector('[data-doc-close]')?.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
   });

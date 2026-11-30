@@ -89,7 +89,7 @@ for scope in origin public; do
   for missing in /docs/unknown-manual-path/ /admin/ /api/health; do
     [[ "$(curl -sS --max-time 20 "${resolve_args[@]}" -o /dev/null -w '%{http_code}' "https://zerowallscience.org$missing")" == 404 ]]
   done
-  manual_assets="$(grep -hoE '/assets/docs/(install|cloud-account)-[0-9]+-[0-9.]+\.webp' "$target"/docs/{install,cloud-account}/index.html | sort -u)"
+  manual_assets="$(grep -hoE '/assets/docs/(install|cloud-account)-[0-9]+-[0-9.]+-detail\.webp' "$target"/docs/{install,cloud-account}/index.html | sort -u)"
   for asset in /docs/samples/shapes.png $manual_assets; do
     curl -fsS --max-time 20 "${resolve_args[@]}" "https://zerowallscience.org$asset" | cmp -s "$target$asset" -
   done

@@ -28,7 +28,12 @@ const next = manual[position + 1];
       <section class="doc-step" id={step.slug}>
         <h2><span class="doc-step-number" aria-hidden="true">{step.number}</span>{step.title}</h2>
         <p>{step.body}</p>
-        {step.photo && <figure><a href={step.photo.full} data-doc-image><img src={step.photo.url} alt={step.photo.alt} width={step.photo.width} height={step.photo.height} loading="lazy" decoding="async" /></a><figcaption>{step.photo.caption} · {step.photo.version}</figcaption></figure>}
+        {step.photo && <figure class="doc-shot">
+          <a href={step.photo.full} data-doc-image aria-label={'查看原图 · ' + step.title}>
+            <img src={step.photo.url} alt={step.photo.alt} width={step.photo.detailWidth} height={step.photo.detailHeight} loading="lazy" decoding="async" />
+          </a>
+          <figcaption><span>{step.photo.caption}</span><a href={step.photo.full} data-doc-image aria-label={'查看原图 · ' + step.title}>查看原图</a></figcaption>
+        </figure>}
       </section>
     ))}
     <div class="doc-markdown"><Content /></div>

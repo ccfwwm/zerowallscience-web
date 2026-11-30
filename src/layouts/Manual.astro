@@ -66,8 +66,14 @@ const searchIndex = manual.map(item => ({
     </div>
     <footer class="doc-footer"><a href="/">ZeroWall Science 官网</a><a href="/docs/release-notes/">版本说明</a><a href="/docs/troubleshooting/">常见问题</a></footer>
     <dialog class="doc-image-dialog" aria-label="截图预览">
-      <button type="button" aria-label="关闭截图">×</button>
-      <img alt="" />
+      <div class="doc-image-controls">
+        <button type="button" data-doc-close autofocus>关闭</button>
+        <button type="button" data-doc-zoom aria-pressed="false">原始像素</button>
+        <a data-doc-open target="_blank" rel="noopener">在新标签页打开</a>
+      </div>
+      <div class="doc-image-stage" tabindex="0" aria-label="截图区域，放大后可滚动">
+        <img alt="" />
+      </div>
     </dialog>
     <script>
       import { refreshDownloadLinks } from '../lib/latest-release.mjs';
