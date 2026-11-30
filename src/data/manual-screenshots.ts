@@ -579,5 +579,335 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "height": 1175,
     "detailWidth": 1207,
     "detailHeight": 749
+  },
+  "prompting-01": {
+    "file": "prompting-01-9.1.14",
+    "version": "9.1.14",
+    "alt": "把任务要求写在同一条消息里",
+    "caption": "把任务要求写在同一条消息里",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "prompting-02": {
+    "file": "prompting-02-9.1.14",
+    "version": "9.1.14",
+    "alt": "核对表格、总时长与讨论问题",
+    "caption": "核对表格、总时长与讨论问题",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "prompting-03": {
+    "file": "prompting-03-9.1.14",
+    "version": "9.1.14",
+    "alt": "在同一会话撰写具体追问",
+    "caption": "在同一会话撰写具体追问",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "prompting-04": {
+    "file": "prompting-04-9.1.14",
+    "version": "9.1.14",
+    "alt": "检查修改后的时间和影响",
+    "caption": "检查修改后的时间和影响",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "skills-01": {
+    "file": "skills-01-9.1.14",
+    "version": "9.1.14",
+    "alt": "从插件进入技能目录",
+    "caption": "从插件进入技能目录",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "skills-02": {
+    "file": "skills-02-9.1.14",
+    "version": "9.1.14",
+    "alt": "在 Skills 管理中按名搜索并确认开关",
+    "caption": "在 Skills 管理中按名搜索并确认开关",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "skills-03": {
+    "file": "skills-03-9.1.14",
+    "version": "9.1.14",
+    "alt": "在消息框输入斜杠查看可用指令和技能",
+    "caption": "在消息框输入斜杠查看可用指令和技能",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "skills-04": {
+    "file": "skills-04-9.1.14",
+    "version": "9.1.14",
+    "alt": "按名称筛选 PPT 技能",
+    "caption": "按名称筛选 PPT 技能",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "skills-05": {
+    "file": "skills-05-9.1.14",
+    "version": "9.1.14",
+    "alt": "在 ppt-maker 标签后写明制作要求",
+    "caption": "在 ppt-maker 标签后写明制作要求",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "skills-06": {
+    "file": "skills-06-9.1.14",
+    "version": "9.1.14",
+    "alt": "查看生成的 PPTX 文件和可编辑工作台",
+    "caption": "查看生成的 PPTX 文件和可编辑工作台",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "mcp-01": {
+    "file": "mcp-01-9.1.14",
+    "version": "9.1.14",
+    "alt": "在设置里找到 MCP 入口",
+    "caption": "在设置里找到 MCP 入口",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "mcp-02": {
+    "file": "mcp-02-9.1.14",
+    "version": "9.1.14",
+    "alt": "stdio 服务器需要名称、命名空间、命令和参数",
+    "caption": "stdio 服务器需要名称、命名空间、命令和参数",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "mcp-03": {
+    "file": "mcp-03-9.1.14",
+    "version": "9.1.14",
+    "alt": "HTTP 连接需要 MCP 地址和请求头引用",
+    "caption": "HTTP 连接需要 MCP 地址和请求头引用",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "mcp-04": {
+    "file": "mcp-04-9.1.14",
+    "version": "9.1.14",
+    "alt": "查看已启用的 zerowallrmcp 连接",
+    "caption": "查看已启用的 zerowallrmcp 连接",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "mcp-05": {
+    "file": "mcp-05-9.1.14",
+    "version": "9.1.14",
+    "alt": "核对只读查询返回的工具目录",
+    "caption": "核对只读查询返回的工具目录",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "zerowall-mcp-01": {
+    "file": "zerowall-mcp-01-9.1.14",
+    "version": "9.1.14",
+    "alt": "在环境配置中找到 zerowallrmcp",
+    "caption": "在环境配置中找到 zerowallrmcp",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "zerowall-mcp-02": {
+    "file": "zerowall-mcp-02-9.1.14",
+    "version": "9.1.14",
+    "alt": "查看服务地址和密钥输入位置",
+    "caption": "查看服务地址和密钥输入位置",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "zerowall-mcp-03": {
+    "file": "zerowall-mcp-03-9.1.14",
+    "version": "9.1.14",
+    "alt": "在 MCP 连接页检查 zerowallrmcp 状态",
+    "caption": "在 MCP 连接页检查 zerowallrmcp 状态",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "zerowall-mcp-04": {
+    "file": "zerowall-mcp-04-9.1.14",
+    "version": "9.1.14",
+    "alt": "确认连接后查看可用工具和数量",
+    "caption": "确认连接后查看可用工具和数量",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "zerowall-mcp-05": {
+    "file": "zerowall-mcp-05-9.1.14",
+    "version": "9.1.14",
+    "alt": "发送只读 R 工具目录查询",
+    "caption": "发送只读 R 工具目录查询",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "zerowall-mcp-06": {
+    "file": "zerowall-mcp-06-9.1.14",
+    "version": "9.1.14",
+    "alt": "在轨迹中核对 zerowallrmcp 的调用结果",
+    "caption": "在轨迹中核对 zerowallrmcp 的调用结果",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "powerpoint-01": {
+    "file": "powerpoint-01-9.1.14",
+    "version": "9.1.14",
+    "alt": "指定两页 PPT 的比例、内容和格式",
+    "caption": "指定两页 PPT 的比例、内容和格式",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "powerpoint-02": {
+    "file": "powerpoint-02-9.1.14",
+    "version": "9.1.14",
+    "alt": "查看可编辑 PPTX 下载项",
+    "caption": "查看可编辑 PPTX 下载项",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "powerpoint-03": {
+    "file": "powerpoint-03-9.1.14",
+    "version": "9.1.14",
+    "alt": "在工作台检查第二页的议程分配",
+    "caption": "在工作台检查第二页的议程分配",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "powerpoint-04": {
+    "file": "powerpoint-04-9.1.14",
+    "version": "9.1.14",
+    "alt": "工作台右上角的 PPTX 导出入口",
+    "caption": "工作台右上角的 PPTX 导出入口",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "image-generation-01": {
+    "file": "image-generation-01-9.1.14",
+    "version": "9.1.14",
+    "alt": "使用 gpt-image-generator 发起图片任务",
+    "caption": "使用 gpt-image-generator 发起图片任务",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "image-generation-02": {
+    "file": "image-generation-02-9.1.14",
+    "version": "9.1.14",
+    "alt": "描述 PNG 比例、构图和保存名称",
+    "caption": "描述 PNG 比例、构图和保存名称",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "image-generation-03": {
+    "file": "image-generation-03-9.1.14",
+    "version": "9.1.14",
+    "alt": "检查 16:9 PNG 实际预览",
+    "caption": "检查 16:9 PNG 实际预览",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "image-generation-04": {
+    "file": "image-generation-04-9.1.14",
+    "version": "9.1.14",
+    "alt": "查看 PNG 下载链接和文件卡片",
+    "caption": "查看 PNG 下载链接和文件卡片",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "image-models-01": {
+    "file": "image-models-01-9.1.14",
+    "version": "9.1.14",
+    "alt": "打开生图配置并查看当前模型",
+    "caption": "打开生图配置并查看当前模型",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "image-models-02": {
+    "file": "image-models-02-9.1.14",
+    "version": "9.1.14",
+    "alt": "展开生图模型目录并检查模型分组",
+    "caption": "展开生图模型目录并检查模型分组",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "image-models-03": {
+    "file": "image-models-03-9.1.14",
+    "version": "9.1.14",
+    "alt": "确认协议、质量选项和保存入口",
+    "caption": "确认协议、质量选项和保存入口",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
+  },
+  "image-models-04": {
+    "file": "image-models-04-9.1.14",
+    "version": "9.1.14",
+    "alt": "分清生图配置与环境配置的作用",
+    "caption": "分清生图配置与环境配置的作用",
+    "width": 1602,
+    "height": 1020,
+    "detailWidth": 1602,
+    "detailHeight": 1020
   }
 };

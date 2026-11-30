@@ -6,14 +6,15 @@ import { docUrl, groups, manual } from '../../lib/manual';
 const entries = [
   { title: '首次使用', description: '下载安装，登录 AI 云平台。', url: '/docs/install/', icon: 'download' },
   { title: '我已安装', description: '选择模型，发送消息或添加文件。', url: '/docs/models/', icon: 'message' },
+  { title: '进阶功能', description: '学习使用技能、MCP、PPT 和生图。', url: '/docs/prompting/', icon: 'plus' },
   { title: '我要更新', description: '检查新版本，安装并确认版本。', url: '/docs/update/', icon: 'down' },
 ] as const;
 ---
-<Manual title="Windows 使用手册" description="ZeroWall Science 的安装、AI 云账户、模型、文件和更新教程。">
+<Manual title="Windows 使用手册" description="ZeroWall Science 的安装、AI 云账户、提问、技能、MCP、PPT、生图和更新教程。">
   <section slot="intro" class="doc-hero">
     <p class="doc-platform">Windows x64</p>
     <h1>ZeroWall Science<br />使用手册</h1>
-    <p class="doc-lead">从安装到第一次问答，也可以按任务找到模型、文件和更新的操作说明。</p>
+    <p class="doc-lead">从安装和第一次问答开始，逐步学习怎么引用文件、调用技能和 MCP、制作 PPT 和生成图片。</p>
   </section>
   <div class="doc-entry-grid">
     {entries.map(entry => <a class="doc-entry" href={entry.url}><span class="doc-entry-icon"><Icon name={entry.icon} size={19} /></span><strong>{entry.title}<span aria-hidden="true">↗</span></strong><span>{entry.description}</span></a>)}

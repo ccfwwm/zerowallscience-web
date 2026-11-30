@@ -15,7 +15,7 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base + '/docs/');
     assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
-    assert.equal(await page.locator('.doc-entry-grid a').count(), 3);
+    assert.equal(await page.locator('.doc-entry-grid a').count(), 4);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.screenshot({ path: resolve(output, 'home-' + width + '.png') });
     const query = page.getByRole('searchbox', { name: '搜索文档' });
@@ -24,6 +24,12 @@ try {
     assert.equal(await page.evaluate(() => document.activeElement?.textContent), '添加文件和图片');
     await page.keyboard.press('Escape');
     assert.equal(await query.getAttribute('aria-expanded'), 'false');
+    await query.fill('zerowallrmcp');
+    assert.deepEqual(await page.locator('.doc-results a').allTextContents(), ['连接和使用 MCP', '使用 ZeroWall MCP']);
+    await query.fill('ppt');
+    assert((await page.locator('.doc-results a').allTextContents()).includes('制作和导出可编辑 PPT'));
+    await query.fill('生图模型');
+    assert((await page.locator('.doc-results a').allTextContents()).includes('配置生图模型'));
     await page.goto(base + '/docs/install/');
     for (const step of [1, 2, 3, 4, 5, 6, 7]) {
       const photo = page.locator('#step-' + step + ' [data-doc-image] img');
@@ -71,10 +77,13 @@ try {
   const indexPage = await browser.newPage();
   await indexPage.goto(base + '/docs/');
   const articles = await indexPage.locator('.doc-home-group a').evaluateAll(links => links.map(link => link.href));
-  assert.equal(articles.length, 10);
+  assert.equal(articles.length, 17);
   for (const url of articles) {
     assert.equal((await indexPage.goto(url)).status(), 200);
     assert.equal(await indexPage.locator('h1').count(), 1);
+    if (['prompting', 'skills', 'mcp', 'zerowall-mcp', 'powerpoint', 'image-generation', 'image-models'].some(id => url.endsWith('/' + id + '/'))) {
+      assert.equal(await indexPage.locator('.doc-step figure').count(), await indexPage.locator('.doc-step').count(), 'Every new advanced step has a screenshot');
+    }
     for (const link of await indexPage.locator('.doc-toc a').evaluateAll(links => links.map(link => link.hash))) {
       assert(await indexPage.evaluate(hash => document.getElementById(decodeURIComponent(hash.slice(1))) !== null, link));
     }

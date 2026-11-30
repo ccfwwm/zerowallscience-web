@@ -1,8 +1,12 @@
 import { getCollection, render } from 'astro:content';
 import { screenshotManifest } from '../data/manual-screenshots';
 
-const order = ['install', 'cloud-account', 'setup', 'models', 'chat', 'files', 'sidebars', 'update', 'release-notes', 'troubleshooting'];
-export const groups = ['快速开始', '日常使用', '更新与帮助'];
+const order = [
+  'install', 'cloud-account', 'setup', 'models', 'chat', 'files', 'sidebars',
+  'prompting', 'skills', 'mcp', 'zerowall-mcp', 'powerpoint', 'image-generation', 'image-models',
+  'update', 'release-notes', 'troubleshooting',
+];
+export const groups = ['快速开始', '日常使用', '进阶功能', '更新与帮助'];
 
 export const manual = (await getCollection('manual')).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 export const docUrl = (id: string) => '/docs/' + id + '/';
