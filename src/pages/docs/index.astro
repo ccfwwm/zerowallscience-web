@@ -1,0 +1,22 @@
+---
+import Manual from '../../layouts/Manual.astro';
+import Icon from '../../components/Icon.astro';
+import { docUrl, groups, manual } from '../../lib/manual';
+
+const entries = [
+  { title: '首次使用', description: '下载安装，登录 AI 云平台。', url: '/docs/install/', icon: 'download' },
+  { title: '我已安装', description: '选择模型，发送消息或添加文件。', url: '/docs/models/', icon: 'message' },
+  { title: '我要更新', description: '检查新版本，安装并确认版本。', url: '/docs/update/', icon: 'down' },
+] as const;
+---
+<Manual title="Windows 使用手册" description="ZeroWall Science 的安装、AI 云账户、模型、文件和更新教程。">
+  <section slot="intro" class="doc-hero">
+    <p class="doc-platform">Windows x64</p>
+    <h1>ZeroWall Science<br />使用手册</h1>
+    <p class="doc-lead">从安装到第一次问答，也可以按任务找到模型、文件和更新的操作说明。</p>
+  </section>
+  <div class="doc-entry-grid">
+    {entries.map(entry => <a class="doc-entry" href={entry.url}><span class="doc-entry-icon"><Icon name={entry.icon} size={19} /></span><strong>{entry.title}<span aria-hidden="true">↗</span></strong><span>{entry.description}</span></a>)}
+  </div>
+  {groups.map(group => <section class="doc-home-group"><h2>{group}</h2><ul>{manual.filter(item => item.data.group === group).map(item => <li><a href={docUrl(item.id)}><strong>{item.data.title}</strong><span>{item.data.description}</span><span aria-hidden="true">→</span></a></li>)}</ul></section>)}
+</Manual>

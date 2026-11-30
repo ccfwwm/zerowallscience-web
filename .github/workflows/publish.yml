@@ -1,0 +1,76 @@
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [release-published]
+  schedule:
+    - cron: '17 */6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zerowallscience-production
+  cancel-in-progress: false
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  DEPLOY_HOST: 66.154.100.202
+  DEPLOY_PATH: /var/www/zerowallscience-web
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm check
+      - run: pnpm build
+      - run: node scripts/verify-static.mjs
+      - name: Package website
+        run: |
+          set -euo pipefail
+          (
+            cd dist
+            find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          )
+          tar -czf "$RUNNER_TEMP/site.tar.gz" -C dist .
+      - name: Publish and check production
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY"
+          install -d -m 700 "$HOME/.ssh"
+          key="$RUNNER_TEMP/website-deploy-key"
+          (umask 077 && printf '%s\n' "$DEPLOY_KEY" > "$key")
+          trap 'rm -f "$key"' EXIT
+          ssh_options=(-i "$key" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15)
+          if [[ -n "$DEPLOY_KNOWN_HOSTS" ]]; then
+            (umask 077 && printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts")
+            ssh_options+=(-o StrictHostKeyChecking=yes)
+          else
+            ssh_options+=(-o StrictHostKeyChecking=accept-new)
+          fi
+          remote="root@$DEPLOY_HOST"
+          incoming="$DEPLOY_PATH/incoming/$GITHUB_SHA"
+          archive="$RUNNER_TEMP/site.tar.gz"
+          archive_sha="$(sha256sum "$archive" | cut -d ' ' -f1)"
+          ssh "${ssh_options[@]}" "$remote" "mkdir -p '$incoming'"
+          scp "${ssh_options[@]}" "$archive" deploy/nginx/zerowallscience-web.https.conf "$remote:$incoming/"
+          ssh "${ssh_options[@]}" "$remote" \
+            "bash -s -- '$GITHUB_SHA' '$incoming/site.tar.gz' '$archive_sha' '$incoming/zerowallscience-web.https.conf'" \
+            < deploy/static-site.sh

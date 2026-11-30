@@ -59,8 +59,12 @@ node scripts/verify-download.mjs
 
 本次复用既有素材，没有生成或购买新图片。历史辅助插画按指定的 `gpt-image-2.5-sunburst`、`quality=high` 生成。科研网络和图表演示均标明示意性质。真实截图来自 8.4.0 发布 Host 与离线插件的独立空白配置，影像截图展示文件选择界面。当前页面截图标注 8.4.0，不作为 9.0 的界面截图。PPTX 的历史导出验证含原生对象检查、软件回读和逐页渲染检查；网页保留明确标识的对象演示。社群二维码已替换为用户于 2026-11-15 提供的新邀请，网页标注有效至 2026-11-22。
 
+## 中文手册
+
+手册内容位于 `src/content/manual/`，入口为 `/docs/`。截图清单及群公告放在 `design/manual/`。
+
 ## 生产发布
 
 官网 https://zerowallscience.org/ 由 `codemeaixyz` 上的 Nginx 提供静态页面。当前版本位于 `/var/www/zerowallscience-web/current`。
 
-发布前运行测试、类型检查和构建，为产物生成 `SHA256SUMS`，再上传静态归档。使用 `deploy/static-site.sh` 校验归档并切换版本。脚本使用官网目录下的部署锁，从源站和公网验证中英文页面，检查失败时恢复上一版。仓库里的旧 GitHub Deploy 工作流已停用。
+发布前运行测试、类型检查和构建，为产物生成 `SHA256SUMS`，再上传静态归档。使用 `deploy/static-site.sh` 校验归档并切换版本。首次启用手册时，将仓库中的 HTTPS 配置上传到该版本的 incoming 目录并作为脚本的第四个参数。脚本使用官网目录下的部署锁，从源站和公网验证首页、文档和 404，检查失败时恢复上一版及原 Nginx 配置。推送到 `main` 会触发 GitHub Actions 的 Publish website。工作流使用仓库的 `DEPLOY_KEY` 并验证公网文档路由。

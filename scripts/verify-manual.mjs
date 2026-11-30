@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const base = process.env.SITE_PREVIEW_URL || 'http://127.0.0.1:4323';
+const output = resolve('artifacts/manual');
+await mkdir(output, { recursive: true });
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const errors = [];
+try {
+  for (const width of [1440, 768, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 940 }, deviceScaleFactor: 1 });
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(base + '/docs/');
+    assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
+    assert.equal(await page.locator('.doc-entry-grid a').count(), 3);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.screenshot({ path: resolve(output, 'home-' + width + '.png') });
+    const query = page.getByRole('searchbox', { name: '搜索文档' });
+    await query.fill('上传');
+    await query.press('ArrowDown');
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent), '添加文件和图片');
+    await page.keyboard.press('Escape');
+    assert.equal(await query.getAttribute('aria-expanded'), 'false');
+    await page.goto(base + '/docs/install/');
+    for (const step of [1, 2, 7]) {
+      const photo = page.locator('#step-' + step + ' [data-doc-image] img');
+      await photo.scrollIntoViewIfNeeded();
+      assert(await photo.evaluate(image => image.decode().then(() => image.naturalWidth > 0)));
+    }
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.goto(base + '/docs/cloud-account/');
+    if (width < 961) {
+      await page.locator('.doc-mobile-nav summary').click();
+      assert(await page.getByRole('link', { name: '打开左右侧边栏' }).isVisible());
+      await page.locator('.doc-mobile-nav summary').click();
+      await page.locator('.doc-mobile-toc summary').click();
+      await page.locator('.doc-mobile-toc').getByRole('link', { name: '登录现有账户' }).click();
+      assert(page.url().endsWith('#step-2'));
+    }
+    const first = page.locator('[data-doc-image]').first();
+    await first.click();
+    assert(await page.getByRole('dialog').isVisible());
+    await page.keyboard.press('Escape');
+    assert.equal(await page.getByRole('dialog').isVisible(), false);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.screenshot({ path: resolve(output, 'account-' + width + '.png') });
+    await page.close();
+  }
+  const indexPage = await browser.newPage();
+  await indexPage.goto(base + '/docs/');
+  const articles = await indexPage.locator('.doc-home-group a').evaluateAll(links => links.map(link => link.href));
+  assert.equal(articles.length, 10);
+  for (const url of articles) {
+    assert.equal((await indexPage.goto(url)).status(), 200);
+    assert.equal(await indexPage.locator('h1').count(), 1);
+    for (const link of await indexPage.locator('.doc-toc a').evaluateAll(links => links.map(link => link.hash))) {
+      assert(await indexPage.evaluate(hash => document.getElementById(decodeURIComponent(hash.slice(1))) !== null, link));
+    }
+    for (const url of await indexPage.locator('[data-doc-image]').evaluateAll(links => links.flatMap(link => [link.href, link.querySelector('img').src]))) {
+      assert.equal((await indexPage.request.get(url)).status(), 200);
+    }
+  }
+  const offline = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+  await offline.goto(base + '/docs/update/');
+  assert(await offline.getByRole('navigation', { name: '章节导航' }).isVisible());
+  assert.equal(await offline.locator('.doc-step').count(), 12);
+  assert.equal((await offline.request.get(base + '/docs/not-a-page/')).status(), 404);
+  assert.equal((await offline.request.get(base + '/docs/samples/shapes.png')).status(), 200);
+  assert.deepEqual(errors, []);
+  console.log('中文手册在 1440、768、390 像素和无脚本场景通过浏览器验证');
+} finally {
+  await browser.close();
+}

@@ -1,0 +1,78 @@
+---
+import '../styles/manual.css';
+import DownloadLink from '../components/DownloadLink.astro';
+import Icon from '../components/Icon.astro';
+import { articleHeadings, docUrl, groups, manual } from '../lib/manual';
+interface Props {
+  title: string;
+  description: string;
+  current?: string;
+  headings?: { slug: string; title: string }[];
+}
+const { title, description, current, headings = [] } = Astro.props;
+const selected = manual.find(item => item.id === current);
+const searchIndex = manual.map(item => ({
+  title: item.data.title,
+  url: docUrl(item.id),
+  keywords: item.data.keywords + ' ' + [...item.data.steps.map(([title]) => title), ...(articleHeadings.get(item.id) || [])].join(' '),
+}));
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f6f0" />
+    <title>{title} · ZeroWall Science</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/assets/v2/zerowall-icon.png" />
+  </head>
+  <body data-manual>
+    <a class="doc-skip" href="#main">跳到主要内容</a>
+    <header class="doc-header">
+      <div class="doc-top">
+        <a class="doc-brand" href="/docs/"><img src="/assets/v2/zerowall-icon.png" alt="" width="30" height="30" /><strong>ZeroWall Science</strong><span>使用手册</span></a>
+        <div class="doc-search" data-doc-search hidden>
+          <label for="docs-query"><Icon name="search" size={17} /><span class="doc-visually-hidden">搜索文档</span></label>
+          <input id="docs-query" type="search" placeholder="搜索文档" autocomplete="off" aria-controls="docs-results" aria-expanded="false" />
+          <div class="doc-results" id="docs-results" hidden></div>
+          <span class="doc-visually-hidden" aria-live="polite" data-doc-search-status></span>
+          <script type="application/json" is:inline set:html={JSON.stringify(searchIndex).replaceAll('<', '\\u003c')}></script>
+        </div>
+        <a class="doc-home" href="/">官网 <span aria-hidden="true">↗</span></a>
+        <DownloadLink label="下载 Windows 版" class="doc-download" />
+      </div>
+    </header>
+    <div class="doc-shell">
+      <aside class="doc-nav">
+        <details class="doc-mobile-nav" open>
+          <summary>章节导航{selected ? ' · ' + selected.data.title : ''}</summary>
+          <nav aria-label="章节导航">
+            <a class="doc-overview" href="/docs/" aria-current={current ? undefined : 'page'}>手册首页</a>
+            {groups.map(group => <div class="doc-nav-group"><p>{group}</p><ul>{manual.filter(item => item.data.group === group).map(item =>
+              <li><a href={docUrl(item.id)} aria-current={current === item.id ? 'page' : undefined}>{item.data.title}</a></li>
+            )}</ul></div>)}
+          </nav>
+        </details>
+      </aside>
+      <main class="doc-main" id="main">
+        {selected && <div class="doc-breadcrumb"><a href="/docs/">使用手册</a><span aria-hidden="true">/</span>{selected.data.group}</div>}
+        <slot name="intro" />
+        {headings.length > 0 && <details class="doc-mobile-toc"><summary>本页目录</summary><nav aria-label="本页目录">{headings.map(heading => <a href={'#' + heading.slug}>{heading.title}</a>)}</nav></details>}
+        <slot />
+      </main>
+      {headings.length > 0 && <aside class="doc-toc"><nav aria-label="本页目录"><p>本页目录</p>{headings.map(heading => <a href={'#' + heading.slug}>{heading.title}</a>)}</nav></aside>}
+    </div>
+    <footer class="doc-footer"><a href="/">ZeroWall Science 官网</a><a href="/docs/release-notes/">版本说明</a><a href="/docs/troubleshooting/">常见问题</a></footer>
+    <dialog class="doc-image-dialog" aria-label="截图预览">
+      <button type="button" aria-label="关闭截图">×</button>
+      <img alt="" />
+    </dialog>
+    <script>
+      import { refreshDownloadLinks } from '../lib/latest-release.mjs';
+      import '../scripts/manual';
+      void refreshDownloadLinks();
+    </script>
+  </body>
+</html>

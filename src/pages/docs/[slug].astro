@@ -1,0 +1,40 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Manual from '../../layouts/Manual.astro';
+import { docUrl, manual, stepImage } from '../../lib/manual';
+export function getStaticPaths() {
+  return manual.map(entry => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props as { entry: CollectionEntry<'manual'> };
+const { title, description, version, steps } = entry.data;
+const { Content, headings: markdownHeadings } = await render(entry);
+const numberedSteps = steps.map(([title, body], index) => ({
+  title, body, number: index + 1, slug: 'step-' + (index + 1),
+  photo: stepImage(entry.id, index + 1),
+}));
+const headings = [...numberedSteps.map(({ slug, title }) => ({ slug, title })), ...markdownHeadings.map(({ slug, text }) => ({ slug, title: text }))];
+const position = manual.findIndex(item => item.id === entry.id);
+const previous = manual[position - 1];
+const next = manual[position + 1];
+---
+<Manual {title} {description} current={entry.id} {headings}>
+  <header class="doc-title" slot="intro">
+    <h1>{title}</h1>
+    <p class="doc-lead">{description}</p>
+    <div class="doc-meta"><span>Windows x64</span><span>适用版本 {version}</span><span>内容更新于 <time datetime="2026-11-30">2026-11-30</time></span></div>
+  </header>
+  <article class="doc-article">
+    {numberedSteps.map(step => (
+      <section class="doc-step" id={step.slug}>
+        <h2><span class="doc-step-number" aria-hidden="true">{step.number}</span>{step.title}</h2>
+        <p>{step.body}</p>
+        {step.photo && <figure><a href={step.photo.full} data-doc-image><img src={step.photo.url} alt={step.photo.alt} width={step.photo.width} height={step.photo.height} loading="lazy" decoding="async" /></a><figcaption>{step.photo.caption} · {step.photo.version}</figcaption></figure>}
+      </section>
+    ))}
+    <div class="doc-markdown"><Content /></div>
+  </article>
+  <nav class="doc-pagination" aria-label="相邻章节">
+    {previous ? <a rel="prev" href={docUrl(previous.id)}><span>上一篇</span><strong>{previous.data.title}</strong></a> : <span />}
+    {next && <a rel="next" href={docUrl(next.id)}><span>下一篇</span><strong>{next.data.title}</strong></a>}
+  </nav>
+</Manual>

@@ -1,15 +1,15 @@
 [
   {
-    "tag": "v9.1.5",
-    "name": "ZeroWall Science 9.1.5",
-    "published": "2026-11-17T04:49:35.383Z",
-    "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.1.5/zerowall-science-9.1.5-win-x64.exe",
+    "tag": "v9.1.14",
+    "name": "ZeroWall Science 9.1.14",
+    "published": "2026-11-28T17:54:31.295Z",
+    "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.1.14/zerowall-science-9.1.14-win-x64.exe",
     "assets": [
       {
-        "name": "zerowall-science-9.1.5-win-x64.exe",
-        "size": 469295414,
-        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.1.5/zerowall-science-9.1.5-win-x64.exe",
-        "sha256": "650632297de9867507680c666798ead6332f6e35a6a96badeef1b9be9fc73000"
+        "name": "zerowall-science-9.1.14-win-x64.exe",
+        "size": 526668641,
+        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.1.14/zerowall-science-9.1.14-win-x64.exe",
+        "sha256": "1665121a3dd1e90a61c67f548ea8185a181a9f6a408f9254e34f702ded3a3753"
       }
     ]
   }
