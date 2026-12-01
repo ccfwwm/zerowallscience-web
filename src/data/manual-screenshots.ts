@@ -483,8 +483,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
   "update-01": {
     "file": "update-01-9.1.13",
     "version": "9.1.13",
-    "alt": "升级前，更新页显示当前版本 9.1.13",
-    "caption": "升级前，更新页显示当前版本 9.1.13",
+    "alt": "升级前，在更新页核对当前版本",
+    "caption": "升级前，在更新页核对当前版本",
     "width": 1603,
     "height": 1020,
     "detailWidth": 453,
@@ -503,8 +503,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
   "update-03": {
     "file": "update-03-9.1.13",
     "version": "9.1.13",
-    "alt": "发现 9.1.14 后，点击一键更新",
-    "caption": "发现 9.1.14 后，点击一键更新",
+    "alt": "发现新版本后，点击一键更新",
+    "caption": "发现新版本后，点击一键更新",
     "width": 1603,
     "height": 1020,
     "detailWidth": 1130,
@@ -513,8 +513,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
   "update-04": {
     "file": "update-04-9.1.13",
     "version": "9.1.13",
-    "alt": "后台下载显示进度与目标版本 9.1.14",
-    "caption": "后台下载显示进度与目标版本 9.1.14",
+    "alt": "后台下载显示下载进度与目标版本",
+    "caption": "后台下载显示下载进度与目标版本",
     "width": 1603,
     "height": 1020,
     "detailWidth": 497,
@@ -523,8 +523,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
   "update-05": {
     "file": "update-05-9.1.13",
     "version": "9.1.13",
-    "alt": "9.1.14 下载校验完成后，可稍后重启或重启并应用",
-    "caption": "9.1.14 下载校验完成后，可稍后重启或重启并应用",
+    "alt": "下载校验完成后，可稍后重启或重启并应用",
+    "caption": "下载校验完成后，可稍后重启或重启并应用",
     "width": 1603,
     "height": 1020,
     "detailWidth": 453,
@@ -533,8 +533,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
   "update-06": {
     "file": "update-06-9.1.13",
     "version": "9.1.13",
-    "alt": "点击重启并应用，开始安装准备好的 9.1.14",
-    "caption": "点击重启并应用，开始安装准备好的 9.1.14",
+    "alt": "点击重启并应用，开始安装已下载的更新",
+    "caption": "点击重启并应用，开始安装已下载的更新",
     "width": 1603,
     "height": 1020,
     "detailWidth": 628,
@@ -543,8 +543,8 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
   "update-08": {
     "file": "update-08-9.1.14",
     "version": "9.1.14",
-    "alt": "重新打开后，左下角显示版本 9.1.14",
-    "caption": "重新打开后，左下角显示版本 9.1.14",
+    "alt": "重新打开后，在左下角核对已安装的版本",
+    "caption": "重新打开后，在左下角核对已安装的版本",
     "width": 1800,
     "height": 1175,
     "detailWidth": 453,
@@ -909,5 +909,145 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "height": 1020,
     "detailWidth": 1291,
     "detailHeight": 489
+  },
+  "cloud-routing-01": {
+    "file": "cloud-routing-01",
+    "version": "9.1.14",
+    "alt": "进入账户概览，找到「服务节点」。",
+    "caption": "进入账户概览，找到「服务节点」。",
+    "width": 1603,
+    "height": 1020,
+    "detailWidth": 989,
+    "detailHeight": 202
+  },
+  "cloud-routing-02": {
+    "file": "cloud-routing-02",
+    "version": "9.1.14",
+    "alt": "选择香港地址后，确认账户显示「在线」。",
+    "caption": "选择香港地址后，确认账户显示「在线」。",
+    "width": 1603,
+    "height": 1020,
+    "detailWidth": 989,
+    "detailHeight": 338
+  },
+  "cloud-routing-03": {
+    "file": "cloud-routing-03",
+    "version": "9.1.14",
+    "alt": "从「模型服务」点「同步模型」。",
+    "caption": "从「模型服务」点「同步模型」。",
+    "width": 1603,
+    "height": 1020,
+    "detailWidth": 769,
+    "detailHeight": 205
+  },
+  "plugins-01": {
+    "file": "plugins-01",
+    "version": "9.1.14",
+    "alt": "在「已安装」页右上角打开「添加插件」。",
+    "caption": "在「已安装」页右上角打开「添加插件」。",
+    "width": 1603,
+    "height": 1020,
+    "detailWidth": 509,
+    "detailHeight": 210
+  },
+  "plugins-02": {
+    "file": "plugins-02",
+    "version": "9.1.14",
+    "alt": "在添加插件窗口填写包名或地址，并找到「安装」。",
+    "caption": "在添加插件窗口填写包名或地址，并找到「安装」。",
+    "width": 1603,
+    "height": 1020,
+    "detailWidth": 728,
+    "detailHeight": 680
+  },
+  "plugins-03": {
+    "file": "plugins-03",
+    "version": "9.1.14",
+    "alt": "打开「安装源」选择适用的 npm 源。",
+    "caption": "打开「安装源」选择适用的 npm 源。",
+    "width": 1282,
+    "height": 817,
+    "detailWidth": 242,
+    "detailHeight": 91
+  },
+  "plugins-04": {
+    "file": "plugins-04",
+    "version": "9.1.14",
+    "alt": "在「已安装」找到 Claude 编程助手，点击名称查看详情。",
+    "caption": "在「已安装」找到 Claude 编程助手，点击名称查看详情。",
+    "width": 1603,
+    "height": 1020,
+    "detailWidth": 669,
+    "detailHeight": 186
+  },
+  "claude-mode-01": {
+    "file": "claude-mode-01",
+    "version": "9.1.14",
+    "alt": "展开会话模式，选择「Claude Code」。",
+    "caption": "展开会话模式，选择「Claude Code」。",
+    "width": 1603,
+    "height": 1020,
+    "detailWidth": 525,
+    "detailHeight": 504
+  },
+  "claude-mode-02": {
+    "file": "claude-mode-02",
+    "version": "9.1.14",
+    "alt": "核对已选模式，再检查输入框下方的模型。",
+    "caption": "核对已选模式，再检查输入框下方的模型。",
+    "width": 1282,
+    "height": 817,
+    "detailWidth": 749,
+    "detailHeight": 203
+  },
+  "claude-mode-03": {
+    "file": "claude-mode-03",
+    "version": "9.1.14",
+    "alt": "查看 Claude 运行时是否就绪，需要时刷新诊断。",
+    "caption": "查看 Claude 运行时是否就绪，需要时刷新诊断。",
+    "width": 1603,
+    "height": 1020,
+    "detailWidth": 992,
+    "detailHeight": 321
+  },
+  "references-01": {
+    "file": "sidebars-02-9.1.14",
+    "version": "9.1.14",
+    "alt": "左栏的工作区下面列出可选的历史会话。",
+    "caption": "左栏的工作区下面列出可选的历史会话。",
+    "width": 1800,
+    "height": 1175,
+    "detailWidth": 388,
+    "detailHeight": 863
+  },
+  "references-03": {
+    "file": "references-03",
+    "version": "9.1.14",
+    "alt": "从右侧文件树的文件行拖到当前输入框。",
+    "caption": "从右侧文件树的文件行拖到当前输入框。",
+    "width": 1800,
+    "height": 1175,
+    "detailWidth": 1339,
+    "detailHeight": 946
+  },
+  "references-04": {
+    "file": "files-05-9.1.14",
+    "version": "9.1.14",
+    "alt": "从本机添加的图片会显示为预览。",
+    "caption": "从本机添加的图片会显示为预览。",
+    "width": 1800,
+    "height": 1175,
+    "detailWidth": 291,
+    "detailHeight": 242
+  },
+  "references-02": {
+    "file": "references-02",
+    "version": "9.1.14",
+    "alt": "从左侧历史会话的标题拖到当前输入框。",
+    "caption": "从左侧历史会话的标题拖到当前输入框。",
+    "width": 1800,
+    "height": 1175,
+    "detailWidth": 1048,
+    "detailHeight": 232
   }
 };

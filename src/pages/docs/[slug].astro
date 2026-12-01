@@ -6,7 +6,7 @@ export function getStaticPaths() {
   return manual.map(entry => ({ params: { slug: entry.id }, props: { entry } }));
 }
 const { entry } = Astro.props as { entry: CollectionEntry<'manual'> };
-const { title, description, version, steps } = entry.data;
+const { title, description, steps } = entry.data;
 const { Content, headings: markdownHeadings } = await render(entry);
 const numberedSteps = steps.map(([title, body], index) => ({
   title, body, number: index + 1, slug: 'step-' + (index + 1),
@@ -21,7 +21,7 @@ const next = manual[position + 1];
   <header class="doc-title" slot="intro">
     <h1>{title}</h1>
     <p class="doc-lead">{description}</p>
-    <div class="doc-meta"><span>Windows x64</span><span>适用版本 {version}</span><span>内容更新于 <time datetime="2026-12-01">2026-12-01</time></span></div>
+    <div class="doc-meta"><span>Windows x64</span><span>内容更新于 <time datetime="2026-12-01">2026-12-01</time></span></div>
   </header>
   <article class="doc-article">
     {numberedSteps.map(step => (

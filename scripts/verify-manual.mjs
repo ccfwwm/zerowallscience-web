@@ -30,6 +30,10 @@ try {
     assert((await page.locator('.doc-results a').allTextContents()).includes('制作和导出可编辑 PPT'));
     await query.fill('生图模型');
     assert((await page.locator('.doc-results a').allTextContents()).includes('配置生图模型'));
+    for (const [term, title] of [['香港', '云模型断流与香港节点'], ['自定义插件', '安装和管理自定义插件'], ['拖拽', '拖拽和引用会话与文件'], ['Claude 模式', '使用 Claude Code 模式']]) {
+      await query.fill(term);
+      assert((await page.locator('.doc-results a').allTextContents()).includes(title), term);
+    }
     await page.goto(base + '/docs/install/');
     for (const step of [1, 2, 3, 4, 5, 6, 7]) {
       const photo = page.locator('#step-' + step + ' [data-doc-image] img');
@@ -77,12 +81,17 @@ try {
   const indexPage = await browser.newPage();
   await indexPage.goto(base + '/docs/');
   const articles = await indexPage.locator('.doc-home-group a').evaluateAll(links => links.map(link => link.href));
-  assert.equal(articles.length, 17);
+  assert.equal(articles.length, 21);
   for (const url of articles) {
     assert.equal((await indexPage.goto(url)).status(), 200);
     assert.equal(await indexPage.locator('h1').count(), 1);
-    if (['prompting', 'skills', 'mcp', 'zerowall-mcp', 'powerpoint', 'image-generation', 'image-models'].some(id => url.endsWith('/' + id + '/'))) {
-      assert.equal(await indexPage.locator('.doc-step figure').count(), await indexPage.locator('.doc-step').count(), 'Every new advanced step has a screenshot');
+    if (['prompting', 'skills', 'mcp', 'zerowall-mcp', 'powerpoint', 'image-generation', 'image-models', 'references', 'plugins', 'claude-mode', 'cloud-routing'].some(id => url.endsWith('/' + id + '/'))) {
+      assert.equal(await indexPage.locator('.doc-step figure').count(), await indexPage.locator('.doc-step').count(), 'Every tutorial step has a screenshot on ' + url);
+    }
+    const articleText = await indexPage.locator('main').innerText();
+    assert.doesNotMatch(articleText, /(?:^|[^\w.])v?\d+\.\d+\.\d+(?![\w.])/m, url);
+    for (const alt of await indexPage.locator('.doc-shot img').evaluateAll(images => images.map(img => img.alt))) {
+      assert.doesNotMatch(alt, /(?:^|[^\w.])v?\d+\.\d+\.\d+(?![\w.])/m, url);
     }
     for (const link of await indexPage.locator('.doc-toc a').evaluateAll(links => links.map(link => link.hash))) {
       assert(await indexPage.evaluate(hash => document.getElementById(decodeURIComponent(hash.slice(1))) !== null, link));

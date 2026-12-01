@@ -14,3 +14,5 @@ steps:
   - [切换到支持图片的模型, 如果当前模型提示不支持图片，保留问题并在模型菜单切换到支持图片输入的模型，再核对附件后发送。]
 ---
 可以用这两个文件跟着操作。 <a href="/docs/samples/seminar.csv" download="研讨会安排.csv">下载研讨会安排 CSV</a> · <a href="/docs/samples/shapes.png" download>下载示例 PNG</a>
+
+文件已经出现在右栏时，可以直接把文件名拖进当前输入框。 [在对话中拖拽文件与会话](/docs/references/)

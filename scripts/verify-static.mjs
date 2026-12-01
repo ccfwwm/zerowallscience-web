@@ -48,7 +48,7 @@ for (const item of manifest.assets) {
   const bytes = await readFile(join(root, 'public', item.path));
   assert.equal(createHash('sha256').update(bytes).digest('hex'), item.sha256, item.path);
 }
-for (const [slug, count] of [['install', 7], ['cloud-account', 12]]) {
+for (const [slug, count] of [['install', 7], ['cloud-account', 12], ['references', 4], ['plugins', 4], ['claude-mode', 3], ['cloud-routing', 3]]) {
   const html = await readFile(join(root, 'dist/docs', slug, 'index.html'), 'utf8');
   const photos = [...html.matchAll(/<section class="doc-step" id="step-(\d+)">([\s\S]*?)<\/section>/g)];
   assert.equal(photos.length, count, `Unexpected step count on ${slug}`);
