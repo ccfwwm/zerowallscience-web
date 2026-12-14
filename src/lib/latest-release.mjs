@@ -1,4 +1,4 @@
-import { parseReleaseMetadata, RELEASE_METADATA_URL } from '../../scripts/release-metadata.mjs';
+import { desktopAssets, parseReleaseMetadata, RELEASE_METADATA_URL } from '../../scripts/release-metadata.mjs';
 export async function fetchLatestRelease({ fetcher = fetch, timeoutMs = 3000, metadataUrl = RELEASE_METADATA_URL } = {}) {
   const controller = new AbortController(); let timer;
   try {
@@ -11,7 +11,24 @@ export async function fetchLatestRelease({ fetcher = fetch, timeoutMs = 3000, me
 let refresh;
 export function refreshDownloadLinks(root = document, options = {}) {
   refresh ??= fetchLatestRelease(options);
-  return refresh.then(metadata => { if (!metadata) return;
+  return refresh.then(async metadata => {
+    if (!metadata) return;
+    const group = root.querySelector?.('[data-desktop-version]');
+    if (group) {
+      if (group.dataset.desktopVersion === metadata.version) return;
+      let assets;
+      try { assets = await desktopAssets(metadata, options.fetcher); }
+      catch { return; } // Keep the complete static release during a partial rollout.
+      for (const asset of assets) {
+        const link = group.querySelector('[data-platform="' + asset.target + '"]');
+        link.href = asset.url;
+        link.download = asset.name;
+        link.querySelector('[data-file-size]').textContent = Math.round(asset.size / 1048576) + ' MiB';
+      }
+      group.querySelector('[data-checksums]').href = new URL('SHA256SUMS.txt', metadata.assetUrl).href;
+      group.querySelector('[data-release-page]').href = 'https://github.com/ccfwwm/zerowallscience/releases/tag/v' + metadata.version;
+      group.dataset.desktopVersion = metadata.version;
+    }
     root.querySelectorAll('[data-latest-windows-download]').forEach(link => { link.href = metadata.assetUrl; link.download = metadata.assetName; });
     root.querySelectorAll('[data-release-version]').forEach(node => { node.textContent = `v${metadata.version}`; });
     root.querySelectorAll('[data-release-size]').forEach(node => { node.textContent = `${(metadata.sizeBytes / 1024 / 1024).toFixed(1)} MB`; });

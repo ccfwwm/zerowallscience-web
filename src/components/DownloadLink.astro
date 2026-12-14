@@ -1,7 +1,6 @@
 ---
-import { release } from '../lib/release';
 import Icon from './Icon.astro';
-interface Props { label: string; class?: string; }
-const { label, class: className = 'button button-primary' } = Astro.props;
+interface Props { label: string; class?: string; href?: string; }
+const { label, href = '#download', class: className = 'button button-primary' } = Astro.props;
 ---
-<a class={className} href={release.assetUrl} data-latest-windows-download download={release.assetName}><Icon name="download" size={18} /><span>{label}</span></a>
+<a class={className} href={href}><Icon name="download" size={18} /><span>{label}</span></a>

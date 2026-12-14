@@ -1,15 +1,37 @@
 [
   {
-    "tag": "v9.1.14",
-    "name": "ZeroWall Science 9.1.14",
-    "published": "2026-11-28T17:54:31.295Z",
-    "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.1.14/zerowall-science-9.1.14-win-x64.exe",
+    "tag": "v9.2.2",
+    "name": "ZeroWall Science 9.2.2",
+    "published": "2026-12-14T06:44:00.867Z",
+    "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.2/zerowall-science-9.2.2-win-x64.exe",
     "assets": [
       {
-        "name": "zerowall-science-9.1.14-win-x64.exe",
-        "size": 526668641,
-        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.1.14/zerowall-science-9.1.14-win-x64.exe",
-        "sha256": "1665121a3dd1e90a61c67f548ea8185a181a9f6a408f9254e34f702ded3a3753"
+        "target": "win-x64",
+        "name": "zerowall-science-9.2.2-win-x64.exe",
+        "size": 595414968,
+        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.2/zerowall-science-9.2.2-win-x64.exe",
+        "sha256": "4e7de9e643b6c3806420afe78213c07409bd26f11d1463ea45ab18b06d4f2f1e"
+      },
+      {
+        "target": "mac-arm64",
+        "name": "zerowall-science-9.2.2-mac-arm64.dmg",
+        "size": 550582171,
+        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.2/zerowall-science-9.2.2-mac-arm64.dmg",
+        "sha256": "775d2ad59a38beca5a521c1f38d416dfaa630cb960a0e5c3470b75a935b40d40"
+      },
+      {
+        "target": "mac-x64",
+        "name": "zerowall-science-9.2.2-mac-x64.dmg",
+        "size": 594095331,
+        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.2/zerowall-science-9.2.2-mac-x64.dmg",
+        "sha256": "5dcf772cf6d4fafaccd074252e14d6a202ac8b7c8ee548a929c0f10944a6ed5c"
+      },
+      {
+        "target": "linux-x64",
+        "name": "zerowall-science-9.2.2-linux-x64.AppImage",
+        "size": 686681061,
+        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.2/zerowall-science-9.2.2-linux-x64.AppImage",
+        "sha256": "d850a46e0bfd704263b4ab9f8ea2dd5e2c9dfd3979565eb9570d42976c6aa77f"
       }
     ]
   }

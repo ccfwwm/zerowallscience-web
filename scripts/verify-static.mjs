@@ -38,9 +38,16 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
     const alt = /\salt="([^"]*)"/.exec(tag)?.[1]; assert.notEqual(alt, undefined);
     usages.push({ path: src, alt, language, page: `/${file === 'index.html' ? '' : 'en/'}` });
   }
-  const native = [...html.matchAll(/<a\b[^>]*data-latest-windows-download[^>]*>/g)].map(match => match[0]);
-  assert.equal(native.length, 3);
-  native.forEach(tag => assert(/href="https:\/\/zerowall\.chengxunkeji\.cn\/[^"\s]+\.exe"/.test(tag), 'Native EXE URL must be in build output'));
+  const native = [...html.matchAll(/<a\b[^>]*data-platform="([^"]+)"[^>]*>/g)];
+  assert.equal(native.length, 4);
+  const version = html.match(/data-desktop-version="([\d.]+)"/)[1];
+  for (const suffix of ['win-x64.exe', 'mac-arm64.dmg', 'mac-x64.dmg', 'linux-x64.AppImage']) {
+    const filename = 'zerowall-science-' + version + '-' + suffix;
+    const tag = native.find(([, target]) => target === suffix.split('.')[0])?.[0];
+    assert(tag?.includes('href="https://zerowall.chengxunkeji.cn/stable/releases/' + version + '/' + filename + '"'));
+    assert(tag.includes('download="' + filename + '"'));
+  }
+  assert(html.match(/href="#download"/g)?.length >= 2);
   for (const item of manifest.assets) item.usages = [...(item.usages || []).filter(use => use.language !== language), ...usages.filter(use => use.path === item.path)];
   pages.push({ file, language, canonical, nativeDownloads: native.length, visibleImages: usages.length, legacyReferences: 0 });
 }

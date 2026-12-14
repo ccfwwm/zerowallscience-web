@@ -1,7 +1,7 @@
 export const zh = {
   meta: { title: 'ZeroWall Science · 你的下一步研究，从这里开始', description: '面向医学与生命科学的科研 Agent 工作台。虚拟基因敲除、医疗科研、文献复现与可编辑 PPTX，在同一个研究工作区连接起来。' },
-  nav: ['科研 Agent', '虚拟敲除', '医疗科研', '文献复现', '可编辑 PPTX'], download: '下载 Windows 版', menu: '打开导航', close: '关闭',
-  hero: { eyebrow: '为医学与生命科学而生', line1: '你的下一步研究，', line2: '从这里开始。', sub: '面向医学与生命科学的 AI 科研工作台。把文献、数据、分析工具与成果表达连接起来，辅助推进研究，统一管理研究过程与结果。', secondary: '探索科研能力', version: '当前稳定版', platform: 'Windows 10 / 11 · x64', scroll: '向下探索', tags: ['科研 Agent', '虚拟基因敲除', '医学与生命科学', '文献复现', '可编辑 PPTX'] },
+  nav: ['科研 Agent', '虚拟敲除', '医疗科研', '文献复现', '可编辑 PPTX'], download: '下载桌面版', menu: '打开导航', close: '关闭',
+  hero: { eyebrow: '为医学与生命科学而生', line1: '你的下一步研究，', line2: '从这里开始。', sub: '面向医学与生命科学的 AI 科研工作台。把文献、数据、分析工具与成果表达连接起来，辅助推进研究，统一管理研究过程与结果。', secondary: '探索科研能力', version: '当前稳定版', platform: 'Windows · macOS · Linux', scroll: '向下探索', tags: ['科研 Agent', '虚拟基因敲除', '医学与生命科学', '文献复现', '可编辑 PPTX'] },
   film: { eyebrow: '科研，在此连接', title: '让科研，在这里连接。', description: '从资料到分析，让研究的每一步自然相连。', play: '播放视频', loading: '正在加载…', error: '视频暂时无法播放，请重试或打开原视频。', label: 'ZeroWall Science 宣传片（中文，含内嵌字幕）', fallback: '打开原视频' },
   storyLabel: '一个工作台，连接研究的每一步', demo: '流程示意', realUI: '真实产品界面 · 8.4.0', preview: '放大查看界面',
   features: [
@@ -23,8 +23,8 @@ export const zh = {
 };
 export const en: typeof zh = {
   meta: { title: 'ZeroWall Science · Your next step in research', description: 'A research Agent workbench for medicine and life sciences. Connect virtual gene knockout, medical research, paper reproduction and editable PPTX in one workspace.' },
-  nav: ['Research Agent', 'Virtual knockout', 'Medical research', 'Reproduction', 'Editable PPTX'], download: 'Download for Windows', menu: 'Open navigation', close: 'Close',
-  hero: { eyebrow: 'BUILT FOR MEDICINE & LIFE SCIENCES', line1: 'Your next step', line2: 'in research.', sub: 'An AI research workspace for medicine and life sciences. Connect papers, data, analysis tools and presentations, and keep your research process and results together.', secondary: 'Explore the workbench', version: 'Latest stable', platform: 'Windows 10 / 11 · x64', scroll: 'SCROLL TO EXPLORE', tags: ['Research Agent', 'Virtual gene knockout', 'Medicine & life sciences', 'Paper reproduction', 'Editable PPTX'] },
+  nav: ['Research Agent', 'Virtual knockout', 'Medical research', 'Reproduction', 'Editable PPTX'], download: 'Download app', menu: 'Open navigation', close: 'Close',
+  hero: { eyebrow: 'BUILT FOR MEDICINE & LIFE SCIENCES', line1: 'Your next step', line2: 'in research.', sub: 'An AI research workspace for medicine and life sciences. Connect papers, data, analysis tools and presentations, and keep your research process and results together.', secondary: 'Explore the workbench', version: 'Latest stable', platform: 'Windows · macOS · Linux', scroll: 'SCROLL TO EXPLORE', tags: ['Research Agent', 'Virtual gene knockout', 'Medicine & life sciences', 'Paper reproduction', 'Editable PPTX'] },
   film: { eyebrow: 'ZEROWALL IN MOTION', title: 'See your research come together.', description: 'Connect your materials, analysis and next discovery in one workspace.', play: 'Play video', loading: 'Loading…', error: 'The video could not be played. Try again or open the original video.', label: 'ZeroWall Science product film (Chinese, with embedded subtitles)', fallback: 'Open the video' },
   storyLabel: 'One workspace. Every step of your research.', demo: 'Workflow illustration', realUI: 'Actual product interface · 8.4.0', preview: 'Enlarge the interface',
   features: [

@@ -2,7 +2,7 @@
 export const v3 = {
   zh: {
     heroSub: '面向医学与生命科学的 AI 科研工作台。检索和解析文献，整理数据，运行专业计算，绘制科研图，再生成可编辑的 PPTX，全部在同一个工作区完成。',
-    seeFlow: '看完整流程', seeFilm: '观看宣传片', version: '当前版本', platform: 'Windows 10 / 11，x64',
+    seeFlow: '看完整流程', seeFilm: '观看宣传片', version: '当前版本', platform: 'Windows · macOS · Linux',
     instrumentLabel: '动画：一篇论文被解析为数据点，在散点图中聚成细胞群，筛选出的结果汇入一页汇报幻灯片',
     instrument: ['文献', '解析', '数据与计算', '图表与汇报'],
     flowTitle: '从一篇文献，到一份汇报。',
@@ -33,7 +33,7 @@ export const v3 = {
   },
   en: {
     heroSub: 'An AI research workspace for medicine and the life sciences. Search and parse papers, prepare data, run specialist computation, draw publication figures and build an editable PPTX, all in one workspace.',
-    seeFlow: 'See the full flow', seeFilm: 'Watch the film', version: 'Current version', platform: 'Windows 10 / 11, x64',
+    seeFlow: 'See the full flow', seeFilm: 'Watch the film', version: 'Current version', platform: 'Windows · macOS · Linux',
     instrumentLabel: 'Animation: a paper is parsed into data points that cluster into cell populations on a scatter plot, and the gated result flows into a presentation slide',
     instrument: ['Literature', 'Parsing', 'Data & compute', 'Figures & slides'],
     flowTitle: 'From one paper to a finished presentation.',

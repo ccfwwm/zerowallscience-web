@@ -1,0 +1,71 @@
+---
+import Icon from './Icon.astro';
+import { installers, release } from '../lib/release';
+interface Props { lang: 'zh' | 'en'; }
+const zh = Astro.props.lang === 'zh';
+const labels: Record<string, [string, string]> = {
+  'win-x64': ['Windows', '10 / 11 · x64'],
+  'mac-arm64': ['macOS', zh ? 'Apple 芯片 · ARM64' : 'Apple silicon · ARM64'],
+  'mac-x64': ['macOS', zh ? 'Intel 芯片 · x64' : 'Intel · x64'],
+  'linux-x64': ['Linux', 'x64'],
+};
+---
+<section id="download" class="download-section section-pad" aria-labelledby="downloads-title" data-desktop-version={release.version}>
+  <div class="shell">
+    <div class="downloads">
+      <header>
+        <div class="product"><img src="/assets/v2/zerowall-icon.png" width="36" height="36" alt="" />ZeroWall Science <span data-release-version>v{release.version}</span></div>
+        <h2 id="downloads-title">{zh ? '下载桌面版' : 'Download the desktop app'}</h2>
+        <p>{zh ? '选择你的操作系统。Mac 用户可在苹果菜单的「关于本机」中查看芯片或处理器。' : 'Choose your operating system. On a Mac, open About This Mac in the Apple menu to check your chip or processor.'}</p>
+      </header>
+      <div class="installers">
+        {installers.map(file => (
+          <a href={file.url} download={file.name} data-platform={file.target}>
+            <div><strong>{labels[file.target][0]}</strong><span>{labels[file.target][1]}</span></div>
+            <Icon name="download" size={21} />
+            <small>{file.name.endsWith('AppImage') ? 'AppImage' : file.name.split('.').pop()?.toUpperCase()} · <span data-file-size>{Math.round(file.size / 1048576)} MiB</span></small>
+          </a>
+        ))}
+      </div>
+      <div class="details">
+        <p>{zh ? 'Windows 安装包未签名，macOS 预览版未经 Apple 公证。Linux 用户请为 AppImage 添加执行权限。' : 'The Windows installer is unsigned. The macOS previews are not notarized. On Linux, make the AppImage executable.'}</p>
+        <div class="references">
+          <a data-checksums href={new URL('SHA256SUMS.txt', release.assetUrl).href}>{zh ? 'SHA-256 校验' : 'SHA-256 checksums'}</a>
+          <a data-release-page href={'https://github.com/ccfwwm/zerowallscience/releases/tag/v' + release.version}>{zh ? '发布说明' : 'Release notes'}<Icon name="external" size={14}/></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  #download { scroll-margin-top: var(--nav); }
+  .downloads { padding: clamp(24px, 4vw, 52px); border: 1px solid var(--line2); border-radius: var(--r-lg); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); align-items: center; gap: 32px 6%; background: radial-gradient(ellipse at top left, #11404466, transparent 58%), var(--surface); }
+  .product, .references, .references a { display: flex; align-items: center; gap: 10px; }
+  .product { font-weight: 600; flex-wrap: wrap; }
+  .product span { font: 13px 'JetBrains Mono', monospace; color: var(--accent); }
+  .downloads h2 { font-size: clamp(30px, 3vw, 44px); text-wrap: balance; }
+  p { color: #b7c8da; line-height: 1.75; font-size: 16px; }
+  .installers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .installers a { background: var(--surface2); border: 1px solid var(--line2); border-radius: 14px; display: grid; grid-template-columns: 1fr auto; padding: 20px; align-items: center; gap: 14px 6px; color: var(--accent); }
+  .installers a:is(:hover,:focus-visible) { border-color: var(--accent); background: var(--accent-soft); }
+  .installers strong { display: block; color: var(--fg); font-size: 20px; margin-bottom: 3px; }
+  .installers div span { font-size: 14px; color: #cfdeed; }
+  small { grid-column: 1/-1; font: 12px 'JetBrains Mono', monospace; color: #a8bdd1; }
+  .details { grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; border-top: 1px solid var(--line2); }
+  .details p, .references { font-size: 14px; }
+  .references { color: var(--accent); gap: 20px; flex-wrap: wrap; flex-shrink: 0; }
+  .references a:hover { text-decoration: underline; }
+  @media (max-width: 960px) {
+    .downloads { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .details { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 590px) {
+    #download { margin-inline: 0; padding-block: 32px; }
+    .downloads { padding: 20px; gap: 18px; }
+    .installers { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .installers a { padding: 12px 16px; gap: 4px; }
+    .installers strong { display: inline; margin-right: 10px; font-size: 17px; }
+    .installers :global(svg) { grid-column: 2; grid-row: 1/3; }
+    small { grid-column: 1; }
+  }
+</style>

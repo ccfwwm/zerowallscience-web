@@ -39,8 +39,8 @@ try {
     assert(typography.title >= 30 && typography.titleWeight >= 700, 'Strong feature headings');
     assert(typography.demoText >= 14 && typography.fontLoaded, 'Readable demo and local brand font');
     report.typography.push({ lang, width, ...typography });
-    const downloads = page.locator('[data-latest-windows-download]');
-    assert.equal(await downloads.count(), 3);
+    const downloads = page.locator('[data-platform]');
+    assert.equal(await downloads.count(), 4);
     assert.equal(await page.locator('html').getAttribute('lang'), lang === 'zh' ? 'zh-CN' : 'en');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${lang}/${width} horizontal overflow`);
     assert.equal(requests, 1, 'one shared metadata request per page');
@@ -122,15 +122,15 @@ try {
     report.interactions.push(lang + ' 200% effective viewport reflow');
     await cdp.detach(); await zoom.close();
   }
-  // All three real native CTAs must start downloads without changing the website URL.
+  // All four installer links must start downloads without changing the website URL.
   // Use separate contexts so Chromium's repeated-download guard is not triggered
   // by cancelling the preceding verification download.
-  for (let index = 0; index < 3; index++) {
+  for (let index = 0; index < 4; index++) {
     const downloadPage = await browser.newPage({ viewport: { width: 1440, height: 960 } });
     await downloadPage.goto(`${base}/?download-entry=${index}`);
-    const before = downloadPage.url(); const anchor = downloadPage.locator('[data-latest-windows-download]').nth(index);
+    const before = downloadPage.url(); const anchor = downloadPage.locator('[data-platform]').nth(index);
     const [download] = await Promise.all([downloadPage.waitForEvent('download', { timeout: 60000 }), anchor.click({ noWaitAfter: true })]);
-    assert(download.suggestedFilename().endsWith('.exe'));
+    assert.equal(download.suggestedFilename(), await anchor.getAttribute('download'));
     assert.equal(downloadPage.url(), before); await download.cancel();
     report.downloads.push({ index, filename: download.suggestedFilename(), pageUnchanged: true });
     await downloadPage.close();
@@ -143,10 +143,10 @@ try {
     if (mode === 'low-performance') await page.addInitScript(() => { Object.defineProperty(navigator, 'deviceMemory', { get: () => 2 }); });
     if (mode === 'offline-metadata') await page.route('**/latest.json', route => route.fulfill({ status: 503, body: '{}' }));
     await page.goto(`${base}/`); await page.waitForTimeout(mode === 'no-js' ? 100 : 2200);
-    assert((await page.locator('[data-latest-windows-download]').first().getAttribute('href')).endsWith('.exe'));
+    assert((await page.locator('[data-platform]').first().getAttribute('href')).endsWith('.exe'));
     if (['no-js','reduced-motion','low-performance'].includes(mode)) assert.equal(await page.locator('[data-story]').evaluate(n => n.classList.contains('story-enhanced')), false);
     assert.equal(await page.locator('.hero-device canvas').count(), 0, 'Product hero needs no WebGL');
-    if (mode === 'no-js') { const before = page.url(); const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.locator('[data-latest-windows-download]').first().click({ noWaitAfter: true })]); assert.equal(page.url(), before); await download.cancel(); }
+    if (mode === 'no-js') { const before = page.url(); const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.locator('[data-platform]').first().click({ noWaitAfter: true })]); assert.equal(page.url(), before); await download.cancel(); }
     report.interactions.push(mode); await context.close();
   }
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });

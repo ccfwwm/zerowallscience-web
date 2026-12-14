@@ -207,21 +207,9 @@
       "usages": [
         {
           "path": "/assets/v2/app-workspace.webp",
-          "alt": "ZeroWall Science 9.1.13 科研工作台界面",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/app-workspace.webp",
           "alt": "",
           "language": "zh-CN",
           "page": "/"
-        },
-        {
-          "path": "/assets/v2/app-workspace.webp",
-          "alt": "ZeroWall Science 9.1.13 research workspace",
-          "language": "en",
-          "page": "/en/"
         },
         {
           "path": "/assets/v2/app-workspace.webp",

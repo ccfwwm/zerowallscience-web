@@ -63,3 +63,28 @@ function requiredString(value, field) {
 function optionalString(value) {
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined;
 }
+
+const targets = ['win-x64.exe', 'mac-arm64.dmg', 'mac-x64.dmg', 'linux-x64.AppImage'];
+
+// Switch the four links together only after every advertised installer is available.
+export async function desktopAssets(metadata, fetcher = fetch) {
+  const base = new URL('/stable/releases/' + metadata.version + '/', RELEASE_METADATA_URL);
+  const options = { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(15000) };
+  const sums = await fetcher(base.href + 'SHA256SUMS.txt', options);
+  if (!sums.ok) throw new Error('Release checksums unavailable');
+  const entries = (await sums.text()).trim().split(/\r?\n/).map(line => line.split('  '));
+  return Promise.all(targets.map(async suffix => {
+    const name = 'zerowall-science-' + metadata.version + '-' + suffix;
+    const url = base.href + name;
+    const matches = entries.filter(([, file]) => file === name);
+    if (matches.length !== 1 || !/^[a-f0-9]{64}$/.test(matches[0][0])) throw new Error('Missing or ambiguous checksum for ' + name);
+    const sha256 = matches[0][0];
+    const result = await fetcher(url, { ...options, method: 'HEAD' });
+    const size = Number(result.headers.get('content-length'));
+    if (!result.ok || !Number.isSafeInteger(size) || size <= 0) throw new Error('Installer unavailable for ' + name);
+    if (suffix === 'win-x64.exe' && (metadata.assetUrl !== url || metadata.sizeBytes !== size || metadata.assetSha256 !== sha256)) {
+      throw new Error('Windows installer differs from the stable release');
+    }
+    return { target: suffix.split('.')[0], name, size, url, sha256 };
+  }));
+}
