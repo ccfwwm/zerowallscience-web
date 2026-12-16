@@ -1,0 +1,315 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FigureYa · HTML</title>
+<style>body{font:15px/1.7 system-ui,sans-serif;margin:5%;color:#152332;background:white;overflow-wrap:anywhere}pre,table{display:block;overflow:auto;padding:1em;background:#f3f7fb;border-radius:6px}img{max-width:100%;height:auto}td,th{padding:.35em}</style><div>
+
+
+
+<div>
+<div>
+<div>
+</div>
+</div>
+
+<div>
+
+
+
+
+<div>
+
+<div>
+<span>Code</span> <span></span>
+<ul>
+<li>Show All Code</li>
+<li>Hide All Code</li>
+</ul>
+</div>
+
+
+
+<h1>FigureYa147Plus_STRING</h1>
+
+</div>
+
+
+<p><strong>Author(s)</strong>: Zongcheng Li, Ying Ge<br>
+<strong>Date</strong>: 2025-12-03</p>
+<div>
+<h2><span>1</span> Academic Citation</h2>
+<p>If you use this code in your work or research, we kindly request that
+you cite our publication:</p>
+<p>Xiaofan Lu, et al. (2025). FigureYa: A Standardized Visualization
+Framework for Enhancing Biomedical Data Interpretation and Research
+Efficiency. iMetaMed. https://doi.org/10.1002/imm3.70005</p>
+<p>To cite database ‘STRING’ in publications use:</p>
+<p>Szklarczyk D, Kirsch R, Koutrouli M, Nastou K, Mehryary F, Hachilif
+R, Annika GL, Fang T, Doncheva NT, Pyysalo S, Bork P‡, Jensen LJ‡, von
+Mering C‡. The STRING database in 2023: protein–protein association
+networks and functional enrichment analyses for any sequenced genome of
+interest. Nucleic Acids Res. 2023 Jan 6;51(D1):D638-646.</p>
+</div>
+<div>
+<h2><span>2</span> 需求描述 Requirements
+description</h2>
+<p>用STRING数据库的查询结果作为输入，画出FigureYa147interaction那样的图。</p>
+<p>Use the query results from the STRING database as input and generate
+a plot similar to FigureYa147interaction.</p>
+</div>
+<div>
+<h2><span>3</span> 应用场景 Application
+scenarios</h2>
+<p>展示相互作用关系，同时展示相互作用证据的来源和打分。 Show the
+interaction relationship, and at the same time show the source and score
+of the interaction evidence.</p>
+<p>像例文中的蛋白相互作用，或转录因子-靶基因，或miRNA-靶基因的关系。
+Like the protein interaction in the example text, or the relationship
+between transcription factor-target gene, or miRNA-target gene.</p>
+<p>其中转录因子-靶基因的关系可以这样设计：中央画转录因子，周围画靶基因；连线代表各种证据例如有motif、有ATAC-seq的peak、有H3K27ac的peak等等；自己给这些证据权重，计算一个总体的打分作为连线的长度。
+The relationship between transcription factor-target gene can be
+designed as follows: draw the transcription factor in the center and the
+target gene around it; the connecting line represents various evidences
+such as motif, ATAC-seq peak, H3K27ac peak, etc.; give these evidence
+weights by yourself and calculate an overall score as the length of the
+connecting line.</p>
+</div>
+<div>
+<h2><span>4</span> 环境设置 Environment
+settings</h2>
+<div><pre><code><span><span>source</span>(<span>"install_dependencies.R"</span>)</span></code></pre></div>
+<pre><code>## Starting R package installation...
+## ===========================================
+## 
+## Installing CRAN packages...
+## Package already installed: ggplot2 
+## Package already installed: igraph 
+## Package already installed: magrittr 
+## Package already installed: reshape2 
+## Package already installed: tidyr 
+## 
+## ===========================================
+## Package installation completed!
+## You can now run your R scripts in this directory.</code></pre>
+<div><pre><code><span><span>library</span>(tidyr)                <span># 加载tidyr包｜Load tidyr package</span></span>
+<span><span>library</span>(scales)               <span># 加载scales包｜Load scales package</span></span>
+<span><span>library</span>(ggplot2)              <span># 加载绘图包｜Load plotting package</span></span>
+<span><span>library</span>(reshape2)             <span># 加载数据重塑包｜Load data reshaping package</span></span></code></pre></div>
+<pre><code>## 
+## Attaching package: 'reshape2'</code></pre>
+<pre><code>## The following object is masked from 'package:tidyr':
+## 
+##     smiths</code></pre>
+<div><pre><code><span><span>library</span>(igraph)               <span># 加载网络分析包｜Load network analysis package</span></span></code></pre></div>
+<pre><code>## 
+## Attaching package: 'igraph'</code></pre>
+<pre><code>## The following object is masked from 'package:tidyr':
+## 
+##     crossing</code></pre>
+<pre><code>## The following objects are masked from 'package:stats':
+## 
+##     decompose, spectrum</code></pre>
+<pre><code>## The following object is masked from 'package:base':
+## 
+##     union</code></pre>
+<div><pre><code><span><span>library</span>(magrittr)             <span># 加载管道操作包｜Load pipe operator package</span></span></code></pre></div>
+<pre><code>## 
+## Attaching package: 'magrittr'</code></pre>
+<pre><code>## The following object is masked from 'package:tidyr':
+## 
+##     extract</code></pre>
+<div><pre><code><span><span>Sys.setenv</span>(<span>LANGUAGE =</span> <span>"en"</span>) <span>#显示英文报错信息 #Display English error message</span></span>
+<span><span>options</span>(<span>stringsAsFactors =</span> <span>FALSE</span>) <span>#禁止chr转成factor #Disable chr conversion to factor</span></span></code></pre></div>
+<p>自定义画图函数 Custom drawing function</p>
+<div><pre><code><span>mycircle <span>&lt;-</span> <span>function</span>(coords, <span>v=</span><span>NULL</span>, params) {</span>
+<span>  vertex.color <span>&lt;-</span> <span>params</span>(<span>"vertex"</span>, <span>"color"</span>)</span>
+<span>  <span>if</span> (<span>length</span>(vertex.color) <span>!=</span> <span>1</span> <span>&amp;&amp;</span> <span>!</span><span>is.null</span>(v)) {</span>
+<span>    vertex.color <span>&lt;-</span> vertex.color[v]</span>
+<span>  }</span>
+<span>  vertex.size  <span>&lt;-</span> <span>1</span><span>/</span><span>200</span> <span>*</span> <span>params</span>(<span>"vertex"</span>, <span>"size"</span>)</span>
+<span>  <span>if</span> (<span>length</span>(vertex.size) <span>!=</span> <span>1</span> <span>&amp;&amp;</span> <span>!</span><span>is.null</span>(v)) {</span>
+<span>    vertex.size <span>&lt;-</span> vertex.size[v]</span>
+<span>  }</span>
+<span>  vertex.frame.color <span>&lt;-</span> <span>params</span>(<span>"vertex"</span>, <span>"frame.color"</span>)</span>
+<span>  <span>if</span> (<span>length</span>(vertex.frame.color) <span>!=</span> <span>1</span> <span>&amp;&amp;</span> <span>!</span><span>is.null</span>(v)) {</span>
+<span>    vertex.frame.color <span>&lt;-</span> vertex.frame.color[v]</span>
+<span>  }</span>
+<span>  vertex.frame.width <span>&lt;-</span> <span>params</span>(<span>"vertex"</span>, <span>"frame.width"</span>)</span>
+<span>  <span>if</span> (<span>length</span>(vertex.frame.width) <span>!=</span> <span>1</span> <span>&amp;&amp;</span> <span>!</span><span>is.null</span>(v)) {</span>
+<span>    vertex.frame.width <span>&lt;-</span> vertex.frame.width[v]</span>
+<span>  }</span>
+<span>  </span>
+<span>  <span>mapply</span>(coords[,<span>1</span>], coords[,<span>2</span>], vertex.color, vertex.frame.color,</span>
+<span>         vertex.size, vertex.frame.width,</span>
+<span>         <span>FUN=</span><span>function</span>(x, y, bg, fg, size, lwd) {</span>
+<span>           <span>symbols</span>(<span>x=</span>x, <span>y=</span>y, <span>bg=</span>bg, <span>fg=</span>fg, <span>lwd=</span>lwd,</span>
+<span>                   <span>circles=</span>size, <span>lheight =</span> <span>30</span>, <span>add=</span><span>TRUE</span>, <span>inches=</span><span>FALSE</span>)</span>
+<span>         })</span>
+<span>}</span>
+<span></span>
+<span><span># Define new vertex shape "fcircle" (filled circle with border)</span></span>
+<span><span>add.vertex.shape</span>(<span>"fcircle"</span>, <span>clip=</span>igraph.shape.noclip,</span>
+<span>         <span>plot=</span>mycircle, <span>parameters=</span><span>list</span>(<span>vertex.frame.color=</span><span>"white"</span>, <span># 或 "black"｜Or "black"</span></span>
+<span>                                  <span>vertex.frame.width=</span><span>2</span>)) <span># 边框宽度为2｜Border width = 2</span></span></code></pre></div>
+<pre><code>## Warning: `add.vertex.shape()` was deprecated in igraph 2.0.0.
+## ℹ Please use `add_shape()` instead.
+## This warning is displayed once every 8 hours.
+## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+## generated.</code></pre>
+</div>
+<div>
+<h2><span>5</span> 参数设置 Parameter
+settings</h2>
+<div><pre><code><span><span># Give your focus official gene_symbol</span></span>
+<span>sourceGene <span>&lt;-</span> <span>"FOXP3"</span></span>
+<span></span>
+<span><span># Given name will be shown on the plot instead.</span></span>
+<span>sourceName <span>&lt;-</span> <span>"FOXP3"</span> </span></code></pre></div>
+</div>
+<div>
+<h2><span>6</span> 输入文件 Input
+file</h2>
+<p>STRING数据库 https://string-db.org，点击 STRING chat。</p>
+<p>输入（中文指令）：“show me a table of proteins interact with FoxP3 in
+human, with score &gt; 0.8, including four columns: FoxP3, the other
+protein, location, score”</p>
+<p>把表格复制到 txt 文件，命名为 easy_input.txt。</p>
+<p>STRING database https://string-db.org, open STRING chat.</p>
+<p>Input (English prompt): “show me a table of proteins interact with
+FoxP3 in human, with score &gt; 0.8, including four columns: FoxP3, the
+other protein, location, score”</p>
+<p>Copy the resulting table to a txt file and name it
+easy_input.txt.</p>
+</div>
+<div>
+<h2><span>7</span> 开始画图 Start
+drawing</h2>
+<p>用igraph画图 Drawing with igraph</p>
+<div><pre><code><span><span># 读取相互作用关系和score</span></span>
+<span><span># Read the interaction relationship and score</span></span>
+<span></span>
+<span>links <span>&lt;-</span> <span>read.table</span>(<span>"easy_input.txt"</span>, <span>header =</span> <span>TRUE</span>, <span>sep =</span> <span>"</span><span>\t</span><span>"</span>)</span>
+<span><span>colnames</span>(links) <span>&lt;-</span> <span>c</span>(<span>"source"</span>, <span>"target"</span>, <span>"Loc"</span>, <span>"score"</span>)</span>
+<span><span># 把score归一化｜Rescale score</span></span>
+<span><span>#links$score &lt;- rescale(links$score, to = c(1, 10))</span></span>
+<span></span>
+<span><span># 拆分Loc列｜Split Loc column</span></span>
+<span>links <span>&lt;-</span> <span>separate_rows</span>(links, Loc, <span>sep =</span> <span>", "</span>)</span>
+<span><span>head</span>(links)</span></code></pre></div>
+<pre><code>## # A tibble: 6 × 4
+##   source target Loc       score
+##   &lt;chr&gt;  &lt;chr&gt;  &lt;chr&gt;     &lt;dbl&gt;
+## 1 FOXP3  RUNX1  Nucleus   0.999
+## 2 FOXP3  RUNX1  Cytoplasm 0.999
+## 3 FOXP3  NFATC2 Nucleus   0.995
+## 4 FOXP3  NFATC2 Cytoplasm 0.995
+## 5 FOXP3  KAT5   Nucleus   0.992
+## 6 FOXP3  IL2    Cytoplasm 0.991</code></pre>
+<div><pre><code><span>net <span>&lt;-</span> <span>graph_from_data_frame</span>(links, <span>directed =</span> F)</span>
+<span></span>
+<span>n_loc <span>&lt;-</span> <span>length</span>(<span>unique</span>(links<span>$</span>Loc))</span>
+<span>pal_loc <span>&lt;-</span> <span>setNames</span>(RColorBrewer<span>::</span><span>brewer.pal</span>(n_loc, <span>name =</span> <span>"Set1"</span>), <span>sort</span>(<span>unique</span>(links<span>$</span>Loc)))</span>
+<span></span>
+<span><span># see plot.igraph for more settings </span></span>
+<span>vertexes <span>&lt;-</span> <span>get.vertex.attribute</span>(net, <span>"name"</span>)</span></code></pre></div>
+<pre><code>## Warning: `get.vertex.attribute()` was deprecated in igraph 2.0.0.
+## ℹ Please use `vertex_attr()` instead.
+## This warning is displayed once every 8 hours.
+## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+## generated.</code></pre>
+<div><pre><code><span>net <span>%&lt;&gt;%</span> </span>
+<span>  <span>set.vertex.attribute</span>(<span>"label"</span>, </span>
+<span>                       <span>value =</span> <span>ifelse</span>(vertexes <span>==</span> sourceGene, </span>
+<span>                                      sourceName, vertexes)) <span>%&lt;&gt;%</span></span>
+<span>  <span>set.edge.attribute</span>(<span>"color"</span>, </span>
+<span>                     <span>value =</span> pal_loc[links<span>$</span>Loc]) <span>%&lt;&gt;%</span></span>
+<span>  <span>set.edge.attribute</span>(<span>"weight"</span>, </span>
+<span>                     <span>value =</span> links<span>$</span>score)</span></code></pre></div>
+<pre><code>## Warning: `set.edge.attribute()` was deprecated in igraph 2.0.0.
+## ℹ Please use `set_edge_attr()` instead.
+## This warning is displayed once every 8 hours.
+## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+## generated.</code></pre>
+<pre><code>## Warning: `set.vertex.attribute()` was deprecated in igraph 2.0.0.
+## ℹ Please use `set_vertex_attr()` instead.
+## This warning is displayed once every 8 hours.
+## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+## generated.</code></pre>
+<div><pre><code><span><span>set.seed</span>(<span>777</span>)</span>
+<span>lay <span>&lt;-</span> <span>layout_with_dh</span>(net) <span>#weight.node.dist = unique(links[,c("target","score")])$score) # weight here may be invalid!</span></span>
+<span></span>
+<span><span># plot in SVG device, then you may use Adobe Illustrator </span></span>
+<span><span># to fine tune the network map. </span></span>
+<span><span># Such as adjust the text position to avoid overlapping.</span></span>
+<span></span>
+<span><span>pdf</span>(<span>file =</span> <span>"interaction.pdf"</span>, <span>width =</span> <span>6</span>, <span>height =</span> <span>8</span>)</span>
+<span><span>plot</span>(net, <span>layout =</span> lay, </span>
+<span>     <span>vertex.shape =</span> <span>'fcircle'</span>,</span>
+<span>     <span>vertex.size =</span> <span>ifelse</span>(vertexes <span>==</span> sourceGene, <span>15</span>, <span>3</span>),</span>
+<span>     <span>vertex.color =</span> <span>"hotpink"</span>,</span>
+<span>     <span>vertex.frame.color =</span> ggplot2<span>::</span><span>alpha</span>(<span>"white"</span>, <span>alpha =</span> <span>0.5</span>),</span>
+<span>     <span>vertex.frame.width =</span> <span>ifelse</span>(vertexes <span>==</span> sourceGene, <span>30</span>, <span>0.1</span>),</span>
+<span>     <span>vertex.label.color =</span> <span>ifelse</span>(vertexes <span>==</span> sourceGene, <span>"black"</span>, <span>"grey30"</span>),</span>
+<span>     <span>vertex.label.family =</span> <span>"sans"</span>,</span>
+<span>     <span>vertex.label.cex =</span> <span>ifelse</span>(vertexes <span>==</span> sourceGene, <span>0.9</span>, <span>0.6</span>),</span>
+<span>     <span>edge.curved =</span> <span>curve_multiple</span>(net, <span>start =</span> <span>0.06</span>))</span>
+<span>     <span># fine tune "start" to get better visual effect. To shrink multiple edges using smaller value.</span></span>
+<span><span>legend</span>(<span>-</span><span>1</span>, <span>-</span><span>1</span>, <span>legend=</span> <span>names</span>(pal_loc),</span>
+<span>       <span>col=</span> pal_loc, <span>lty=</span><span>1</span>, <span>cex=</span><span>0.6</span>,</span>
+<span>       <span>box.lty=</span><span>1</span>, <span>box.lwd=</span><span>1</span>, <span>box.col=</span><span>"black"</span>)</span>
+<span><span>dev.off</span>() </span></code></pre></div>
+<pre><code>## png 
+##   2</code></pre>
+<p></p>
+</div>
+<div>
+<h2><span>8</span> 后期处理
+Post-processing</h2>
+<p>Use Adobe Illustrator to fine tune the network map. Such as adjust
+the text position to avoid overlapping.</p>
+<p>Want to learn more about network visualization with R?</p>
+<p>GO to https://kateto.net/tutorials/</p>
+</div>
+<div>
+<h2><span>9</span> Session Info</h2>
+<div><pre><code><span><span>sessionInfo</span>()</span></code></pre></div>
+<pre><code>## R version 4.5.2 (2025-10-31)
+## Platform: x86_64-pc-linux-gnu
+## Running under: Ubuntu 24.04.3 LTS
+## 
+## Matrix products: default
+## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+## 
+## locale:
+##  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+##  [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+##  [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+## [10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+## 
+## time zone: UTC
+## tzcode source: system (glibc)
+## 
+## attached base packages:
+## [1] stats     graphics  grDevices utils     datasets  methods   base     
+## 
+## other attached packages:
+## [1] magrittr_2.0.4 igraph_2.2.1   reshape2_1.4.5 ggplot2_4.0.1  scales_1.4.0  
+## [6] tidyr_1.3.1   
+## 
+## loaded via a namespace (and not attached):
+##  [1] gtable_0.3.6       jsonlite_2.0.0     crayon_1.5.3       dplyr_1.1.4       
+##  [5] compiler_4.5.2     Rcpp_1.1.0         tidyselect_1.2.1   stringr_1.6.0     
+##  [9] jquerylib_0.1.4    yaml_2.3.11        fastmap_1.2.0      plyr_1.8.9        
+## [13] R6_2.6.1           generics_0.1.4     knitr_1.50         tibble_3.3.0      
+## [17] bslib_0.9.0        pillar_1.11.1      RColorBrewer_1.1-3 rlang_1.1.6       
+## [21] utf8_1.2.6         cachem_1.1.0       stringi_1.8.7      xfun_0.54         
+## [25] sass_0.4.10        S7_0.2.1           cli_3.6.5          withr_3.0.2       
+## [29] digest_0.6.39      grid_4.5.2         lifecycle_1.0.4    vctrs_0.6.5       
+## [33] evaluate_1.0.5     glue_1.8.0         farver_2.1.2       rmarkdown_2.30    
+## [37] purrr_1.2.0        tools_4.5.2        pkgconfig_2.0.3    htmltools_0.5.8.1</code></pre>
+</div>
+
+
+
+</div>
+</div>
+
+</div>

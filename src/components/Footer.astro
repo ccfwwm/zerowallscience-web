@@ -1,0 +1,20 @@
+---
+import {zh,en} from '../content/site';
+interface Props {lang:'zh'|'en'}
+const cn=Astro.props.lang==='zh';
+const home=cn?'/':'/en/';
+const t=cn?zh:en;
+---
+<footer class="site-footer shell">
+  <div><a class="brand" href={home}><img src="/assets/v2/zerowall-icon.png" width="28" height="28" alt="" />ZeroWall Science</a><p>© {new Date().getFullYear()} · {t.footer}</p></div>
+  <div class="footer-links">
+    <a href={home+'platform/'}>{t.nav[3]}</a><a href={home+'showcase/'}>{t.nav[4]}</a>
+    <a href="/docs/">{cn?'使用文档':'Docs (中文)'}</a><a href={home+'#community'}>{t.community.footer}</a>
+    <a href="https://github.com/ccfwwm/zerowallscience">GitHub</a><a href="https://github.com/ccfwwm/zerowallscience/blob/main/LICENSE">{t.license}</a>
+    <a href="#main" aria-label={t.back}>↑</a>
+  </div>
+</footer>
+<dialog class="viewer" aria-labelledby="viewer-title">
+  <header><strong id="viewer-title"></strong><button type="button" class="icon-button" aria-label={t.close}>×</button></header>
+  <div class="viewer-body"></div>
+</dialog>

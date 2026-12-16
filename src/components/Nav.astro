@@ -1,13 +1,29 @@
 ---
-import type { SiteCopy } from '../content/site';
 import DownloadLink from './DownloadLink.astro';
 import Icon from './Icon.astro';
-interface Props { lang: 'en' | 'zh'; t: SiteCopy; }
+import type { SiteCopy } from '../content/site';
+interface Props { lang: 'en' | 'zh'; t: SiteCopy }
 const { lang, t } = Astro.props;
-const ids = ['agent', 'knockout', 'medical', 'reproduce', 'presentation'];
+const cn = lang === 'zh';
+const home = cn ? '/' : '/en/';
+const path = Astro.url.pathname;
+const base = path === home ? '' : home;
+const links = [base+'#research',base+'#workflow',base+'#cellgemma',home+'platform/',home+'showcase/'];
 ---
-<header class="site-header"><nav class="site-nav shell" aria-label={lang === 'zh' ? '主导航' : 'Main navigation'}>
-  <a class="brand" href={lang === 'zh' ? '/' : '/en/'} aria-label="ZeroWall Science"><img src="/assets/v2/zerowall-icon.png" width="32" height="32" alt="" /><span>ZeroWall<span class="brand-light"> Science</span></span></a>
-  <div class="nav-links" id="site-menu">{ids.map((id, i) => <a href={`#${id}`} data-story-link={i}>{t.nav[i]}</a>)}<a href="https://rmcp.chengxunkeji.cn/" target="_blank" rel="noopener noreferrer">{lang === 'zh' ? '科研平台' : 'Research Platform'}<Icon name="external" size={12} /></a>{lang === 'zh' && <a href="/docs/">使用文档</a>}</div>
-  <div class="nav-actions"><a class="language-link" href={lang === 'zh' ? '/en/' : '/'} lang={lang === 'zh' ? 'en' : 'zh-CN'}>{lang === 'zh' ? 'EN' : '中文'}</a><DownloadLink label={lang === 'zh' ? '下载' : 'Download'} class="button nav-download" /><button class="menu-toggle icon-button" aria-label={t.menu} aria-controls="site-menu" aria-expanded="false"><Icon name="menu" /></button></div>
-</nav></header>
+<header class="site-header">
+  <nav class="shell site-nav" aria-label={cn ? '主导航' : 'Main navigation'}>
+    <a class="brand" href={home}><img src="/assets/v2/zerowall-icon.png" width="34" height="34" alt="" />ZeroWall Science</a>
+    <div class="nav-links" id="site-menu">
+      {links.map((href,i) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{t.nav[i]}</a>)}
+      <a href="/docs/">{cn ? '使用文档' : 'Docs (中文)'}</a>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="motion-toggle" data-motion-toggle hidden aria-label={cn?'暂停动效':'Pause animations'} aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2h3.5v12H3zm6.5 0H13v12H9.5z"/><path d="M4 2l10 6-10 6z"/></svg>
+      </button>
+      <a class="language-link" href={cn ? '/en'+path : path.slice(3)} lang={cn ? 'en' : 'zh-CN'}><Icon name="globe" size={16}/>{cn?'EN':'中文'}</a>
+      <DownloadLink href={base+'#download'} label={t.download} class="button nav-download" />
+      <button class="menu-toggle icon-button" aria-label={t.menu} aria-controls="site-menu" aria-expanded="false"><Icon name="menu" /></button>
+    </div>
+  </nav>
+</header>

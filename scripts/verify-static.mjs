@@ -25,15 +25,15 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert(html.includes('/assets/v2/share-') && html.includes('property="og:image"'));
   assert(html.includes('rel="icon" type="image/png" sizes="512x512" href="/assets/v2/zerowall-icon.png"'));
   assert(!html.includes('brand.svg'), 'The substitute brand must not be referenced');
-  assert(html.includes('id="film"') && html.includes('/assets/v3/video/zerowall-promo.mp4'), 'User film is embedded');
-  assert(!html.includes('film-caption') && !html.includes('ppt-sample-link') && !html.includes('href="/samples/zerowall-editable-research.pptx"'), 'Removed visible captions and PPTX sample download');
+  assert.equal((html.match(/data-cellgemma-tab/g)||[]).length,4);
+  assert.equal((html.match(/data-reveal/g)||[]).length,12);
   let previous = -1;
-  for (const id of ['agent','knockout','medical','reproduce','presentation','creative','download']) { const index = html.indexOf(`id="${id}"`); assert(index > previous, `${file}: ${id} order`); previous = index; }
+  for (const id of ['hero','research','workflow','cellgemma','platform','download','community']) { const index = html.indexOf(`id="${id}"`); assert(index > previous, `${file}: ${id} order`); previous = index; }
   const imageTags = [...html.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
   const usages = [];
   for (const tag of imageTags) {
     const src = /\ssrc="([^"]+)"/.exec(tag)?.[1]; if (!src) continue;
-    assert(src.startsWith('/assets/v2/') || src.startsWith('/assets/v3/'), `Legacy visible image: ${src}`);
+    assert(src.startsWith('/assets/v2/') || src.startsWith('/assets/v3/') || src.startsWith('/assets/portal/') || src.startsWith('/figureya/'), `Legacy visible image: ${src}`);
     await access(join(root, 'dist', src));
     const alt = /\salt="([^"]*)"/.exec(tag)?.[1]; assert.notEqual(alt, undefined);
     usages.push({ path: src, alt, language, page: `/${file === 'index.html' ? '' : 'en/'}` });
@@ -51,9 +51,13 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   for (const item of manifest.assets) item.usages = [...(item.usages || []).filter(use => use.language !== language), ...usages.filter(use => use.path === item.path)];
   pages.push({ file, language, canonical, nativeDownloads: native.length, visibleImages: usages.length, legacyReferences: 0 });
 }
+const art = JSON.parse(await readFile(join(root, 'design/portal-prompts.json'), 'utf8'));
+const illustrations = Object.keys({...art.prompts, ...art.directions}).map(name => '/assets/portal/' + name + '.webp');
+assert.deepEqual(manifest.assets.map(a => a.path).filter(path => path.startsWith('/assets/portal/')).sort(), illustrations.sort());
 for (const item of manifest.assets) {
   const bytes = await readFile(join(root, 'public', item.path));
   assert.equal(createHash('sha256').update(bytes).digest('hex'), item.sha256, item.path);
+  if (illustrations.includes(item.path)) assert(bytes.equals(await readFile(join(root, 'dist', item.path))), item.path);
 }
 for (const [slug, count] of [['install', 7], ['cloud-account', 12], ['references', 4], ['plugins', 4], ['claude-mode', 3], ['cloud-routing', 3]]) {
   const html = await readFile(join(root, 'dist/docs', slug, 'index.html'), 'utf8');
@@ -68,12 +72,30 @@ for (const [slug, count] of [['install', 7], ['cloud-account', 12], ['references
   }
 }
 const redirect = await readFile(join(root, 'dist/zh/index.html'), 'utf8'); assert(redirect.includes('url=/'));
-manifest.inlineVisuals = [
-  { purpose: 'Knockout network comparison', format: 'SVG', source: 'Original illustrative topology, no scientific data', language: 'zh/en' },
-  { purpose: 'Research steps, medical study inputs, paper reproduction, PPTX objects and media timeline', format: 'HTML/CSS', source: 'Original bilingual workflow demonstrations', language: 'zh/en' },
-  { purpose: 'Workflow progress and controls', format: 'HTML/CSS and Motion JS', source: 'Original pine green interface, native scrolling and reduced-motion fallback', language: 'zh/en' }
-];
-await writeFile(join(root, 'design/manifest.json'), JSON.stringify(manifest, null, 2));
+const snapshot=JSON.parse(await readFile(join(root,'src/data/platform-catalog.json'),'utf8'));
+const retired=/\bpptx?\b|powerpoint|视频创作|音乐创作|宣传片|zerowall-promo|\/showcase\/api\//i;
+const routes=['','platform/','showcase/',...snapshot.modules.map(m=>'showcase/'+m.module_id+'/')];
+for(const prefix of ['/','/en/']) for(const path of routes){
+  const href=prefix+path;
+  const html=await readFile(join(root,'dist',href,'index.html'),'utf8');
+  assert(!retired.test(html),href);
+  assert(html.includes('rel="canonical" href="https://zerowallscience.org'+href+'"'),href);
+  assert.equal((html.match(/<h1\b/g)||[]).length,1,href);
+  if(path==='platform/') assert(html.includes('id="cellgemma"') && html.includes('id="cap-client"'));
+  if(path==='showcase/') assert.equal((html.match(/<a\b[^>]* data-module-detail\b/g)||[]).length,snapshot.modules.length);
+  if(path.startsWith('showcase/FigureYa')) assert(html.includes('data-copy'),href);
+}
+const {readdir}=await import('node:fs/promises');
+for(const file of await readdir(join(root,'dist/docs'),{recursive:true})){
+  if(file.endsWith('.html')) assert(!retired.test(await readFile(join(root,'dist/docs',file),'utf8')),file);
+}
+const assets=new Set(snapshot.modules.flatMap(m=>[m.preview_image,m.preview_html]).filter(Boolean));
+for(const asset of assets){
+  const bytes=await readFile(join(root,'dist',asset));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),asset.slice(10,74));
+  if(asset.endsWith('.html')) assert(!/<(script|iframe|object|form|embed)\b/i.test(bytes.toString()),asset);
+}
+console.log('Verified',routes.length*2,'portal routes and',assets.size,'unique previews');
 await mkdir(join(root, 'artifacts/verification'), { recursive: true });
-await writeFile(join(root, 'artifacts/verification/static-report.json'), JSON.stringify({ checkedAt: new Date().toISOString(), pages, assets: manifest.assets.length, hashesVerified: true, originalBrandPreserved: true, originalBrandSha256, legacyRedirect: true, passed: true }, null, 2));
+await writeFile(join(root, 'artifacts/verification/static-report.json'), JSON.stringify({ checkedAt: new Date().toISOString(), pages, portalRoutes:routes.length*2, uniquePreviews:assets.size, assets: manifest.assets.length, hashesVerified: true, originalBrandPreserved: true, originalBrandSha256, legacyRedirect: true, passed: true }, null, 2));
 console.log(JSON.stringify({ pages: pages.length, assets: manifest.assets.length, legacyReferences: 0, passed: true }));

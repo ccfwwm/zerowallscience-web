@@ -28,18 +28,16 @@ tar -xzf "$archive" --no-same-owner -C "$target"
 chmod -R a+rX "$target"
 test -s "$target/index.html"
 test -s "$target/en/index.html"
-for page in /docs/ /docs/install/ /docs/cloud-account/ /docs/update/ /docs/release-notes/; do
+for page in /platform/ /en/platform/ /showcase/ /en/showcase/ /docs/ /docs/install/ /docs/cloud-account/ /docs/update/ /docs/release-notes/; do
   test -s "$target${page}index.html"
 done
 test -s "$target/assets/v2/wechat-personal.jpg"
-test -s "$target/assets/v3/video/zerowall-promo-poster.webp"
-test -s "$target/assets/v3/video/zerowall-promo.mp4"
+test -s "$target/assets/portal/hero.webp"
 (cd "$target" && sha256sum --check --status SHA256SUMS)
 for page in "$target/index.html" "$target/en/index.html"; do
   body="$(cat "$page")"
   [[ "$body" == *'id="community"'* && "$body" == *'/assets/v2/wechat-personal.jpg'* ]]
-  [[ "$body" == *'id="film"'* && "$body" == *'/assets/v3/video/zerowall-promo.mp4'* ]]
-  [[ "$body" != *'film-caption'* && "$body" != *'ppt-sample-link'* ]]
+  [[ "$body" == *'id="cellgemma"'* && "$body" == *'id="research"'* ]]
 done
 grep -Fq '<html lang="en">' "$target/en/index.html"
 # Keep content-addressed assets usable for visitors with an already open old page.
@@ -74,7 +72,7 @@ for scope in origin public; do
   if [[ "$scope" == origin ]]; then
     resolve_args=(--resolve zerowallscience.org:443:127.0.0.1)
   fi
-  for page in / /en/ /docs/ /docs/install/ /docs/cloud-account/ /docs/update/ /docs/release-notes/; do
+  for page in / /en/ /platform/ /en/platform/ /showcase/ /en/showcase/ /docs/ /docs/install/ /docs/cloud-account/ /docs/update/ /docs/release-notes/; do
     expected="$target${page}index.html"
     # Old Nginx workers may briefly serve the previous release after a reload.
     for attempt in {1..10}; do

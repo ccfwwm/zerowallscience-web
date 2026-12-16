@@ -1,34 +1,88 @@
 ---
 import Base from '../layouts/Base.astro';
 import Nav from './Nav.astro';
+import Footer from './Footer.astro';
 import Icon from './Icon.astro';
 import DesktopDownloads from './DesktopDownloads.astro';
-import FeatureVisual from './FeatureVisual.astro';
 import Community from './Community.astro';
-import PromoVideo from './PromoVideo.astro';
-import V3Intro from './V3Intro.astro';
+import Architecture from './Architecture.astro';
+import CellGemma from './CellGemma.astro';
+import { platformModules } from '../data/platform-catalog';
 import type { SiteCopy } from '../content/site';
-interface Props { t: SiteCopy; lang: 'en' | 'zh'; }
-const { t, lang } = Astro.props;
+interface Props { t: SiteCopy; lang: 'en' | 'zh' }
+const {t,lang}=Astro.props;
+const cn=lang==='zh', home=cn?'/':'/en/';
+const labels=cn?['文献检索','数据整理','科研计算','CellGemma','图表与追踪']:['Literature','Data','Compute','CellGemma','Results'];
+const previews=platformModules.filter(m=>m.preview_image);
+const preferred=['dimension','heatmap','enrichment'].flatMap(category=>previews.filter(m=>m.category===category).slice(0,1));
+const examples=[...new Set([...preferred,...previews])].slice(0,3);
+const tools=['omicverse','cellgemma','data','faerskit','figureya','tooluniverse'];
 ---
 <Base title={t.meta.title} description={t.meta.description} lang={lang}>
-  <Nav lang={lang} t={t} />
+  <Nav lang={lang} t={t}/>
   <main id="main">
-    <V3Intro t={t} lang={lang} />
-    <PromoVideo t={t} />
-    <section class="research-intro shell" aria-labelledby="research-heading"><p class="eyebrow">RESEARCH, WITHOUT WALLS</p><h2 id="research-heading">{lang === 'zh' ? '一个科研工作台，' : 'One research workspace.'}<br class="mobile-break" />{lang === 'zh' ? '五种核心能力。' : ' Five core capabilities.'}</h2><p>{t.storyLabel}</p><nav class="story-index" aria-label={lang === 'zh' ? '科研能力章节' : 'Research chapters'}>{t.nav.map((label, i) => <a href={`#${t.features[i].id}`} data-story-link={i}><span>0{i + 1}</span>{label}<Icon name="down" size={15} /></a>)}</nav></section>
-    <section class="research-story" aria-label={t.storyLabel} data-story>
-      <div class="story-stage">
-        <div class="story-panels shell">{t.features.map((feature, i) => <article class:list={['story-panel', `story-${feature.id}`]} id={feature.id} data-story-panel={i} aria-labelledby={`${feature.id}-title`}>
-          <div class="feature-copy"><p class="feature-kicker"><span>{feature.kicker.slice(0, 2)}</span><span>{feature.kicker.slice(5)}</span></p><h2 id={`${feature.id}-title`}>{feature.title.split('\n').map(line => <span>{line}</span>)}</h2><p class="feature-description">{feature.desc}</p><ul class="feature-points">{feature.points.map(point => <li>{point}</li>)}</ul><p class="feature-output">{feature.output}</p>{feature.id === 'knockout' && <details class="compute-details"><summary>{t.knockout.details}</summary><p>{t.knockout.detailText}</p></details>}</div>
-          <FeatureVisual id={feature.id} t={t} lang={lang} />
+    <section id="hero" class="hero">
+      <div class="shell hero-body">
+        <div class="hero-copy">
+          <p class="eyebrow">{t.hero.eyebrow}</p>
+          <h1>{t.hero.line1}<span>{t.hero.line2}</span></h1>
+          <p class="lead">{t.hero.sub}</p>
+          <div class="actions">
+            <a class="button primary" href="#download"><Icon name="download"/>{t.download}</a>
+            <a class="button" href={home+'platform/'}>{cn?'探索科研平台':'Explore platform'}<Icon name="arrow"/></a>
+          </div>
+          <p class="systems">{t.hero.platform}</p>
+        </div>
+        <div class="hero-art">
+          <img src="/assets/portal/hero.webp" width="1536" height="1024" alt={cn?'细胞与科研数据流概念图':'Concept art of a cell and research data'} fetchpriority="high"/>
+          <canvas data-stream="orbit" aria-hidden="true"></canvas>
+          <span>{cn?'细胞状态 · 概念图':'Cell state · Illustration'}</span>
+        </div>
+      </div>
+      <a class="shell pipeline" href="#workflow" aria-label={t.workflow.title}>
+        {labels.map((label,i)=><><span><Icon name={['file','database','cpu','cells','graph'][i]} size={24}/>{label}</span>{i<4&&<i aria-hidden="true" style={'--i:'+i}></i>}</>)}
+      </a>
+    </section>
+    <section class="section-pad fields" id="research">
+      <div class="shell">
+        <p class="eyebrow">{t.research.kicker}</p><h2>{t.research.title}</h2>
+        <p class="lead">{t.research.sub}</p>
+        <div class="grid-cards directions">
+          {t.research.directions.map((d,i)=><article data-reveal>
+            <div class="direction-image">
+              <img src={'/assets/portal/'+d.id+'.webp'} alt={d.title+(cn?'概念图':' illustration')} width="900" height="600" loading="lazy"/>
+              <small>{d.number}</small>
+            </div>
+            <h3><a href={home+'platform/#cap-'+tools[i]}>{d.title}<Icon name="arrow" size={20}/></a></h3><p>{d.desc}</p><ul class="tags">{d.tags.map(tag=><li>{tag}</li>)}</ul>
+          </article>)}
+        </div>
+      </div>
+    </section>
+    <section class="section-pad workflow" id="workflow">
+      <div class="shell split">
+        <div><p class="eyebrow">{t.workflow.kicker}</p><h2>{t.workflow.title}</h2><p class="lead">{t.workflow.sub}</p>
+          <a data-zoom href="/assets/v3/app/app-hspa1a-answer.webp" data-zoom-label={t.realUI} aria-label={t.preview} aria-haspopup="dialog" class="screenshot">
+            <img src="/assets/v3/app/app-hspa1a-answer.webp" loading="lazy" alt={t.realUI}/><span>{t.realUI}<Icon name="plus" size={17}/></span>
+          </a>
+        </div>
+        <ol class="steps">{t.workflow.steps.map((step,i)=><li data-reveal style={'--i:'+i}><small>0{i+1}</small><div><h3>{step.title}</h3><p>{step.desc}</p></div></li>)}</ol>
+      </div>
+    </section>
+    <CellGemma lang={lang}/>
+    <Architecture lang={lang}/>
+    <section class="section-pad examples">
+      <div class="shell">
+        <p class="eyebrow">FIGUREYA</p>
+        <div class="section-row"><h2>{cn?'科研绘图案例':'Research figures'}</h2>
+          <a class="text-link" href={home+'showcase/'}>{cn?'全部案例':'All examples'} ({platformModules.length})<Icon name="arrow"/></a>
+        </div>
+        <div class="grid-cards">{examples.map(m=><article class="example">
+          <a data-module-detail data-zoom data-zoom-label={m.title} aria-haspopup="dialog" href={m.preview_image!}><img loading="lazy" src={m.preview_image!} alt={m.title}/></a>
+          <a href={home+'showcase/'+m.module_id+'/'}>{m.title}<Icon name="arrow"/></a>
         </article>)}</div>
       </div>
     </section>
-    <section class="creative-section section-pad" id="creative"><div class="shell"><div class="section-heading" data-reveal><p class="eyebrow">{t.creative.kicker}</p><h2>{t.creative.title}</h2><p>{t.creative.sub}</p></div><div class="creative-grid"><article class="creative-card" data-reveal><div class="creative-image"><img src="/assets/v2/creative.webp" width="1536" height="1024" alt={t.creative.imageDesc} loading="lazy" /><span>{t.creative.illustration}</span></div><div class="creative-card-copy"><span>01 / IMAGE STUDIO</span><h3>{t.creative.image}</h3><p>{t.creative.imageDesc}</p></div></article><article class="creative-card media-card" data-reveal><div class="media-demo"><div class="media-filmstrip">{['cells', 'medicine', 'research'].map((name, i) => <div><img src={`/assets/v2/${name}.webp`} width="1536" height="1024" alt={`${t.creative.illustration} · 0${i + 1}`} loading="lazy" /><span>SHOT 0{i + 1}</span></div>)}</div><div class="media-timeline"><span class="timeline-head"></span><div class="timeline-shots"><i></i><i></i><i></i></div><div class="timeline-captions"></div><div class="timeline-wave" aria-hidden="true">{Array.from({length: 54}, (_, i) => <i style={`height:${8 + (Math.sin(i * 1.8) + 1) * 10}px`}></i>)}</div></div><div class="media-step-labels">{t.creative.mediaSteps.map((step, i) => <span>0{i + 1} / {step}</span>)}</div><span class="media-disclosure">{t.demo}</span></div><div class="creative-card-copy"><span>02 / MOTION & SOUND</span><h3>{t.creative.video}</h3><p>{t.creative.videoDesc}</p></div></article></div><p class="creative-note">{t.creative.note}</p></div></section>
-    <DesktopDownloads lang={lang} />
-    <Community t={t} />
+    <DesktopDownloads lang={lang}/><Community t={t}/>
   </main>
-  <footer class="site-footer shell"><div><a class="brand" href="#top"><img src="/assets/v2/zerowall-icon.png" width="28" height="28" alt="" /><span>ZeroWall<span class="brand-light"> Science</span></span></a><p>{t.footer}</p></div><div class="footer-right"><div><a href="#community">{t.community.footer}</a><a href="https://github.com/ccfwwm/zerowallscience" target="_blank" rel="noreferrer">GitHub</a><a href="https://github.com/ccfwwm/zerowallscience/blob/main/LICENSE" target="_blank" rel="noreferrer">{t.license}</a><a href="#top" aria-label={t.back}>↑</a></div><small>© {new Date().getFullYear()} ZeroWall Science</small></div></footer>
-  <dialog class="image-dialog" aria-label={t.preview}><div><p data-image-caption></p><button class="icon-button" data-dialog-close aria-label={t.close}><Icon name="close" /></button></div><img data-dialog-image src="/assets/v2/app-workspace.webp" alt="" /></dialog>
+  <Footer lang={lang}/>
 </Base>

@@ -33,6 +33,12 @@ importers:
         specifier: ^0.186.1
         version: 0.186.1
     devDependencies:
+      parse5:
+        specifier: 7.3.0
+        version: 7.3.0
+      sharp:
+        specifier: 0.34.5
+        version: 0.34.5
       '@types/react':
         specifier: ^19.1.0
         version: 19.2.17

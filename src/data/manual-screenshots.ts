@@ -650,36 +650,6 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "detailWidth": 936,
     "detailHeight": 500
   },
-  "skills-04": {
-    "file": "skills-04-9.1.14",
-    "version": "9.1.14",
-    "alt": "按名称筛选 PPT 技能",
-    "caption": "按名称筛选 PPT 技能",
-    "width": 1602,
-    "height": 1020,
-    "detailWidth": 918,
-    "detailHeight": 482
-  },
-  "skills-05": {
-    "file": "skills-05-9.1.14",
-    "version": "9.1.14",
-    "alt": "在 ppt-maker 标签后写明制作要求",
-    "caption": "在 ppt-maker 标签后写明制作要求",
-    "width": 1602,
-    "height": 1020,
-    "detailWidth": 925,
-    "detailHeight": 151
-  },
-  "skills-06": {
-    "file": "skills-06-9.1.14",
-    "version": "9.1.14",
-    "alt": "查看生成的 PPTX 文件和可编辑工作台",
-    "caption": "查看生成的 PPTX 文件和可编辑工作台",
-    "width": 1602,
-    "height": 1020,
-    "detailWidth": 501,
-    "detailHeight": 386
-  },
   "mcp-01": {
     "file": "mcp-01-9.1.14",
     "version": "9.1.14",
@@ -789,46 +759,6 @@ export const screenshotManifest: Record<string, Screenshot | undefined> = {
     "height": 1020,
     "detailWidth": 912,
     "detailHeight": 604
-  },
-  "powerpoint-01": {
-    "file": "powerpoint-01-9.1.14",
-    "version": "9.1.14",
-    "alt": "指定两页 PPT 的比例、内容和格式",
-    "caption": "指定两页 PPT 的比例、内容和格式",
-    "width": 1602,
-    "height": 1020,
-    "detailWidth": 930,
-    "detailHeight": 210
-  },
-  "powerpoint-02": {
-    "file": "powerpoint-02-9.1.14",
-    "version": "9.1.14",
-    "alt": "查看可编辑 PPTX 下载项",
-    "caption": "查看可编辑 PPTX 下载项",
-    "width": 1602,
-    "height": 1020,
-    "detailWidth": 501,
-    "detailHeight": 386
-  },
-  "powerpoint-03": {
-    "file": "powerpoint-03-9.1.14",
-    "version": "9.1.14",
-    "alt": "在工作台检查第二页的议程分配",
-    "caption": "在工作台检查第二页的议程分配",
-    "width": 1602,
-    "height": 1020,
-    "detailWidth": 728,
-    "detailHeight": 561
-  },
-  "powerpoint-04": {
-    "file": "powerpoint-04-9.1.14",
-    "version": "9.1.14",
-    "alt": "工作台右上角的 PPTX 导出入口",
-    "caption": "工作台右上角的 PPTX 导出入口",
-    "width": 1602,
-    "height": 1020,
-    "detailWidth": 720,
-    "detailHeight": 135
   },
   "image-generation-01": {
     "file": "image-generation-01-9.1.14",

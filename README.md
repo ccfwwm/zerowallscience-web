@@ -1,6 +1,6 @@
 # ZeroWall Science 官网
 
-面向医学与生命科学研究的科研 Agent 工作台。首页按科研 Agent、虚拟基因敲除、医疗科研、文献复现、可编辑 PPTX 的顺序展示，图片、视频与音乐创作位于其后。
+面向医学与生命科学的科研工作台，整合平台能力、CellGemma 专题、FigureYa 案例和使用文档。
 
 ## 本地运行
 
@@ -18,46 +18,25 @@ pnpm preview --host 127.0.0.1 --port 4323
 
 中文 `/`，英文 `/en/`，原 `/zh/` 跳转到中文首页。
 
-## 结构
+## 科研门户
 
-- `src/content/site.ts`：中英文内容与五项能力定义。
-- `src/components/ResearchPage.astro`：页面结构。
-- `src/components/PromoVideo.astro`：用户宣传片、原视频封面与移动端内联播放。
-- `src/components/FeatureVisual.astro`：双语流程示意与交互展示。
-- `src/scripts/site.ts`：滚动章节、键盘页签、菜单及图片预览。
-- `src/scripts/motion.ts`：轻量区块出场、页签指示与原生滚动流程线。
-- `src/lib/latest-release.mjs`：全页共享最新版本请求，3 秒超时并保留构建地址。
-- `public/assets/v2/`：原始 ZeroWall 图标、现有插画、真实产品截图及分享封面。
-- `design/branding/zerowall-icon.png`：用户指定的原始图标，网站标志和完整尺寸 favicon 保持文件字节一致。
-- `design/manifest.json`：图片用途、来源、生成参数、尺寸、双语替代文本及 SHA-256。
-- `design/PINE-REDESIGN.md`：当前松柏青设计、关键状态、独立评审与验收证据。
-- `public/fonts/`：本地 Bricolage Grotesque、Inter、JetBrains Mono 及各自 OFL 授权文件。
-- `public/samples/zerowall-editable-research.pptx`：由软件实际导出引擎生成的三页可编辑示例。
+中文和英文首页共用 ResearchPage，平台和案例入口分别为 /platform/ 和 /showcase/，英文路径带有 /en/ 前缀。五张专题概念图和六张研究方向插画的生成参数与提示词见 design/portal-prompts.json。素材用途、尺寸和 SHA-256 记录在 design/manifest.json。真实截图和案例使用各自的原始来源。
 
-首屏采用标题与真实科研工具界面并排布局，手机按文字、下载、产品画面排列，宣传片在其后页内播放。全站为灰白与白色内容面、深松绿标题和青绿操作控件，保留原始彩色标志。五项能力在所有尺寸下自然连续展开，桌面左右交错，手机纵向排列。原生锚点和历史导航不接管滚轮。视频点击后才请求 MP4，离屏或切换后台时暂停；无脚本保留原生控件。按钮、页签、区块与流程线采用轻量反馈，减少动态效果或增强加载失败时内容完整可见。页面 HTML 包含 Windows x64、macOS Apple 芯片、macOS Intel 和 Linux x64 的直链。每次发布请在七牛对应版本目录同步上传 SHA256SUMS.txt 和四个安装包。官网构建和浏览器刷新均检查四个安装包的可用性，发布不完整时保留现有下载入口。
+## 构建与回退
+
+构建首先从相邻的 raiagentai 仓库提取能力介绍。R_PLATFORM_ROOT 可指定该仓库位置。没有本地仓库的构建机沿用 src/data/gateway-capabilities.json。
+
+FigureYa 优先读取 R_PLATFORM_FIGUREYA_REGISTRY 和 R_PLATFORM_FIGUREYA_SOURCE_ROOT 指向的目录文件与资源，随后尝试 R_PLATFORM_SHOWCASE_URL 指定的完整目录接口。默认使用公开接口。原始资源在 artifacts/figureya 下缓存 24 小时，设置 FIGUREYA_REFRESH=1 可立即更新。
+
+src/data/platform-catalog.json 和 public/figureya 需要一同纳入版本管理。资源文件名是内容的 SHA-256。报告仅保留静态图文和表格，并在隔离窗口中打开。同步失败时逐项验证旧快照，无有效快照时构建失败。
 
 ## 验证
 
-日常视觉检查使用开发服务器、类型检查和相关浏览器脚本即可；静态验证读取 dist，须在明确需要生产构建时运行，避免检查旧产物。
+在项目根目录依次运行 pnpm test、pnpm check、pnpm build 和 node scripts/verify-static.mjs。在预览服务运行时执行 pnpm test:browser 和 node scripts/verify-manual.mjs。可以用 SITE_PREVIEW_URL 指定预览地址，用 PLAYWRIGHT_MODULE 指定 Playwright 的安装路径。截图和报告保存在 artifacts 下。
 
-```powershell
-pnpm test
-pnpm check
-pnpm build
-node scripts/verify-static.mjs
-# 先运行上面的生产预览，再执行：
-pnpm test:browser
-node scripts/verify-promo.mjs
-node scripts/verify-download.mjs
-```
+## 上线顺序
 
-浏览器验证与素材整理脚本默认使用当前 Windows 环境的 Codex 内置 Playwright 和 Sharp。`SITE_PREVIEW_URL` 可指定其他预览地址。网站运行和生产构建不依赖这些本地工具。完整下载校验会保存安装包到被 Git 忽略的 `artifacts/download-verification/`。
-
-本次改版的浏览器、视频与独立评审记录位于 `artifacts/pine-redesign/`，详见 `design/PINE-REDESIGN.md`。`design/review.html` 和 `artifacts/verification/` 为历史记录。
-
-## 素材与事实边界
-
-本次复用既有素材，没有生成或购买新图片。历史辅助插画按指定的 `gpt-image-2.5-sunburst`、`quality=high` 生成。科研网络和图表演示均标明示意性质。真实截图来自 8.4.0 发布 Host 与离线插件的独立空白配置，影像截图展示文件选择界面。当前页面截图标注 8.4.0，不作为 9.0 的界面截图。PPTX 的历史导出验证含原生对象检查、软件回读和逐页渲染检查；网页保留明确标识的对象演示。社群二维码已替换为用户于 2026-11-15 提供的新邀请，网页标注有效至 2026-11-22。
+先发布官网并确认中英文目录和案例详情可访问，再部署 raiagentai 的 Gateway 和 OpenResty 配置。生产服务通过 R_PLATFORM_REDIRECT_PUBLIC_PAGES=1 启用公开页面跳转。需要回退时在平台环境文件中设为 0 并重启 Gateway。开发环境默认关闭。
 
 ## 中文手册
 

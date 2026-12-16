@@ -1,37 +1,37 @@
 [
   {
-    "tag": "v9.2.2",
-    "name": "ZeroWall Science 9.2.2",
-    "published": "2026-12-14T06:44:00.867Z",
-    "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.2/zerowall-science-9.2.2-win-x64.exe",
+    "tag": "v9.2.3",
+    "name": "ZeroWall Science 9.2.3",
+    "published": "2026-12-14T20:47:58Z",
+    "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.3/zerowall-science-9.2.3-win-x64.exe",
     "assets": [
       {
         "target": "win-x64",
-        "name": "zerowall-science-9.2.2-win-x64.exe",
-        "size": 595414968,
-        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.2/zerowall-science-9.2.2-win-x64.exe",
-        "sha256": "4e7de9e643b6c3806420afe78213c07409bd26f11d1463ea45ab18b06d4f2f1e"
+        "name": "zerowall-science-9.2.3-win-x64.exe",
+        "size": 595418974,
+        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.3/zerowall-science-9.2.3-win-x64.exe",
+        "sha256": "ecfa2ae0c6595e895b029f8640e23ac31555346e1cd3e48ed7dd7ba8bc8e24f7"
       },
       {
         "target": "mac-arm64",
-        "name": "zerowall-science-9.2.2-mac-arm64.dmg",
-        "size": 550582171,
-        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.2/zerowall-science-9.2.2-mac-arm64.dmg",
-        "sha256": "775d2ad59a38beca5a521c1f38d416dfaa630cb960a0e5c3470b75a935b40d40"
+        "name": "zerowall-science-9.2.3-mac-arm64.dmg",
+        "size": 550675971,
+        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.3/zerowall-science-9.2.3-mac-arm64.dmg",
+        "sha256": "1638d9f82e444a0c5e9ff97350cdec9e7e90203dd801ab29a5ce4b158d1908b3"
       },
       {
         "target": "mac-x64",
-        "name": "zerowall-science-9.2.2-mac-x64.dmg",
-        "size": 594095331,
-        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.2/zerowall-science-9.2.2-mac-x64.dmg",
-        "sha256": "5dcf772cf6d4fafaccd074252e14d6a202ac8b7c8ee548a929c0f10944a6ed5c"
+        "name": "zerowall-science-9.2.3-mac-x64.dmg",
+        "size": 594106259,
+        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.3/zerowall-science-9.2.3-mac-x64.dmg",
+        "sha256": "08f8418d33f743b027be504f3d7a9d877b00586ec683f15f3d7b827dd26c6374"
       },
       {
         "target": "linux-x64",
-        "name": "zerowall-science-9.2.2-linux-x64.AppImage",
-        "size": 686681061,
-        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.2/zerowall-science-9.2.2-linux-x64.AppImage",
-        "sha256": "d850a46e0bfd704263b4ab9f8ea2dd5e2c9dfd3979565eb9570d42976c6aa77f"
+        "name": "zerowall-science-9.2.3-linux-x64.AppImage",
+        "size": 686698466,
+        "url": "https://zerowall.chengxunkeji.cn/stable/releases/9.2.3/zerowall-science-9.2.3-linux-x64.AppImage",
+        "sha256": "6af968b05a8eb6776e3eb0ff0d8b6476c0889289e67d27bc866c8fcf9057cc55"
       }
     ]
   }

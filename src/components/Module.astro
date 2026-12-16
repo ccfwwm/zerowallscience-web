@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Footer from './Footer.astro';
+import Icon from './Icon.astro';
+import {zh,en} from '../content/site';
+import {platformModules,type PlatformModule} from '../data/platform-catalog';
+interface Props {lang:'zh'|'en'; item:PlatformModule}
+const {item:m,lang}=Astro.props;
+const cn=lang==='zh', t=cn?zh:en;
+const home=cn?'/showcase/':'/en/showcase/';
+const next=platformModules[(platformModules.findIndex(x=>x.module_id===m.module_id)+1)%platformModules.length];
+const prompt=m.prompt||(cn?'请在当前项目中查找 '+m.module_id+'，核对输入文件、依赖与可用状态，说明图表含义，列出分析计划和预期输出，等待确认。':'Find '+m.module_id+' in this project, review file requirements, dependencies and availability, explain the plot and propose a plan and outputs for confirmation.');
+const steps=m.workflow.length?m.workflow:cn?['在 ZeroWall Science 中连接 RMCP，搜索模块 ID。','核对当前目录中的文件要求、依赖和分析计划。','确认后提交任务，查看图表、报告与 Manifest。']:['Connect RMCP in ZeroWall Science and search by module ID.','Review file requirements, dependencies and the plan.','Confirm the job, then review figures, reports and the manifest.'];
+---
+<Base title={m.title+' · FigureYa'} description={m.summary} lang={lang}>
+  <Nav t={t} lang={lang}/>
+  <main id="main">
+    <section class="catalog-top"><div class="shell">
+      <a class="text-link" data-directory href={home}>← {cn?'返回案例目录':'All examples'}</a>
+      <h1>{m.title}</h1><p class="lead">{m.detail}</p><p class="metrics">{m.category_label} · {m.module_id}</p>
+    </div></section>
+    <section class="module-page"><div class="shell">
+      <div class="module-overview">
+        <div class="preview">
+          {m.preview_image&&<a data-zoom data-zoom-label={m.title} href={m.preview_image} aria-haspopup="dialog"><img src={m.preview_image} alt={m.title}/><span>{m.image_source==='report'?(cn?'示例图来自报告':'Figure from report'):(cn?'示例图':'Example')} <Icon name="plus"/></span></a>}
+          {m.preview_html&&<a href={m.preview_html} class="button primary" data-zoom data-zoom-label={m.title+' · HTML'} data-zoom-kind="report" aria-haspopup="dialog">{cn?'查看 HTML 报告':'Open HTML report'}<Icon name="external" size={17}/></a>}
+          {m.preview_html&&<small>{cn?'静态报告，仅保留图文与表格。':'Static report with text, figures and tables.'}</small>}
+          {!m.preview_image&&!m.preview_html&&<p>{cn?'此模块暂无预览。':'Preview unavailable.'}</p>}
+        </div>
+        <div class="file-list">
+          <small>{cn?'目录状态':'Catalog status'} · {m.available?m.validation_status:(cn?'暂不可用':'Unavailable')}</small>
+          {m.research_questions.map(q=><p>{q}</p>)}
+          {([[cn?'输入文件':'Inputs',m.inputs,m.input_guide],[cn?'输出文件':'Outputs',m.outputs,m.output_guide],[cn?'依赖包':'Packages',m.packages,'']] as const).map(([heading,items,guide])=><div>
+            <h3>{heading}</h3>{guide && guide!=='以当前模块说明为准。'&&<p>{guide}</p>}
+            <ul class="tags">{items.length?items.map(x=><li>{x}</li>):<li>{cn?'请查阅模块说明':'Check module specifications'}</li>}</ul>
+          </div>)}
+        </div>
+      </div>
+      <div class="instructions"><h2>{cn?'调用流程':'Workflow'}</h2>
+        <ol>{steps.map(s=><li>{s}</li>)}</ol>{m.notes.map(note=><p>{note}</p>)}
+        <div class="prompt"><p id="prompt">{prompt}</p><button data-copy class="button primary" aria-live="polite">{cn?'复制提示词':'Copy prompt'}</button></div>
+      </div>
+      <a class="text-link" data-next-module href={home+next.module_id+'/'}>{cn?'下一个案例':'Next module'} · {next.module_id} →</a>
+    </div></section>
+  </main>
+  <Footer lang={lang}/>
+</Base>

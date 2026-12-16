@@ -18,33 +18,7 @@
       "width": 1536,
       "height": 1024,
       "bytes": 97382,
-      "alt": "research conceptual illustration",
-      "usages": [
-        {
-          "path": "/assets/v2/research.webp",
-          "alt": "青色玻璃轨道与生物标本的科研概念插画",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/research.webp",
-          "alt": "AI 创作示意 · 03",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/research.webp",
-          "alt": "Glass orbital sculpture and biological specimen, a research illustration",
-          "language": "en",
-          "page": "/en/"
-        },
-        {
-          "path": "/assets/v2/research.webp",
-          "alt": "AI illustration · 03",
-          "language": "en",
-          "page": "/en/"
-        }
-      ]
+      "alt": "research conceptual illustration"
     },
     {
       "name": "cells",
@@ -63,45 +37,7 @@
       "width": 1536,
       "height": 1024,
       "bytes": 177390,
-      "alt": "cells conceptual illustration",
-      "usages": [
-        {
-          "path": "/assets/v2/cells.webp",
-          "alt": "",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/cells.webp",
-          "alt": "医学研究概念插画",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/cells.webp",
-          "alt": "AI 创作示意 · 01",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/cells.webp",
-          "alt": "",
-          "language": "en",
-          "page": "/en/"
-        },
-        {
-          "path": "/assets/v2/cells.webp",
-          "alt": "Medical research conceptual illustration",
-          "language": "en",
-          "page": "/en/"
-        },
-        {
-          "path": "/assets/v2/cells.webp",
-          "alt": "AI illustration · 01",
-          "language": "en",
-          "page": "/en/"
-        }
-      ]
+      "alt": "cells conceptual illustration"
     },
     {
       "name": "medicine",
@@ -120,45 +56,7 @@
       "width": 1536,
       "height": 1024,
       "bytes": 130384,
-      "alt": "medicine conceptual illustration",
-      "usages": [
-        {
-          "path": "/assets/v2/medicine.webp",
-          "alt": "医学研究概念插画",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/medicine.webp",
-          "alt": "AI 创作示意",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/medicine.webp",
-          "alt": "AI 创作示意 · 02",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/medicine.webp",
-          "alt": "Medical research conceptual illustration",
-          "language": "en",
-          "page": "/en/"
-        },
-        {
-          "path": "/assets/v2/medicine.webp",
-          "alt": "AI illustration",
-          "language": "en",
-          "page": "/en/"
-        },
-        {
-          "path": "/assets/v2/medicine.webp",
-          "alt": "AI illustration · 02",
-          "language": "en",
-          "page": "/en/"
-        }
-      ]
+      "alt": "medicine conceptual illustration"
     },
     {
       "name": "creative",
@@ -177,21 +75,7 @@
       "width": 1536,
       "height": 1024,
       "bytes": 149314,
-      "alt": "creative conceptual illustration",
-      "usages": [
-        {
-          "path": "/assets/v2/creative.webp",
-          "alt": "科研配图、封面与创意视觉",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/creative.webp",
-          "alt": "Scientific illustrations, covers and creative visuals",
-          "language": "en",
-          "page": "/en/"
-        }
-      ]
+      "alt": "creative conceptual illustration"
     },
     {
       "path": "/assets/v2/app-workspace.webp",
@@ -203,21 +87,7 @@
       "height": 900,
       "bytes": 271678,
       "sha256": "b4115a1fea9fc209c4b4564eabc93c50e1d69b61448454e371d5e8a30d803ac3",
-      "alt": "Actual research workbench interface",
-      "usages": [
-        {
-          "path": "/assets/v2/app-workspace.webp",
-          "alt": "",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/app-workspace.webp",
-          "alt": "",
-          "language": "en",
-          "page": "/en/"
-        }
-      ]
+      "alt": "Actual research workbench interface"
     },
     {
       "path": "/assets/v2/imaging.webp",
@@ -229,21 +99,7 @@
       "height": 900,
       "bytes": 62770,
       "sha256": "5a01ee3bcb5168b137f8149f54a25089de4d5a503e9fb7d3755a8a2332e7bcf9",
-      "alt": "ImageJ file selection interface, no scientific data loaded",
-      "usages": [
-        {
-          "path": "/assets/v2/imaging.webp",
-          "alt": "ImageJ 真实文件选择界面，尚未加载科研数据",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/imaging.webp",
-          "alt": "Actual ImageJ file selection interface, before loading data",
-          "language": "en",
-          "page": "/en/"
-        }
-      ]
+      "alt": "ImageJ file selection interface, no scientific data loaded"
     },
     {
       "path": "/assets/v2/share-zh.png",
@@ -252,10 +108,9 @@
       "source": "Original brand composition",
       "width": 1200,
       "height": 630,
-      "bytes": 143608,
-      "sha256": "b1d6a819d5523696ddee78d062b1acdb795e4f49534cec2ceec9c5444dd1d44a",
-      "alt": "Social sharing cover",
-      "usages": []
+      "bytes": 848094,
+      "sha256": "a0cb08e21ab6e7073ceb4f2f2e1905d3bd61d3f5a8235ba28a6de1955c00c913",
+      "alt": "Social sharing cover"
     },
     {
       "path": "/assets/v2/share-en.png",
@@ -264,10 +119,9 @@
       "source": "Original brand composition",
       "width": 1200,
       "height": 630,
-      "bytes": 142798,
-      "sha256": "2504d7375a4b3e5fbd4224a9861fbe5defb608f0df80e5b5af932b06853cab8f",
-      "alt": "Social sharing cover",
-      "usages": []
+      "bytes": 846034,
+      "sha256": "9e312eb1cd4d94e1862bfb53c6dcfa250b50e494487ff7d7bf419005d408ca2a",
+      "alt": "Social sharing cover"
     },
     {
       "path": "/assets/v2/zerowall-icon.png",
@@ -280,105 +134,7 @@
       "height": 512,
       "bytes": 124956,
       "sha256": "06b996189656a876dc973ba8f738b166ae228e38f73de899cee8d92fdcc3cc11",
-      "alt": "Original ZeroWall brand icon",
-      "usages": [
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "zh-CN",
-          "page": "/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "en",
-          "page": "/en/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "en",
-          "page": "/en/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "en",
-          "page": "/en/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "en",
-          "page": "/en/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "en",
-          "page": "/en/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "en",
-          "page": "/en/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "en",
-          "page": "/en/"
-        },
-        {
-          "path": "/assets/v2/zerowall-icon.png",
-          "alt": "",
-          "language": "en",
-          "page": "/en/"
-        }
-      ]
+      "alt": "Original ZeroWall brand icon"
     },
     {
       "path": "/assets/v2/favicon-zerowall-32.png",
@@ -391,8 +147,7 @@
       "height": 32,
       "bytes": 1940,
       "sha256": "c5ba72da8fc4926573b98fadf4070cad56410c89108d04ae12d4d34495db9a46",
-      "alt": "Original ZeroWall brand icon",
-      "usages": []
+      "alt": "Original ZeroWall brand icon"
     },
     {
       "path": "/assets/v2/apple-touch-zerowall.png",
@@ -405,8 +160,7 @@
       "height": 180,
       "bytes": 29001,
       "sha256": "a74c750c5ac920c58e85152d0f65230f8cc2d35967ff200e432fce12ff5bae75",
-      "alt": "Original ZeroWall brand icon",
-      "usages": []
+      "alt": "Original ZeroWall brand icon"
     },
     {
       "path": "/assets/v2/hero-zerowall.png",
@@ -419,8 +173,7 @@
       "height": 512,
       "bytes": 159009,
       "sha256": "978833d4d345cedf0f07617eeddcbe3d2d49bd0ccc45afd6c4b5756c4df8c8ca",
-      "alt": "Original icon artwork with orbital accents; static animation fallback",
-      "usages": []
+      "alt": "Original icon artwork with orbital accents; static animation fallback"
     },
     {
       "path": "/assets/v2/hero-poster.svg",
@@ -433,8 +186,7 @@
       "height": 640,
       "bytes": 213393,
       "sha256": "a5e92093d99b2719fcc9174c72445c948aea9960cd50c6dfd4c7c27ce16fe81e",
-      "alt": "Original icon artwork with orbital accents; static animation fallback",
-      "usages": []
+      "alt": "Original icon artwork with orbital accents; static animation fallback"
     },
     {
       "path": "/assets/v2/hero-poster.webp",
@@ -447,8 +199,7 @@
       "height": 640,
       "bytes": 119170,
       "sha256": "9fab3072473873db1022fd409032c4e8005d9dacc31ef3cc475d100a330bba62",
-      "alt": "Original icon artwork with orbital accents; static animation fallback",
-      "usages": []
+      "alt": "Original icon artwork with orbital accents; static animation fallback"
     },
     {
       "path": "/assets/v2/hero-mobile.webp",
@@ -461,8 +212,7 @@
       "height": 440,
       "bytes": 64434,
       "sha256": "f65af764e1065b71e3b8019af1190003a0f9dbd1509619f17e86f643d3560cbd",
-      "alt": "Original icon artwork with orbital accents; static animation fallback",
-      "usages": []
+      "alt": "Original icon artwork with orbital accents; static animation fallback"
     },
     {
       "path": "/assets/v2/wechat-group-3.png",
@@ -477,8 +227,7 @@
       "bytes": 75209,
       "sha256": "25f0e4782a8c552ba29f2c7c359705dca22c61cccbae5901e1a043f3c5fdc434",
       "alt": "Original ZeroWallScience group 3 WeChat invitation, valid before 22 November 2026",
-      "usages": [],
-      "currentStatus": "active"
+      "currentStatus": "archived"
     },
     {
       "path": "/assets/v2/wechat-group-3-code.png",
@@ -493,35 +242,196 @@
       "bytes": 32016,
       "sha256": "cc8b62aea7ad58fd9e66cf114ae8058854d765d6f3446fd69c48fc0ed32ba6e5",
       "alt": "Scannable ZeroWallScience group 3 WeChat QR code, valid before 22 November 2026",
-      "usages": [],
-      "currentStatus": "active"
+      "currentStatus": "archived"
+    },
+    {
+      "name": "hero",
+      "path": "/assets/portal/hero.webp",
+      "purpose": "Cell and research data streams on the home page",
+      "source": "gpt-image-generator",
+      "prompt": "design/portal-prompts.json#/prompts/hero",
+      "model": "gpt-image-2.5-sunburst",
+      "quality": "high",
+      "size": "1536x1024",
+      "language": "neutral",
+      "disclosure": "AI concept illustration",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 425712,
+      "sha256": "536df8dd4ac3d501d9dcca5fdf9544aef8f4ee5cc43b14680abceecadfed5de4"
+    },
+    {
+      "name": "cell",
+      "path": "/assets/portal/cell.webp",
+      "purpose": "CellGemma state transition illustration",
+      "source": "gpt-image-generator",
+      "prompt": "design/portal-prompts.json#/prompts/cell",
+      "model": "gpt-image-2.5-sunburst",
+      "quality": "high",
+      "size": "1536x1024",
+      "language": "neutral",
+      "disclosure": "AI concept illustration",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 247960,
+      "sha256": "400263ef3363a43fd529630aa51c936dd95069516463d3f0f12ea11fea45a258"
+    },
+    {
+      "name": "flow",
+      "path": "/assets/portal/flow.webp",
+      "purpose": "Multi-omics data flow for workflows and FigureYa",
+      "source": "gpt-image-generator",
+      "prompt": "design/portal-prompts.json#/prompts/flow",
+      "model": "gpt-image-2.5-sunburst",
+      "quality": "high",
+      "size": "1536x1024",
+      "language": "neutral",
+      "disclosure": "AI concept illustration",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 215162,
+      "sha256": "0fc1fc27c6462cfe618a69ed5d0b3b7da18ab1d6c67ac26a01e7867083c9e533"
+    },
+    {
+      "name": "fields",
+      "path": "/assets/portal/fields.webp",
+      "purpose": "Cell network concept, retained as alternate artwork",
+      "source": "gpt-image-generator",
+      "prompt": "design/portal-prompts.json#/prompts/fields",
+      "model": "gpt-image-2.5-sunburst",
+      "quality": "high",
+      "size": "1536x1024",
+      "language": "neutral",
+      "disclosure": "AI concept illustration",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 65324,
+      "sha256": "61d5793ca7099eb9b5f5f5e1cf4fb240610c8e4b821c2654e64be0d8fd1ca545"
+    },
+    {
+      "name": "lab",
+      "path": "/assets/portal/lab.webp",
+      "purpose": "Computational laboratory for platform and manual pages",
+      "source": "gpt-image-generator",
+      "prompt": "design/portal-prompts.json#/prompts/lab",
+      "model": "gpt-image-2.5-sunburst",
+      "quality": "high",
+      "size": "1536x1024",
+      "language": "neutral",
+      "disclosure": "AI concept illustration",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 167830,
+      "sha256": "9234fb20298f96c0f46e73aa440996e86f601defa923fe0c4d481467398be058"
+    },
+    {
+      "name": "single-cell",
+      "path": "/assets/portal/single-cell.webp",
+      "purpose": "Single-cell and spatial omics",
+      "source": "gpt-image-generator",
+      "prompt": "design/portal-prompts.json#/directions/single-cell",
+      "model": "gpt-image-2.5-sunburst",
+      "quality": "high",
+      "size": "1536x1024",
+      "language": "neutral",
+      "disclosure": "AI concept illustration",
+      "width": 900,
+      "height": 600,
+      "bytes": 73054,
+      "sha256": "7a079e3c86afbc09448699a23ab293ef0839be566ce8aa8d2cd99ef8bca315b7"
+    },
+    {
+      "name": "perturbation",
+      "path": "/assets/portal/perturbation.webp",
+      "purpose": "Gene perturbation and regulation",
+      "source": "gpt-image-generator",
+      "prompt": "design/portal-prompts.json#/directions/perturbation",
+      "model": "gpt-image-2.5-sunburst",
+      "quality": "high",
+      "size": "1536x1024",
+      "language": "neutral",
+      "disclosure": "AI concept illustration",
+      "width": 900,
+      "height": 600,
+      "bytes": 64116,
+      "sha256": "533f2f69c8d51f6191e74877c455a60c91715916edde1b37a03341f39a0f8ce4"
+    },
+    {
+      "name": "clinical",
+      "path": "/assets/portal/clinical.webp",
+      "purpose": "Public data and clinical statistics",
+      "source": "gpt-image-generator",
+      "prompt": "design/portal-prompts.json#/directions/clinical",
+      "model": "gpt-image-2.5-sunburst",
+      "quality": "high",
+      "size": "1536x1024",
+      "language": "neutral",
+      "disclosure": "AI concept illustration",
+      "width": 900,
+      "height": 600,
+      "bytes": 116532,
+      "sha256": "d2b8841710f8749f1bd9d56f0aa5445747116d685c7b7ff5d396e83c3dbf14d4"
+    },
+    {
+      "name": "safety",
+      "path": "/assets/portal/safety.webp",
+      "purpose": "Pharmacovigilance and safety",
+      "source": "gpt-image-generator",
+      "prompt": "design/portal-prompts.json#/directions/safety",
+      "model": "gpt-image-2.5-sunburst",
+      "quality": "high",
+      "size": "1536x1024",
+      "language": "neutral",
+      "disclosure": "AI concept illustration",
+      "width": 900,
+      "height": 600,
+      "bytes": 48010,
+      "sha256": "4d88b86cb962992e17735d073b34303eaec910e574509fb3278ae1bd5188f66b"
+    },
+    {
+      "name": "reproducibility",
+      "path": "/assets/portal/reproducibility.webp",
+      "purpose": "Scientific figures and replication",
+      "source": "gpt-image-generator",
+      "prompt": "design/portal-prompts.json#/directions/reproducibility",
+      "model": "gpt-image-2.5-sunburst",
+      "quality": "high",
+      "size": "1536x1024",
+      "language": "neutral",
+      "disclosure": "AI concept illustration",
+      "width": 900,
+      "height": 600,
+      "bytes": 94758,
+      "sha256": "a8c6c36966b7c8fb0eb413b20eb52f7774070a008e70f7def51fc49b059c07c0"
+    },
+    {
+      "name": "resources",
+      "path": "/assets/portal/resources.webp",
+      "purpose": "Biomedical resources and structural computing",
+      "source": "gpt-image-generator",
+      "prompt": "design/portal-prompts.json#/directions/resources",
+      "model": "gpt-image-2.5-sunburst",
+      "quality": "high",
+      "size": "1536x1024",
+      "language": "neutral",
+      "disclosure": "AI concept illustration",
+      "width": 900,
+      "height": 600,
+      "bytes": 68844,
+      "sha256": "5c2b60d8470d7dec36562f9b25076b73063bda3b5a417003872fc109ee72581d"
     }
   ],
   "inlineVisuals": [
     {
-      "purpose": "Knockout network comparison",
-      "format": "SVG",
-      "source": "Original illustrative topology, no scientific data",
-      "language": "zh/en"
-    },
-    {
-      "purpose": "Research steps, medical study inputs, paper reproduction, PPTX objects and media timeline",
-      "format": "HTML/CSS",
-      "source": "Original bilingual workflow demonstrations",
-      "language": "zh/en"
-    },
-    {
-      "purpose": "Workflow progress and controls",
-      "format": "HTML/CSS and Motion JS",
-      "source": "Original pine green interface, native scrolling and reduced-motion fallback",
+      "purpose": "Illustrative project data flow and CellGemma states",
+      "format": "Canvas, CSS, Motion",
       "language": "zh/en"
     }
   ],
   "currentDirection": {
-    "name": "松柏青 / Pine green",
-    "updatedAt": "2026-11-15",
-    "report": "design/PINE-REDESIGN.md",
-    "evidence": "artifacts/pine-redesign/",
-    "note": "Existing asset provenance and generation dates are historical; this redesign generated no new imagery."
+    "name": "Deep navy and teal research portal",
+    "updatedAt": "2026-12-16",
+    "prompts": "design/portal-prompts.json",
+    "evidence": "artifacts/verification/"
   }
 }

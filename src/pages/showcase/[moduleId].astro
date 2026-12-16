@@ -1,0 +1,8 @@
+---
+import Module from '../../components/Module.astro';
+import {platformModules} from '../../data/platform-catalog';
+export function getStaticPaths() {
+  return platformModules.map(item=>({params:{moduleId:item.module_id},props:{item}}));
+}
+---
+<Module item={Astro.props.item} lang="zh"/>

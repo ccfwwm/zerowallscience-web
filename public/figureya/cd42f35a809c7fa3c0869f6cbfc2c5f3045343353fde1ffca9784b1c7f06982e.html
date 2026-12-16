@@ -1,0 +1,310 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FigureYa · HTML</title>
+<style>body{font:15px/1.7 system-ui,sans-serif;margin:5%;color:#152332;background:white;overflow-wrap:anywhere}pre,table{display:block;overflow:auto;padding:1em;background:#f3f7fb;border-radius:6px}img{max-width:100%;height:auto}td,th{padding:.35em}</style><div>
+
+
+
+<div>
+<div>
+<div>
+</div>
+</div>
+
+<div>
+
+
+
+
+<div>
+
+<div>
+<span>Code</span> <span></span>
+<ul>
+<li>Show All Code</li>
+<li>Hide All Code</li>
+</ul>
+</div>
+
+
+
+<h1>FigureYa24 ROC</h1>
+
+</div>
+
+
+<p><strong>Author(s)</strong>: yeoli<br>
+<strong>Reviewer(s)</strong>: Ying Ge, Yijing Chen<br>
+<strong>Date</strong>: 2026-01-19</p>
+<div>
+<h2><span>1</span> Academic Citation</h2>
+<p>If you use this code in your work or research, we kindly request that
+you cite our publication:</p>
+<p>Xiaofan Lu, et al. (2025). FigureYa: A Standardized Visualization
+Framework for Enhancing Biomedical Data Interpretation and Research
+Efficiency. iMetaMed. https://doi.org/10.1002/imm3.70005</p>
+</div>
+<div>
+<h2><span>2</span> 需求描述 Requirement
+description</h2>
+<p>用R画出ROC曲线（receiver operating characteristic curve）。</p>
+<p>Draw the ROC curve in R（receiver operating characteristic
+curve）</p>
+</div>
+<div>
+<h2><span>3</span> 应用场景 Application
+scenario</h2>
+<p>在分类任务中，直观展示敏感性和特异性连续变量的综合指标。</p>
+<p>场景一：比较多个biomarker或临床参数的诊断表现</p>
+<p>场景二：比较多个算法的分类效果</p>
+<p>Visualize composite metrics of sensitivity and specificity continuous
+variables in a classification task.</p>
+<p>Scenario 1: Compare the diagnostic performance of multiple biomarkers
+or clinical parameters</p>
+<p>Scenario 2: Compare the classification performance of multiple
+algorithms</p>
+</div>
+<div>
+<h2><span>4</span> 输入文件 Input
+data</h2>
+<p>包含至少两列，第一列是分组，此处第二列至第五列是miRNA的表达量。</p>
+<p>It contains at least two columns, the first column is the group, and
+here the second to fifth columns are the miRNA expression.</p>
+<div><pre><code><span><span>source</span>(<span>"install_dependencies.R"</span>)</span></code></pre></div>
+<pre><code>## Starting R package installation...
+## ===========================================
+## 
+## Installing CRAN packages...
+## Installing CRAN package: dodgerblue</code></pre>
+<pre><code>## Warning: package 'dodgerblue' is not available for this version of R
+## 
+## A version of this package for your version of R might be available elsewhere,
+## see the ideas at
+## https://cran.r-project.org/doc/manuals/r-patched/R-admin.html#Installing-packages</code></pre>
+<pre><code>## Successfully installed: dodgerblue 
+## Installing CRAN package: firebrick1</code></pre>
+<pre><code>## Warning: package 'firebrick1' is not available for this version of R
+## 
+## A version of this package for your version of R might be available elsewhere,
+## see the ideas at
+## https://cran.r-project.org/doc/manuals/r-patched/R-admin.html#Installing-packages</code></pre>
+<pre><code>## Successfully installed: firebrick1 
+## Installing CRAN package: lightgoldenrod</code></pre>
+<pre><code>## Warning: package 'lightgoldenrod' is not available for this version of R
+## 
+## A version of this package for your version of R might be available elsewhere,
+## see the ideas at
+## https://cran.r-project.org/doc/manuals/r-patched/R-admin.html#Installing-packages</code></pre>
+<pre><code>## Successfully installed: lightgoldenrod 
+## Installing CRAN package: orange2</code></pre>
+<pre><code>## Warning: package 'orange2' is not available for this version of R
+## 
+## A version of this package for your version of R might be available elsewhere,
+## see the ideas at
+## https://cran.r-project.org/doc/manuals/r-patched/R-admin.html#Installing-packages</code></pre>
+<pre><code>## Successfully installed: orange2 
+## Installing CRAN package: pROC</code></pre>
+<pre><code>## also installing the dependencies 'FNN', 'kernlab', 'mclust', 'multicool', 'ks', 'logcondens', 'vdiffr'</code></pre>
+<pre><code>## Warning in download.file(urls, destfiles, "libcurl", mode = "wb", ...): URL
+## 'https://cloud.r-project.org/bin/macosx/big-sur-arm64/contrib/4.5/FNN_1.1.4.1.tgz':
+## Timeout of 60 seconds was reached</code></pre>
+<pre><code>## Warning in download.file(urls, destfiles, "libcurl", mode = "wb", ...): URL
+## 'https://cloud.r-project.org/bin/macosx/big-sur-arm64/contrib/4.5/kernlab_0.9-33.tgz':
+## Timeout of 60 seconds was reached</code></pre>
+<pre><code>## Warning in download.file(urls, destfiles, "libcurl", mode = "wb", ...): URL
+## 'https://cloud.r-project.org/bin/macosx/big-sur-arm64/contrib/4.5/mclust_6.1.2.tgz':
+## Timeout of 60 seconds was reached</code></pre>
+<pre><code>## Warning in download.file(urls, destfiles, "libcurl", mode = "wb", ...): URL
+## 'https://cloud.r-project.org/bin/macosx/big-sur-arm64/contrib/4.5/multicool_1.0.1.tgz':
+## Timeout of 60 seconds was reached</code></pre>
+<pre><code>## Warning in download.file(urls, destfiles, "libcurl", mode = "wb", ...): URL
+## 'https://cloud.r-project.org/bin/macosx/big-sur-arm64/contrib/4.5/ks_1.15.1.tgz':
+## Timeout of 60 seconds was reached</code></pre>
+<pre><code>## Warning in download.file(urls, destfiles, "libcurl", mode = "wb", ...): URL
+## 'https://cloud.r-project.org/bin/macosx/big-sur-arm64/contrib/4.5/logcondens_2.1.8.tgz':
+## Timeout of 60 seconds was reached</code></pre>
+<pre><code>## Warning in download.file(urls, destfiles, "libcurl", mode = "wb", ...): URL
+## 'https://cloud.r-project.org/bin/macosx/big-sur-arm64/contrib/4.5/vdiffr_1.0.8.tgz':
+## Timeout of 60 seconds was reached</code></pre>
+<pre><code>## Warning in download.file(urls, destfiles, "libcurl", mode = "wb", ...): some
+## files were not downloaded</code></pre>
+<pre><code>## Warning in download.packages(pkgs, destdir = tmpd, available = available, :
+## download of package 'FNN' failed</code></pre>
+<pre><code>## Warning in download.packages(pkgs, destdir = tmpd, available = available, :
+## download of package 'kernlab' failed</code></pre>
+<pre><code>## Warning in download.packages(pkgs, destdir = tmpd, available = available, :
+## download of package 'mclust' failed</code></pre>
+<pre><code>## Warning in download.packages(pkgs, destdir = tmpd, available = available, :
+## download of package 'multicool' failed</code></pre>
+<pre><code>## Warning in download.packages(pkgs, destdir = tmpd, available = available, :
+## download of package 'ks' failed</code></pre>
+<pre><code>## Warning in download.packages(pkgs, destdir = tmpd, available = available, :
+## download of package 'logcondens' failed</code></pre>
+<pre><code>## Warning in download.packages(pkgs, destdir = tmpd, available = available, :
+## download of package 'vdiffr' failed</code></pre>
+<pre><code>## 
+## The downloaded binary packages are in
+##  /var/folders/9h/3gszk8v54c5fd7x5d0l29fw40000gn/T//RtmpzdqfJC/downloaded_packages
+## Successfully installed: pROC 
+## Installing CRAN package: seagreen3</code></pre>
+<pre><code>## Warning: package 'seagreen3' is not available for this version of R
+## 
+## A version of this package for your version of R might be available elsewhere,
+## see the ideas at
+## https://cran.r-project.org/doc/manuals/r-patched/R-admin.html#Installing-packages</code></pre>
+<pre><code>## Successfully installed: seagreen3 
+## Installing CRAN package: slateblue</code></pre>
+<pre><code>## Warning: package 'slateblue' is not available for this version of R
+## 
+## A version of this package for your version of R might be available elsewhere,
+## see the ideas at
+## https://cran.r-project.org/doc/manuals/r-patched/R-admin.html#Installing-packages</code></pre>
+<pre><code>## Successfully installed: slateblue 
+## 
+## ===========================================
+## Package installation completed!
+## You can now run your R scripts in this directory.</code></pre>
+<div><pre><code><span>df <span>&lt;-</span> <span>read.table</span>(<span>"easy_input.txt"</span>,<span>head=</span>T,<span>sep=</span><span>"</span><span>\t</span><span>"</span>,<span>check.names =</span> F)</span>
+<span><span>head</span>(df)</span></code></pre></div>
+<pre><code>##   Group miRNA1 miRNA2 miRNA3 miRNA4
+## 1     1   26.0   15.7   41.2   40.1
+## 2     1   27.2   29.6   41.2   41.9
+## 3     1   20.2   35.5   41.7   39.4
+## 4     1   29.7   29.5   41.1   39.4
+## 5     1   29.0   41.8   39.8   39.4
+## 6     1   24.0   26.8   40.6   41.1</code></pre>
+</div>
+<div>
+<h2><span>5</span> 开始画图 Start
+drawing</h2>
+<div><pre><code><span><span>#install.packages("pROC")</span></span>
+<span><span>library</span>(<span>"pROC"</span>)</span>
+<span></span>
+<span><span>#定义足够多的颜色，后面画线时从这里选颜色</span></span>
+<span><span>#define enough colors to choose from when drawing lines later.</span></span>
+<span>mycol <span>&lt;-</span> <span>c</span>(<span>"slateblue"</span>,<span>"seagreen3"</span>,<span>"dodgerblue"</span>,<span>"firebrick1"</span>,<span>"lightgoldenrod"</span>,<span>"magenta"</span>,<span>"orange2"</span>)</span>
+<span></span>
+<span><span>pdf</span>(<span>"ROC.pdf"</span>,<span>height=</span><span>6</span>,<span>width=</span><span>6</span>)</span>
+<span>auc.out <span>&lt;-</span> <span>c</span>()</span>
+<span></span>
+<span></span>
+<span><span>#先画第一条线，此处是miRNA1</span></span>
+<span><span>#draw the first line first, here is miRNA1</span></span>
+<span>x <span>&lt;-</span> <span>plot.roc</span>(df[,<span>1</span>],df[,<span>2</span>],<span>ylim=</span><span>c</span>(<span>0</span>,<span>1</span>),<span>xlim=</span><span>c</span>(<span>1</span>,<span>0</span>),</span>
+<span>              <span>smooth=</span>T, <span>#绘制平滑曲线 draw smooth curve</span></span>
+<span>              <span>ci=</span><span>TRUE</span>, </span>
+<span>              <span>main=</span><span>""</span>,</span>
+<span>              <span>#print.thres="best", #把阈值写在图上，其sensitivity+ specificity之和最大 write the threshold on the graph with the sum of its sensitivity and specificity maximized</span></span>
+<span>              <span>col=</span>mycol[<span>2</span>],<span>#线的颜色 color of the line</span></span>
+<span>              <span>lwd=</span><span>2</span>, <span>#线的粗细 thickness of the line</span></span>
+<span>              <span>legacy.axes=</span>T)<span>#采用大多数paper的画法，横坐标是“1-specificity”，从0到1 adopt the way most papers are drawn, the horizontal coordinate is "1-specificity", from 0 to 1.</span></span>
+<span></span>
+<span>ci.lower <span>&lt;-</span> <span>round</span>(<span>as.numeric</span>(x<span>$</span>ci[<span>1</span>]),<span>3</span>) <span>#置信区间下限 lower bound of the confidence interval</span></span>
+<span>ci.upper <span>&lt;-</span> <span>round</span>(<span>as.numeric</span>(x<span>$</span>ci[<span>3</span>]),<span>3</span>) <span>#置信区间上限 upper bound of the confidence interval</span></span>
+<span></span>
+<span>auc.ci <span>&lt;-</span> <span>c</span>(<span>colnames</span>(df)[<span>2</span>],<span>round</span>(<span>as.numeric</span>(x<span>$</span>auc),<span>3</span>),<span>paste</span>(ci.lower,ci.upper,<span>sep=</span><span>"-"</span>))</span>
+<span>auc.out <span>&lt;-</span> <span>rbind</span>(auc.out,auc.ci)</span>
+<span></span>
+<span></span>
+<span><span>#再用循环画第二条和后面更多条曲线</span></span>
+<span><span>#Then use the loop to draw the second curve and more curves after that</span></span>
+<span><span>for</span> (i <span>in</span> <span>3</span><span>:</span><span>ncol</span>(df)){</span>
+<span>  x <span>&lt;-</span> <span>plot.roc</span>(df[,<span>1</span>],df[,i],</span>
+<span>                <span>add=</span>T, <span>#向前面画的图里添加 add to the previously drawn plot</span></span>
+<span>                <span>smooth=</span>T,</span>
+<span>                <span>ci=</span><span>TRUE</span>,</span>
+<span>                <span>col=</span>mycol[i],</span>
+<span>                <span>lwd=</span><span>2</span>,</span>
+<span>                <span>legacy.axes=</span>T)</span>
+<span></span>
+<span>  ci.lower <span>&lt;-</span> <span>round</span>(<span>as.numeric</span>(x<span>$</span>ci[<span>1</span>]),<span>3</span>)</span>
+<span>  ci.upper <span>&lt;-</span> <span>round</span>(<span>as.numeric</span>(x<span>$</span>ci[<span>3</span>]),<span>3</span>)</span>
+<span>  </span>
+<span>  auc.ci <span>&lt;-</span> <span>c</span>(<span>colnames</span>(df)[i],<span>round</span>(<span>as.numeric</span>(x<span>$</span>auc),<span>3</span>),<span>paste</span>(ci.lower,ci.upper,<span>sep=</span><span>"-"</span>))</span>
+<span>  auc.out <span>&lt;-</span> <span>rbind</span>(auc.out,auc.ci)</span>
+<span>}</span>
+<span></span>
+<span></span>
+<span><span>#对比多条曲线</span></span>
+<span><span>#在参数`method=`后面，有三种方法可选“delong”, “bootstrap”或“venkatraman”，计算p值</span></span>
+<span><span>#compare multiple curves</span></span>
+<span><span>#after the parameter `method=`, there are three methods to choose from "delong", "bootstrap" or "venkatraman", calculate p-value</span></span>
+<span>p.out <span>&lt;-</span> <span>c</span>()</span>
+<span><span>for</span> (i <span>in</span> <span>2</span><span>:</span>(<span>ncol</span>(df)<span>-</span><span>1</span>)){</span>
+<span>  <span>for</span> (j <span>in</span> (i<span>+</span><span>1</span>)<span>:</span><span>ncol</span>(df)){</span>
+<span>    p <span>&lt;-</span> <span>roc.test</span>(df[,<span>1</span>],df[,i],df[,j], <span>method=</span><span>"bootstrap"</span>)</span>
+<span>    p.tmp <span>&lt;-</span> <span>c</span>(<span>colnames</span>(df)[i],<span>colnames</span>(df)[j],p<span>$</span>p.value)</span>
+<span>    p.out <span>&lt;-</span> <span>rbind</span>(p.out,p.tmp)</span>
+<span>  }</span>
+<span>}</span>
+<span></span>
+<span><span>#输出p value到文件</span></span>
+<span><span>#output p value to file</span></span>
+<span>p.out <span>&lt;-</span> <span>as.data.frame</span>(p.out)</span>
+<span><span>colnames</span>(p.out) <span>&lt;-</span> <span>c</span>(<span>"ROC1"</span>,<span>"ROC2"</span>,<span>"p.value"</span>)</span>
+<span><span>write.table</span>(p.out,<span>"pvalue_output.xls"</span>,<span>sep=</span><span>"</span><span>\t</span><span>"</span>,<span>quote=</span>F,<span>row.names =</span> F,<span>col.names =</span> T)</span>
+<span></span>
+<span><span>#还可以把p value写在图上</span></span>
+<span><span>#这里有4条线，6组对比。太多，就不写了吧。</span></span>
+<span><span>#如果只对比两条线，就运行下面这行</span></span>
+<span><span>#Also write the p value on the plot</span></span>
+<span><span>#There are 4 lines and 6 sets of comparisons here. It's too much to write.</span></span>
+<span><span>#If you only compare two lines, run the following line</span></span>
+<span><span>#text(0.4, 0.3, labels=paste("miRNA1 vs. miRNA2\np-value =", p.out[1,3]), adj=c(0, .5))</span></span>
+<span></span>
+<span></span>
+<span><span># 输出AUC、AUC CI到文件</span></span>
+<span><span># output AUC, AUC CI to file</span></span>
+<span>auc.out <span>&lt;-</span> <span>as.data.frame</span>(auc.out)</span>
+<span><span>colnames</span>(auc.out) <span>&lt;-</span> <span>c</span>(<span>"Name"</span>,<span>"AUC"</span>,<span>"AUC CI"</span>)</span>
+<span><span>write.table</span>(auc.out,<span>"auc_output.xls"</span>,<span>sep=</span><span>"</span><span>\t</span><span>"</span>,<span>quote =</span> F,<span>row.names =</span> F,<span>col.names =</span> T)</span>
+<span></span>
+<span></span>
+<span><span>#绘制图例</span></span>
+<span><span>#draw legend</span></span>
+<span>legend.name <span>&lt;-</span> <span>paste</span>(<span>colnames</span>(df)[<span>2</span><span>:</span><span>length</span>(df)],<span>"AUC"</span>,auc.out<span>$</span>AUC,<span>sep=</span><span>" "</span>)</span>
+<span><span>legend</span>(<span>"bottomright"</span>, </span>
+<span>       <span>legend=</span>legend.name,</span>
+<span>       <span>col =</span> mycol[<span>2</span><span>:</span><span>length</span>(df)],</span>
+<span>       <span>lwd =</span> <span>2</span>,</span>
+<span>       <span>bty=</span><span>"n"</span>)</span>
+<span><span>dev.off</span>()</span></code></pre></div>
+<pre><code>## quartz_off_screen 
+##                 2</code></pre>
+<p></p>
+</div>
+<div>
+<h2><span>6</span> Session Info</h2>
+<div><pre><code><span><span>sessionInfo</span>()</span></code></pre></div>
+<pre><code>## R version 4.5.2 (2025-10-31)
+## Platform: aarch64-apple-darwin20
+## Running under: macOS Tahoe 26.1
+## 
+## Matrix products: default
+## BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+## LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+## 
+## locale:
+## [1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+## 
+## time zone: Asia/Shanghai
+## tzcode source: internal
+## 
+## attached base packages:
+## [1] stats     graphics  grDevices utils     datasets  methods   base     
+## 
+## other attached packages:
+## [1] pROC_1.19.0.1
+## 
+## loaded via a namespace (and not attached):
+##  [1] digest_0.6.39   R6_2.6.1        fastmap_1.2.0   xfun_0.54      
+##  [5] cachem_1.1.0    knitr_1.50      htmltools_0.5.9 rmarkdown_2.30 
+##  [9] lifecycle_1.0.4 cli_3.6.5       sass_0.4.10     jquerylib_0.1.4
+## [13] compiler_4.5.2  tools_4.5.2     evaluate_1.0.5  bslib_0.9.0    
+## [17] Rcpp_1.1.0      yaml_2.3.11     rlang_1.1.6     jsonlite_2.0.0</code></pre>
+</div>
+
+
+
+</div>
+</div>
+
+</div>

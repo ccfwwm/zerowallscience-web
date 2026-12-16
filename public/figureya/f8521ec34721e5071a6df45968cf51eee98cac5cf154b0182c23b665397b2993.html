@@ -1,0 +1,718 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FigureYa · HTML</title>
+<style>body{font:15px/1.7 system-ui,sans-serif;margin:5%;color:#152332;background:white;overflow-wrap:anywhere}pre,table{display:block;overflow:auto;padding:1em;background:#f3f7fb;border-radius:6px}img{max-width:100%;height:auto}td,th{padding:.35em}</style><div>
+
+
+
+<div>
+<div>
+<div>
+</div>
+</div>
+
+<div>
+
+
+
+
+<div>
+
+<div>
+<span>Code</span> <span></span>
+<ul>
+<li>Show All Code</li>
+<li>Hide All Code</li>
+</ul>
+</div>
+
+
+
+<h1>FigureYa128Prognostic</h1>
+
+</div>
+
+
+<p><strong>Author(s)</strong>: Xiaofan Lu, Taojun Ye<br>
+<strong>Reviewer(s)</strong>: Ying Ge<br>
+<strong>Date</strong>: 2026-01-19</p>
+<div>
+<h2><span>1</span> Academic Citation</h2>
+<p>If you use this code in your work or research, we kindly request that
+you cite our publication:</p>
+<p>Xiaofan Lu, et al. (2025). FigureYa: A Standardized Visualization
+Framework for Enhancing Biomedical Data Interpretation and Research
+Efficiency. iMetaMed. https://doi.org/10.1002/imm3.70005</p>
+</div>
+<div>
+<h2><span>2</span> 需求描述 Requirement
+description</h2>
+<p>文章中的那7个基因咋选出来的？</p>
+<p>How were the 7 genes selected in the article?</p>
+<p>From https://clincancerres.aacrjournals.org/content/18/21/6001</p>
+</div>
+<div>
+<h2><span>3</span> 应用场景 Application
+scenarios</h2>
+<p>找marker基因。</p>
+<p>通过迭代LASSO产生“共识”下被保留的基因，进一步通过AUC选择与生存相关的最小基因组合。</p>
+<p><strong>小伙伴跟作者间的问答记录：</strong></p>
+<p>问：迭代lasso的原理是什么？</p>
+<p>答：lasso在允许的时候高度依赖种子，因为你需要交叉验证，而交叉验证的过程是随机选取样本的。所以一旦你更换了种子，最优lambda就会改变，最终得到的特征就会改变。共识就是在多次运行lasso（不依赖种子）后，那么高频次被保留下的特征，可以认为是对感兴趣话题最有影响的。因为如果我运行500次，A特征出现了300次，和B特征出现了30次，它们的重要程度肯定是不同的。不是选共同的，是对频次排序，这是我的理解。频次的顺序代表了这些特征的影响程度，然后依次把这些特征纳入cox模型，当AUROC达到峰值的时候停止纳入，此时模型最优，并且所含特征最少。</p>
+<p>Find marker genes.</p>
+<p>By iterating LASSO to generate genes that are retained under the
+consensus, the minimum gene combination related to survival is further
+selected through AUC.</p>
+<p><strong>Q&amp;A record between the friend and the
+author:</strong></p>
+<p>Q: What is the principle of iterating lasso?</p>
+<p>Answer: lasso heavily relies on seeds when allowed, as you need cross
+validation, which involves randomly selecting samples. So once you
+change the seed, the optimal lambda will change, and the final features
+obtained will change. Consensus is that after running lasso multiple
+times (without relying on seeds), the high-frequency features preserved
+can be considered the most influential on the topic of interest. Because
+if I run it 500 times and feature A appears 300 times and feature B
+appears 30 times, their importance levels will definitely be different.
+It’s not about choosing common ones, it’s about sorting by frequency,
+that’s my understanding. The order of frequency represents the degree of
+influence of these features, and then these features are sequentially
+included in the Cox model. When the AUROC reaches its peak, the
+inclusion stops, and the model is optimal with the least number of
+features.</p>
+</div>
+<div>
+<h2><span>4</span> 环境设置 Environment
+settings</h2>
+<div><pre><code><span><span>source</span>(<span>"install_dependencies.R"</span>)</span></code></pre></div>
+<pre><code>## Starting R package installation...
+## ===========================================
+## 
+## Installing CRAN packages...
+## Installing CRAN package: glmnet 
+## 
+## The downloaded binary packages are in
+##  /var/folders/9h/3gszk8v54c5fd7x5d0l29fw40000gn/T//RtmpZMIuT1/downloaded_packages
+## Successfully installed: glmnet 
+## Package already installed: pbapply 
+## Package already installed: survival 
+## Installing CRAN package: survivalROC 
+## 
+## The downloaded binary packages are in
+##  /var/folders/9h/3gszk8v54c5fd7x5d0l29fw40000gn/T//RtmpZMIuT1/downloaded_packages
+## Successfully installed: survivalROC 
+## 
+## ===========================================
+## Package installation completed!
+## You can now run your R scripts in this directory.</code></pre>
+<div><pre><code><span><span>library</span>(survival) <span># 生存分析包 Survival analysis package</span></span>
+<span><span>library</span>(survivalROC) <span># 生存ROC分析包 Survival ROC analysis package</span></span>
+<span><span># 设置环境语言为英文，确保报错信息为英文</span></span>
+<span><span># Set environment language to English to ensure error messages are in English</span></span>
+<span><span>Sys.setenv</span>(<span>LANGUAGE =</span> <span>"en"</span>) </span>
+<span></span>
+<span><span># 禁止字符串自动转换为因子，提高数据处理稳定性</span></span>
+<span><span># Disable automatic conversion of strings to factors for more stable data processing</span></span>
+<span><span>options</span>(<span>stringsAsFactors =</span> <span>FALSE</span>) </span></code></pre></div>
+<p>自定义函数 Custom functions</p>
+<div><pre><code><span><span># 显示进程</span></span>
+<span><span># Display progress</span></span>
+<span>display.progress <span>=</span> <span>function</span> (index, totalN, <span>breakN=</span><span>20</span>) {</span>
+<span>  <span># index: 当前迭代索引</span></span>
+<span>  <span># index: Current iteration index</span></span>
+<span>  <span># totalN: 总迭代次数</span></span>
+<span>  <span># totalN: Total number of iterations</span></span>
+<span>  <span># breakN: 控制进度显示的频率，将总次数分成breakN份显示</span></span>
+<span>  <span># breakN: Controls the frequency of progress display, divides total iterations into breakN parts</span></span>
+<span>  </span>
+<span>  <span>if</span> ( index <span>%%</span> <span>ceiling</span>(totalN<span>/</span>breakN)  <span>==</span><span>0</span>  ) {</span>
+<span>    <span># 当迭代次数达到指定间隔时显示进度百分比</span></span>
+<span>    <span># Display progress percentage when current iteration reaches specified interval</span></span>
+<span>    <span>cat</span>(<span>paste</span>(<span>round</span>(index<span>*</span><span>100</span><span>/</span>totalN), <span>"% "</span>, <span>sep=</span><span>""</span>))</span>
+<span>  }</span>
+<span>}    </span>
+<span></span>
+<span><span># lasso回归</span></span>
+<span><span># LASSO regression for survival analysis</span></span>
+<span>surv_lasso <span>&lt;-</span> <span>function</span>(<span>iter.times =</span> <span>NULL</span>, <span>surv.obj =</span> <span>NULL</span>, <span>expr.obj =</span> <span>NULL</span>, <span>nfolds =</span> <span>10</span>, <span>alpha =</span> <span>1</span>, <span>family =</span> <span>"cox"</span>) {</span>
+<span>  <span># iter.times: pblapply的传入参数，用于迭代次数</span></span>
+<span>  <span># iter.times: Input parameter for pblapply, used for iteration count</span></span>
+<span>  <span># surv.obj: surv对象，由Surv()函数得到；</span></span>
+<span>  <span># surv.obj: Survival object created by Surv() function</span></span>
+<span>  <span># expr.obj: 表达谱对象，注意行为特征，列为样本</span></span>
+<span>  <span># expr.obj: Expression profile object, note rows are features, columns are samples</span></span>
+<span>  <span># nfolds：筛选最优lambda时的交叉验证次数，默认为10</span></span>
+<span>  <span># nfolds: Number of cross-validation folds for selecting optimal lambda, default is 10</span></span>
+<span>  <span># alpha： 默认为1表示LASSO回归</span></span>
+<span>  <span># alpha: Default is 1, representing LASSO regression</span></span>
+<span>  <span># family： 默认为"cox"</span></span>
+<span>  <span># family: Default is "cox" for Cox proportional hazards model</span></span>
+<span></span>
+<span>  cvfit <span>=</span> <span>cv.glmnet</span>(<span>x =</span> <span>t</span>(<span>as.matrix</span>(expr.obj)), </span>
+<span>                    <span>y =</span> surv.obj, </span>
+<span>                    <span>nfolds =</span> nfolds, <span># 10折交叉验证选取最优lambda</span></span>
+<span>                    <span># 10-fold cross-validation to select optimal lambda</span></span>
+<span>                    <span>alpha =</span> alpha, <span># alpha = 1 意味着 lasso</span></span>
+<span>                    <span># alpha = 1 indicates LASSO regression</span></span>
+<span>                    <span>family =</span> family) <span># 依赖cox模型</span></span>
+<span>                    <span># Based on Cox proportional hazards model</span></span>
+<span>  </span>
+<span>  <span># 取出最优lambda对应的系数</span></span>
+<span>  <span># Extract coefficients corresponding to optimal lambda</span></span>
+<span>  myCoefs <span>&lt;-</span> <span>coef</span>(cvfit, <span>s=</span><span>"lambda.min"</span>);</span>
+<span>  lasso_fea <span>&lt;-</span> myCoefs<span>@</span>Dimnames[[<span>1</span>]][<span>which</span>(myCoefs <span>!=</span> <span>0</span> )] </span>
+<span>  <span># Extract non-zero features (those retained by LASSO)</span></span>
+<span>  </span>
+<span>  <span>return</span>(lasso_fea)</span>
+<span>}</span></code></pre></div>
+</div>
+<div>
+<h2><span>5</span> 输入文件的准备
+Preparation of input files</h2>
+<p>如果你的文件已经整理成easy_input_expr.csv和easy_input_cli.csv的格式，就可以跳过这步，直接进入“筛选基因”。</p>
+<p>If your file has already been organized into the formats of
+easy_input-expr.csv and easy_input_cli.csv, you can skip this step and
+go directly to “Filter Genes”.</p>
+<div>
+<h3><span>5.1</span> 输入文件的下载
+Download of input files</h3>
+<p>需要表达矩阵和带followup的临床数据。</p>
+<ul>
+<li><p>COAD_TPM.txt，表达矩阵，这里用的是COAD的TPM。从XENA
+pan-cancer表达数据中提取某种癌症的TPM的方法可参考FigureYa56Immune_inflitration；或者直接下载某个癌症的表达矩阵，方法可参考FigureYa23count2TPM、FigureYa34count2FPKMv2。</p></li>
+<li><p>clinical_PANCAN_patient_with_followup.tsv，带followup的临床信息，从这个页面下载https://gdc.cancer.gov/about-data/publications/PanCanStemness-2018，下载地址：https://api.gdc.cancer.gov/data/0fc78496-818b-4896-bd83-52db1f533c5c</p></li>
+</ul>
+<p>Need to express matrix and clinical data with followup.</p>
+<ul>
+<li><p>COAD_TPM.txt， The expression matrix used here is COAD’s TPM. The
+method for extracting TPM of a certain cancer from XENA pan cancer
+expression data can refer to FigureYa56Immune_infliction; Alternatively,
+you can directly download the expression matrix of a certain cancer
+using the methods shown in FigureYa23count2TPM and
+FigureYa34count2FPKMv2.</p></li>
+<li><p>clinical_PANCAN_patient_with_followup.tsv， Download clinical
+information with follow up from this page&lt; https://gdc.cancer.gov/about-data/publications/PanCanStemness-2018
+&gt;Download link:&lt; https://api.gdc.cancer.gov/data/0fc78496-818b-4896-bd83-52db1f533c5c
+&gt;</p></li>
+</ul>
+<div><pre><code><span><span>#读取表达矩阵</span></span>
+<span><span># Read expression matrix</span></span>
+<span>expr <span>&lt;-</span> <span>read.table</span>(<span>"COAD_TPM.txt"</span>,<span>sep =</span> <span>"</span><span>\t</span><span>"</span>,<span>check.names =</span> F,<span>stringsAsFactors =</span> F,<span>header =</span> T,<span>row.names =</span> <span>1</span>)</span>
+<span></span>
+<span><span>#根据TCGA的sample ID编码提取肿瘤样本</span></span>
+<span><span># Extract tumor samples based on TCGA sample ID encoding</span></span>
+<span>expr <span>&lt;-</span> expr[,<span>substr</span>(<span>colnames</span>(expr),<span>11</span>,<span>12</span>) <span>==</span> <span>"01"</span>] </span>
+<span><span># 01 indicates tumor samples</span></span>
+<span><span>colnames</span>(expr) <span>&lt;-</span> <span>substr</span>(<span>colnames</span>(expr),<span>1</span>,<span>9</span>)  </span>
+<span><span># Simplify sample names to first 9 characters</span></span>
+<span>expr[<span>1</span><span>:</span><span>3</span>,<span>1</span><span>:</span><span>3</span>]  </span></code></pre></div>
+<pre><code>##        COAD-3710 COAD-A00U COAD-3854
+## TSPAN6     30.63    115.65     69.81
+## TNMD        0.25      0.48      0.18
+## DPM1      100.17    135.15     81.35</code></pre>
+<div><pre><code><span><span>#读取临床数据</span></span>
+<span><span># Read clinical data</span></span>
+<span>Sinfo <span>&lt;-</span> <span>read.table</span>(<span>"clinical_PANCAN_patient_with_followup.tsv"</span>,<span>sep =</span> <span>"</span><span>\t</span><span>"</span>,<span>check.names =</span> F,<span>header =</span> T,<span>stringsAsFactors =</span> F,<span>quote =</span> <span>""</span>)</span>
+<span><span>unique</span>(Sinfo<span>$</span>acronym)  <span># 查看包含的癌症类型</span></span></code></pre></div>
+<pre><code>##  [1] "ACC"  "BLCA" "BRCA" "CESC" "CHOL" "COAD" "DLBC" "ESCA" "GBM"  "HNSC"
+## [11] "KICH" "KIRC" "KIRP" "LGG"  "LIHC" "LUAD" "LUSC" "MESO" "OV"   "PAAD"
+## [21] "PCPG" "PRAD" "READ" "SARC" "SKCM" "STAD" "TGCT" "THCA" "THYM" "UCEC"
+## [31] "UCS"  "UVM"</code></pre>
+<div><pre><code><span><span># Check included cancer types</span></span>
+<span>Sinfo <span>&lt;-</span> Sinfo[<span>which</span>(Sinfo<span>$</span>acronym <span>%in%</span> <span>"COAD"</span>),]  </span>
+<span><span># Keep only colon adenocarcinoma (COAD) data</span></span>
+<span><span>rownames</span>(Sinfo) <span>&lt;-</span> <span>paste0</span>(<span>"COAD-"</span>,<span>substr</span>(Sinfo<span>$</span>bcr_patient_barcode,<span>9</span>,<span>12</span>))  <span># 构建样本ID</span></span>
+<span><span># Construct sample IDs</span></span>
+<span>Sinfo[<span>1</span><span>:</span><span>3</span>,<span>1</span><span>:</span><span>3</span>]  </span></code></pre></div>
+<pre><code>##                               bcr_patient_uuid bcr_patient_barcode acronym
+## COAD-AA1B A94E1279-A975-480A-93E9-7B1FF05CBCBF        TCGA-3L-AA1B    COAD
+## COAD-A93T 92554413-9EBC-4354-8E1B-9682F3A031D9        TCGA-4N-A93T    COAD
+## COAD-AA8H A5E14ADD-1552-4606-9FFE-3A03BCF76640        TCGA-4T-AA8H    COAD</code></pre>
+<div><pre><code><span><span>dim</span>(Sinfo)  </span></code></pre></div>
+<pre><code>## [1] 459 746</code></pre>
+</div>
+<div>
+<h3><span>5.2</span> 输入数据预处理 Data
+preprocessing</h3>
+<div><pre><code><span><span># 生存数据预处理（请根据自己的数据特点修改）###</span></span>
+<span><span># Survival data preprocessing (modify according to your data characteristics) </span><span>###</span></span>
+<span>Sinfo <span>&lt;-</span> Sinfo[,<span>c</span>(<span>"vital_status"</span>,<span>"days_to_death"</span>,<span>"days_to_last_followup"</span>)]  <span># 选取需要的生存相关列</span></span>
+<span><span># Select survival-related columns</span></span>
+<span></span>
+<span>Sinfo<span>$</span>OS <span>&lt;-</span> <span>ifelse</span>(Sinfo<span>$</span>vital_status <span>==</span> <span>"Dead"</span>, <span>1</span>,<span>0</span>)  <span># 将生存状态转换为二元数值变量(1=死亡,0=存活)</span></span>
+<span><span># Convert vital status to binary variable (1=Dead, 0=Alive)</span></span>
+<span></span>
+<span>Sinfo<span>$</span>OS.time <span>&lt;-</span> <span>ifelse</span>(<span>grepl</span>(<span>"Not"</span>, Sinfo<span>$</span>days_to_death), Sinfo<span>$</span>days_to_last_followup, Sinfo<span>$</span>days_to_death)  <span># 根据两个变量生成最终生存时间</span></span>
+<span><span># Generate overall survival time based on death or last follow-up time</span></span>
+<span></span>
+<span>Sinfo <span>&lt;-</span> Sinfo[<span>-</span><span>grep</span>(<span>"Dis"</span>, Sinfo<span>$</span>OS.time), ]  <span># 移除包含无效生存时间的样本</span></span>
+<span><span># Remove samples with invalid survival time</span></span>
+<span></span>
+<span>Sinfo<span>$</span>OS.time <span>&lt;-</span> <span>as.numeric</span>(Sinfo<span>$</span>OS.time)  <span># 转换生存时间为数值型</span></span>
+<span><span># Convert survival time to numeric type</span></span>
+<span></span>
+<span>Sinfo <span>&lt;-</span> Sinfo[Sinfo<span>$</span>OS.time <span>&gt;</span> <span>0</span>,]  <span># 移除生存时间为0的无效样本</span></span>
+<span><span># Remove samples with survival time &lt;= 0</span></span>
+<span></span>
+<span>Sinfo[<span>1</span><span>:</span><span>3</span>,<span>1</span><span>:</span><span>4</span>]  <span># 查看处理后的数据前几行</span></span></code></pre></div>
+<pre><code>##           vital_status    days_to_death days_to_last_followup OS
+## COAD-AA1B        Alive [Not Applicable]                   475  0
+## COAD-A93T        Alive [Not Applicable]                   146  0
+## COAD-AA8H        Alive [Not Applicable]                   385  0</code></pre>
+<div><pre><code><span><span># 筛选既有表达矩阵又有随访信息的样本</span></span>
+<span><span># Filter samples with both expression data and follow-up information</span></span>
+<span>com_sam <span>&lt;-</span> <span>intersect</span>(<span>rownames</span>(Sinfo),<span>colnames</span>(expr))  <span># 找出交集样本</span></span>
+<span></span>
+<span><span># 产生最终数据</span></span>
+<span><span># Generate final datasets</span></span>
+<span>expr <span>&lt;-</span> expr[,com_sam]  <span># 筛选表达矩阵</span></span>
+<span><span># Filter expression matrix</span></span>
+<span>Sinfo <span>&lt;-</span> Sinfo[com_sam,]  <span># 筛选临床数据</span></span>
+<span><span># Filter clinical data</span></span>
+<span></span>
+<span><span>#保存到文件</span></span>
+<span><span># Save to files</span></span>
+<span><span>write.csv</span>(<span>round</span>(expr, <span>1</span>), <span>"easy_input_expr.csv"</span>, <span>quote =</span> F)  <span># 保存表达矩阵，保留1位小数</span></span>
+<span><span># Save expression matrix with 1 decimal place</span></span>
+<span><span>write.csv</span>(Sinfo, <span>"easy_input_cli.csv"</span>, <span>quote =</span> F)  <span># 保存临床数据</span></span>
+<span><span># Save clinical data</span></span></code></pre></div>
+</div>
+</div>
+<div>
+<h2><span>6</span> 筛选基因 Filter
+genes</h2>
+<div><pre><code><span><span># 读取预处理后的表达矩阵和临床数据</span></span>
+<span><span># Read preprocessed expression matrix and clinical data</span></span>
+<span>expr <span>&lt;-</span> <span>read.csv</span>(<span>"easy_input_expr.csv"</span>, <span>check.names =</span> F, <span>row.names =</span> <span>1</span>)</span>
+<span>expr[<span>1</span><span>:</span><span>3</span>,<span>1</span><span>:</span><span>3</span>]  <span># 查看数据前几行几列</span></span></code></pre></div>
+<pre><code>##        COAD-AA1B COAD-A93T COAD-AA8H
+## TSPAN6     139.6     130.7      89.7
+## TNMD         1.2       3.5       7.7
+## DPM1       148.8     180.4      97.6</code></pre>
+<div><pre><code><span>Sinfo <span>&lt;-</span> <span>read.csv</span>(<span>"easy_input_cli.csv"</span>, <span>check.names =</span> F, <span>row.names =</span> <span>1</span>)</span>
+<span>Sinfo[<span>1</span><span>:</span><span>3</span>,<span>1</span><span>:</span><span>3</span>]  <span># 查看数据前几行几列</span></span></code></pre></div>
+<pre><code>##           vital_status    days_to_death days_to_last_followup
+## COAD-AA1B        Alive [Not Applicable]                   475
+## COAD-A93T        Alive [Not Applicable]                   146
+## COAD-AA8H        Alive [Not Applicable]                   385</code></pre>
+<div><pre><code><span><span># 过滤出方差&gt;var.cutoff的基因</span></span>
+<span><span># Filter genes with variance &gt; var.cutoff</span></span>
+<span>var.cutoff <span>&lt;-</span> <span>5</span>  <span># 例文中为GEO数据，阈值设为0.2</span></span>
+<span><span># Example uses 0.2 for GEO data, here using 5 for TCGA data</span></span>
+<span>var <span>&lt;-</span> <span>apply</span>(expr, <span>1</span>, sd)  <span># 计算每个基因的标准差</span></span>
+<span><span># Calculate standard deviation for each gene</span></span>
+<span>expr.filtered <span>&lt;-</span> expr[var <span>&gt;</span> var.cutoff,]  <span># 因为这里是TCGA数据，所以设置的大一些</span></span>
+<span><span># Keep genes with variance exceeding cutoff</span></span>
+<span></span>
+<span><span># 过滤出与总生存(OS)有关的基因</span></span>
+<span><span># Filter genes associated with overall survival (OS)</span></span>
+<span>cox.cutoff <span>&lt;-</span> <span>0.1</span>  <span># 例文中阈值设为0.5</span></span>
+<span><span># Example uses 0.5, here using 0.1</span></span>
+<span>Coxoutput.OS <span>&lt;-</span> <span>NULL</span>  <span># 初始化结果数据框</span></span>
+<span><span># Initialize results data frame</span></span>
+<span></span>
+<span><span># 遍历筛选后的基因进行单变量Cox回归分析</span></span>
+<span><span># Iterate through filtered genes for univariate Cox regression</span></span>
+<span><span>for</span> (i <span>in</span> <span>1</span><span>:</span><span>nrow</span>(expr.filtered)) {</span>
+<span>  <span>display.progress</span>(<span>index =</span> i,<span>totalN =</span> <span>nrow</span>(expr.filtered))  <span># 显示进度</span></span>
+<span>  <span># Display progress</span></span>
+<span>  </span>
+<span>  <span># 产生临时变量存储生存以及变量表达值</span></span>
+<span>  <span># Create temporary data frame with gene expression and survival data</span></span>
+<span>  tmp <span>&lt;-</span> <span>data.frame</span>(<span>gene =</span> <span>as.numeric</span>(expr.filtered[i,]),</span>
+<span>                    <span>OS.time =</span> Sinfo[,<span>"OS.time"</span>],</span>
+<span>                    <span>OS =</span> Sinfo[,<span>"OS"</span>],</span>
+<span>                    <span>stringsAsFactors =</span> F)</span>
+<span>  </span>
+<span>  <span># 单变量Cox比例风险模型</span></span>
+<span>  <span># Univariate Cox proportional hazards model</span></span>
+<span>  cox <span>&lt;-</span> <span>coxph</span>(<span>Surv</span>(OS.time, OS) <span>~</span> gene, <span>data =</span> tmp)</span>
+<span>  coxSummary <span>=</span> <span>summary</span>(cox)</span>
+<span>  </span>
+<span>  <span># 生成Cox结果数据框，包括基因名，风险比，z值，Wald检验p值，以及HR置信区间</span></span>
+<span>  <span># Generate Cox results data frame with gene name, hazard ratio, z-value, p-value, and CI</span></span>
+<span>  Coxoutput.OS<span>=</span><span>rbind.data.frame</span>(Coxoutput.OS,<span>data.frame</span>(<span>gene=</span><span>rownames</span>(expr.filtered)[i],</span>
+<span>                                                        <span>HR=</span><span>as.numeric</span>(coxSummary<span>$</span>coefficients[,<span>"exp(coef)"</span>]),</span>
+<span>                                                        <span>z=</span><span>as.numeric</span>(coxSummary<span>$</span>coefficients[,<span>"z"</span>]),</span>
+<span>                                                        <span>pvalue=</span><span>as.numeric</span>(coxSummary<span>$</span>coefficients[,<span>"Pr(&gt;|z|)"</span>]),</span>
+<span>                                                        <span>lower=</span><span>as.numeric</span>(coxSummary<span>$</span>conf.int[,<span>3</span>]),</span>
+<span>                                                        <span>upper=</span><span>as.numeric</span>(coxSummary<span>$</span>conf.int[,<span>4</span>]),</span>
+<span>                                                        <span>stringsAsFactors =</span> F),</span>
+<span>                                <span>stringsAsFactors =</span> F)</span>
+<span>}</span></code></pre></div>
+<pre><code>## 5% 10% 15% 20% 25% 30% 35% 40% 45%</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.</code></pre>
+<pre><code>## 50% 55% 60% 65% 70% 75%</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<pre><code>## 80%</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<pre><code>## 85%</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<pre><code>## 90%</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<pre><code>## 95%</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Loglik converged before variable 1 ; coefficient may be infinite.</code></pre>
+<pre><code>## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge
+## Warning in coxph.fit(X, Y, istrat, offset, init, control, weights = weights, :
+## Ran out of iterations and did not converge</code></pre>
+<div><pre><code><span><span>write.table</span>(Coxoutput.OS,<span>"Coxoutput.OS.txt"</span>,<span>sep =</span> <span>"</span><span>\t</span><span>"</span>,<span>row.names =</span> F,<span>quote =</span> F)  <span># 保存结果</span></span>
+<span></span>
+<span><span>### 根据cox.cutoff筛选基因</span></span>
+<span><span>### Filter genes by cox.cutoff p-value</span></span>
+<span><span>if</span>(<span>!</span><span>identical</span>(<span>rownames</span>(expr.filtered),Coxoutput.OS<span>$</span>gene)) {<span>stop</span>(<span>"Error! Gene name is mismatched!</span><span>\n</span><span>"</span>)}  <span># 确保基因名匹配</span></span>
+<span><span># Ensure gene names match between expression matrix and Cox results</span></span>
+<span>surv.expr <span>&lt;-</span> expr.filtered[Coxoutput.OS<span>$</span>pvalue <span>&lt;</span> cox.cutoff,]  <span># 筛选p值小于阈值的基因</span></span>
+<span><span># Keep genes with p-value &lt; cutoff</span></span>
+<span><span>dim</span>(surv.expr)  <span># 查看筛选后的基因数量</span></span></code></pre></div>
+<pre><code>## [1] 1787  284</code></pre>
+<div><pre><code><span><span>#############################</span></span>
+<span><span>### 迭代LASSO挑选高频特征 </span><span>###</span></span>
+<span><span>### Iterative LASSO for selecting high-frequency features </span><span>###</span></span>
+<span>iter.times <span>&lt;-</span> <span>500</span>  <span># 设置迭代次数，速度非常慢请耐心，例文中是1000次</span></span>
+<span><span># Set number of iterations (example uses 1000, this may take time)</span></span>
+<span></span>
+<span><span># 运算LASSO回归</span></span>
+<span><span># Perform LASSO regression</span></span>
+<span>lasso_fea <span>&lt;-</span> <span>list</span>()  <span># 初始化结果列表</span></span>
+<span><span># Initialize results list</span></span>
+<span>surv <span>&lt;-</span> <span>Surv</span>(Sinfo<span>$</span>OS.time, Sinfo<span>$</span>OS)  <span># 创建生存对象</span></span>
+<span><span># Create survival object</span></span>
+<span></span>
+<span><span>set.seed</span>(<span>111</span>)  <span># 外部设置种子，使得迭代过程是可重复的</span></span>
+<span><span># Set seed for reproducibility</span></span>
+<span></span>
+<span><span># 下面这步运行时间较长，我们把它保存到lasso_fea.rda里</span></span>
+<span><span># The following step is time-consuming, save results to lasso_fea.rda</span></span>
+<span><span>#lasso_fea &lt;- pblapply(1:iter.times,</span></span>
+<span><span>#                      surv_lasso, </span></span>
+<span><span>#                      surv.obj = surv, </span></span>
+<span><span>#                      expr.obj = surv.expr)</span></span>
+<span><span>#save(lasso_fea,file = "lasso_fea.rda")  # 保存该结果</span></span>
+<span><span># Save results</span></span>
+<span></span>
+<span><span># 这里直接加载上一步运行的结果</span></span>
+<span><span># Load precomputed results instead</span></span>
+<span><span>load</span>(<span>"lasso_fea.rda"</span>)  <span># 加载该结果</span></span>
+<span><span># Load results</span></span>
+<span></span>
+<span><span>#######################</span></span>
+<span><span>### 根据AUC挑选基因 </span><span>###</span></span>
+<span><span>### Select genes based on AUC </span><span>###</span></span>
+<span>genes <span>&lt;-</span> <span>sort</span>(<span>table</span>(<span>unlist</span>(lasso_fea)), <span>decreasing =</span> T)  <span># 根据基因出现的频次排序</span></span>
+<span><span># Sort genes by frequency of selection in LASSO iterations</span></span>
+<span><span># 如果觉得出现次数较少的基因是不鲁棒的，也可以仅选择top基因</span></span>
+<span><span># Optionally select only top genes if fewer occurrences are considered unstable</span></span>
+<span>freq.cutoff <span>&lt;-</span> <span>50</span>  <span># 频次阈值</span></span>
+<span><span># Frequency cutoff</span></span>
+<span>genes <span>&lt;-</span> <span>names</span>(genes[genes <span>&gt;</span> freq.cutoff])  <span># 这里选择出现频次大于50的基因，认为是多次LASSO的共识基因</span></span>
+<span><span># Select genes occurring more frequently than cutoff</span></span>
+<span><span>write.table</span>(genes, <span>"top50gene.txt"</span>, <span>row.names =</span> F, <span>quote =</span> F)  <span># 输出到文件</span></span>
+<span><span># Save selected genes to file</span></span>
+<span></span>
+<span>pred.time <span>&lt;-</span> <span>5</span>  <span># 查看5年ROC</span></span>
+<span><span># Time point for ROC analysis (5-year survival)</span></span>
+<span>roc <span>&lt;-</span> <span>list</span>()  <span># 初始化ROC列表</span></span>
+<span><span># Initialize ROC results list</span></span>
+<span>auc <span>&lt;-</span> <span>c</span>()  <span># 初始化AUC向量</span></span>
+<span><span># Initialize AUC vector</span></span>
+<span></span>
+<span><span># 计算每个基因的AUC值</span></span>
+<span><span># Calculate AUC for each gene</span></span>
+<span><span>for</span> (i <span>in</span> <span>1</span><span>:</span><span>length</span>(genes)) {</span>
+<span>  gene <span>&lt;-</span> genes[i]</span>
+<span>  tmp <span>&lt;-</span> <span>data.frame</span>(<span>gene =</span> <span>as.numeric</span>(surv.expr[gene,]),<span>row.names =</span> <span>colnames</span>(surv.expr),<span>stringsAsFactors =</span> F); <span>colnames</span>(tmp) <span>=</span> gene</span>
+<span>  <span>if</span>(i <span>==</span> <span>1</span>) {  <span># 如果为第一个基因就把生存信息纳入数据框</span></span>
+<span>    <span># Include survival data for first gene</span></span>
+<span>    surv.dat <span>&lt;-</span> <span>cbind.data.frame</span>(Sinfo[<span>rownames</span>(tmp),<span>c</span>(<span>"OS.time"</span>,<span>"OS"</span>)],tmp)</span>
+<span>  } <span>else</span> {</span>
+<span>    surv.dat <span>&lt;-</span> <span>cbind.data.frame</span>(surv.dat,tmp)</span>
+<span>  }</span>
+<span>  cox <span>&lt;-</span> <span>coxph</span>(<span>Surv</span>(OS.time, OS) <span>~</span> ., <span>data =</span> surv.dat)  <span># 多变量Cox比例风险模型（i=1时为单变量）</span></span>
+<span>  <span># Multivariable Cox model (univariate for first gene)</span></span>
+<span>  riskScore <span>&lt;-</span> <span>predict</span>(cox,<span>type=</span><span>"risk"</span>,<span>newdata=</span>surv.dat)  <span># 计算风险评分</span></span>
+<span>  <span># Calculate risk score</span></span>
+<span>  roc[[i]] <span>&lt;-</span> <span>survivalROC</span>(<span>Stime=</span>surv.dat<span>$</span>OS.time, </span>
+<span>                          <span>status=</span>surv.dat<span>$</span>OS, </span>
+<span>                          <span>marker =</span> riskScore[<span>rownames</span>(surv.dat)], </span>
+<span>                          <span>predict.time =</span>pred.time<span>*</span><span>365</span>,  <span># 计算pred.time时刻的ROC，一般是五年生存</span></span>
+<span>                          <span># Calculate ROC at specified time point (e.g., 5 years)</span></span>
+<span>                          <span>method=</span><span>"KM"</span>)</span>
+<span>  auc <span>&lt;-</span> <span>c</span>(auc,roc[[i]]<span>$</span>AUC)  <span># 保存AUC值</span></span>
+<span>  <span># Save AUC value</span></span>
+<span>}</span>
+<span></span>
+<span><span>#############################</span></span>
+<span><span>### 最终signature与KM曲线 </span><span>###</span></span>
+<span><span>### Final signature and Kaplan-Meier curve </span><span>###</span></span>
+<span>prog.sig <span>&lt;-</span> genes[<span>1</span><span>:</span><span>which.max</span>(auc)]  <span># 选择AUC最大的前n个基因作为预后标志物</span></span>
+<span><span># Select genes up to the one with maximum AUC as prognostic signature</span></span>
+<span><span># 保存到文件</span></span>
+<span><span># Save to file</span></span>
+<span><span>write.table</span>(prog.sig,<span>"signature_gene.txt"</span>, <span>row.names =</span> F, <span>quote =</span> F)  <span># 保存预后标志物基因</span></span>
+<span></span>
+<span>surv.dat <span>&lt;-</span> <span>t</span>(surv.expr[prog.sig,])  <span># 转置表达矩阵</span></span>
+<span><span># Transpose expression matrix</span></span>
+<span>surv.dat <span>&lt;-</span> <span>cbind.data.frame</span>(Sinfo[<span>rownames</span>(surv.dat),<span>c</span>(<span>"OS.time"</span>,<span>"OS"</span>),],surv.dat)  <span># 添加生存数据</span></span>
+<span><span># Add survival data</span></span>
+<span>surv.dat<span>$</span>OS.time <span>&lt;-</span> surv.dat<span>$</span>OS.time<span>/</span><span>365</span>  <span># 将生存时间转换为年</span></span>
+<span><span># Convert survival time to years</span></span>
+<span>cox <span>&lt;-</span> <span>coxph</span>(<span>Surv</span>(OS.time, OS) <span>~</span> ., <span>data =</span> surv.dat)  <span># 多变量Cox比例风险模型</span></span>
+<span><span># Multivariable Cox model</span></span>
+<span>riskScore <span>&lt;-</span> <span>predict</span>(cox,<span>type=</span><span>"risk"</span>,<span>newdata=</span>surv.dat)  <span># 计算风险评分</span></span>
+<span><span># Calculate risk score</span></span>
+<span></span>
+<span>surv.dat<span>$</span>Risk <span>&lt;-</span> <span>ifelse</span>(riskScore <span>&gt;</span> <span>median</span>(riskScore),<span>"High"</span>,<span>"Low"</span>)  <span># 根据风险值划分高低风险组</span></span>
+<span><span># Divide samples into high/low risk groups by median risk score</span></span>
+<span>fitd <span>&lt;-</span> <span>survdiff</span>(<span>Surv</span>(OS.time, OS) <span>~</span> Risk, <span>data=</span>surv.dat, <span>na.action=</span>na.exclude)  <span># 生存差异分析</span></span>
+<span><span># Survival difference analysis</span></span>
+<span>p.val <span>&lt;-</span> <span>1</span><span>-</span><span>pchisq</span>(fitd<span>$</span>chisq, <span>length</span>(fitd<span>$</span>n)<span>-</span><span>1</span>)  <span># 计算KM曲线p值</span></span>
+<span><span># Calculate p-value for Kaplan-Meier curve</span></span>
+<span>fit <span>&lt;-</span> <span>survfit</span>(<span>Surv</span>(OS.time, OS)<span>~</span> Risk, <span>data=</span>surv.dat, <span>type=</span><span>"kaplan-meier"</span>, <span>error=</span><span>"greenwood"</span>, <span>conf.type=</span><span>"plain"</span>, <span>na.action=</span>na.exclude)  <span># 拟合KM曲线</span></span>
+<span><span># Fit Kaplan-Meier curve</span></span></code></pre></div>
+</div>
+<div>
+<h2><span>7</span> 开始画图 Drawing
+plots</h2>
+<p>用base plot画图 Drawing plots with base plot</p>
+<div><pre><code><span><span>### 设置颜色 </span><span>###</span></span>
+<span><span># Set colors</span></span>
+<span>red  <span>&lt;-</span> <span>"#E94244"</span>  </span>
+<span>blue <span>&lt;-</span> <span>"#4084BB"</span>  </span>
+<span></span>
+<span><span># 生成PDF文件，设置宽度和高度</span></span>
+<span><span># Generate PDF file with specified dimensions</span></span>
+<span><span>pdf</span>(<span>"AUCandKM.pdf"</span>, <span>width =</span> <span>10</span>, <span>height =</span> <span>3</span>)</span>
+<span></span>
+<span><span># 设置图形布局为1行3列</span></span>
+<span><span># Set layout to 1 row and 3 columns</span></span>
+<span><span>par</span>(<span>mfrow =</span> <span>c</span>(<span>1</span>, <span>3</span>))</span>
+<span></span>
+<span><span># 第一个子图：AUC随基因纳入数量的变化曲线</span></span>
+<span><span># First subplot: AUC vs. number of genes included</span></span>
+<span><span>par</span>(<span>bty =</span> <span>"o"</span>, <span>mgp =</span> <span>c</span>(<span>2</span>, <span>0.5</span>, <span>0</span>), <span>mar =</span> <span>c</span>(<span>4.1</span>, <span>4.1</span>, <span>2.1</span>, <span>2.1</span>), <span>tcl =</span> <span>-</span>.<span>25</span>, <span>font.main =</span> <span>3</span>)</span>
+<span><span>plot</span>(<span>1</span><span>:</span><span>length</span>(genes), auc, </span>
+<span>     <span># 绘制AUC随基因入组的变化情况</span></span>
+<span>     <span># Plot AUC change as genes are included</span></span>
+<span>     <span>type =</span> <span>"l"</span>, <span>lwd =</span> <span>2</span>, <span>col =</span> blue,</span>
+<span>     <span>ylim =</span> <span>c</span>(<span>0.6</span>, <span>1</span>), <span>xlab =</span> <span>"Genes ordered by frequency"</span>, <span>ylab =</span> <span>"Area under the curve"</span>)</span>
+<span><span>points</span>(<span>which.max</span>(auc), auc[<span>which.max</span>(auc)], <span>pch =</span> <span>16</span>, <span>cex =</span> <span>1.5</span>, <span>col =</span> red) </span>
+<span><span># 标记AUC峰值点</span></span>
+<span><span># Mark the peak AUC point</span></span>
+<span><span>arrows</span>(<span>x0 =</span> <span>which.max</span>(auc), <span>y0 =</span> auc[<span>which.max</span>(auc)] <span>-</span> <span>0.07</span>,</span>
+<span>       <span>x1 =</span> <span>which.max</span>(auc), <span>y1 =</span> auc[<span>which.max</span>(auc)] <span>-</span> <span>0.02</span>,</span>
+<span>       <span>length =</span> <span>0.1</span>) </span>
+<span><span># 添加箭头指示峰值位置</span></span>
+<span><span># Add arrow to indicate peak position</span></span>
+<span><span>text</span>(<span>which.max</span>(auc), auc[<span>which.max</span>(auc)] <span>-</span> <span>0.1</span>,</span>
+<span>     <span>labels =</span> <span>paste0</span>(<span>"Number of genes: "</span>, <span>which.max</span>(auc), <span>"</span><span>\n</span><span>"</span>,</span>
+<span>                     <span>"Current AUC: "</span>, <span>round</span>(auc[<span>which.max</span>(auc)], <span>3</span>)), <span>col =</span> red, <span>adj =</span> <span>0.55</span>) </span>
+<span><span># 添加文本说明峰值处的基因数量和AUC值</span></span>
+<span><span># Add text to explain the number of genes and AUC value at the peak</span></span>
+<span></span>
+<span><span># 第二个子图：峰值时的ROC曲线</span></span>
+<span><span># Second subplot: ROC curve at peak AUC</span></span>
+<span><span>par</span>(<span>bty =</span> <span>"o"</span>, <span>mgp =</span> <span>c</span>(<span>2</span>, <span>0.5</span>, <span>0</span>), <span>mar =</span> <span>c</span>(<span>4.1</span>, <span>4.1</span>, <span>2.1</span>, <span>2.1</span>), <span>tcl =</span> <span>-</span>.<span>25</span>, <span>font.main =</span> <span>3</span>)</span>
+<span><span>plot</span>(roc[[<span>which.max</span>(auc)]]<span>$</span>FP, roc[[<span>which.max</span>(auc)]]<span>$</span>TP, <span>type =</span> <span>"l"</span>, <span>xlim =</span> <span>c</span>(<span>0</span>, <span>1</span>), <span>ylim =</span> <span>c</span>(<span>0</span>, <span>1</span>), <span>col =</span> blue, </span>
+<span>     <span># 绘制峰值时的ROC曲线</span></span>
+<span>     <span># Plot ROC curve at peak AUC</span></span>
+<span>     <span>xlab =</span> <span>"1-Specificity (FPR)"</span>, <span>ylab =</span> <span>"Sensitivity (TPR)"</span>,</span>
+<span>     <span>lwd =</span> <span>2</span>, <span>cex.main =</span> <span>1.3</span>, <span>cex.lab =</span> <span>1.2</span>, <span>cex.axis =</span> <span>1.2</span>, <span>font =</span> <span>1.2</span>)</span>
+<span><span>text</span>(<span>0.4</span>, <span>0.7</span>, <span>paste0</span>(<span>"AUC = "</span>, <span>round</span>(roc[[<span>which.max</span>(auc)]]<span>$</span>AUC, <span>3</span>)), <span>cex =</span> <span>1</span>, <span>col =</span> blue) </span>
+<span><span># 添加AUC值文本</span></span>
+<span><span># Add AUC value text</span></span>
+<span><span>lines</span>(<span>x =</span> <span>c</span>(<span>0</span>, <span>1</span>), <span>y =</span> <span>c</span>(<span>0</span>, <span>1</span>), <span>lwd =</span> <span>1.5</span>, <span>lty =</span> <span>2</span>, <span>col =</span> <span>"grey40"</span>) </span>
+<span><span># 添加对角线作为参考</span></span>
+<span><span># Add diagonal line as reference</span></span>
+<span></span>
+<span><span># 第三个子图：高低风险组的KM生存曲线</span></span>
+<span><span># Third subplot: Kaplan-Meier survival curves for high and low risk groups</span></span>
+<span><span>par</span>(<span>bty =</span> <span>"n"</span>, <span>mgp =</span> <span>c</span>(<span>1.9</span>, .<span>33</span>, <span>0</span>), <span>mar =</span> <span>c</span>(<span>4.1</span>, <span>4.1</span>, <span>2.1</span>, <span>2.1</span>) <span>+</span> .<span>1</span>, <span>las =</span> <span>1</span>, <span>tcl =</span> <span>-</span>.<span>25</span>)</span>
+<span><span>plot</span>(fit, <span>col =</span> <span>c</span>(red, blue), <span>lwd =</span> <span>1.2</span>, <span>xlab =</span> <span>"Time (Years)"</span>, <span>ylab =</span> <span>"Overall survival"</span>, <span>mark.time =</span> T) </span>
+<span><span># 绘制KM生存曲线</span></span>
+<span><span># Plot Kaplan-Meier survival curves</span></span>
+<span><span>par</span>(<span>xpd =</span> <span>TRUE</span>)</span>
+<span><span>legend</span>(<span>x =</span> <span>10</span>, <span>y =</span> <span>1.1</span>, <span>bty =</span> <span>"n"</span>, <span>"Risk"</span>, <span>cex =</span> <span>1</span>, <span>text.font =</span> <span>2</span>) </span>
+<span><span># 添加风险分组标题</span></span>
+<span><span># Add risk group title</span></span>
+<span><span>legend</span>(<span>x =</span> <span>10</span>, <span>y =</span> <span>1</span>, <span>bty =</span> <span>"n"</span>, <span>text.col =</span> <span>c</span>(red, blue), <span>c</span>(<span>"High"</span>, <span>"Low"</span>), <span>cex =</span> <span>1</span>) </span>
+<span><span># 添加高低风险组图例</span></span>
+<span><span># Add legend for high and low risk groups</span></span>
+<span><span>text</span>(<span>x =</span> <span>0</span>, <span>y =</span> <span>0.05</span>, <span>paste0</span>(<span>"Log-rank P "</span>, <span>ifelse</span>(p.val <span>&lt;</span> <span>0.001</span>, <span>"&lt; 0.001"</span>, <span>paste0</span>(<span>"= "</span>, <span>round</span>(p.val, <span>3</span>)))), <span>cex =</span> <span>1</span>, <span>pos =</span> <span>4</span>) </span>
+<span><span># 添加Log-rank检验P值</span></span>
+<span><span># Add Log-rank test P value</span></span>
+<span><span>invisible</span>(<span>dev.off</span>()) </span>
+<span><span># 关闭图形设备</span></span>
+<span><span># Close graphics device</span></span>
+<span></span>
+<span><span># 保存工作环境（注释状态，默认不执行）</span></span>
+<span><span># Save workspace (commented out, not executed by default)</span></span>
+<span><span># save.image("Prognostic.RData")</span></span></code></pre></div>
+<p></p>
+</div>
+<div>
+<h2><span>8</span> Session Info</h2>
+<div><pre><code><span><span>sessionInfo</span>()</span></code></pre></div>
+<pre><code>## R version 4.5.2 (2025-10-31)
+## Platform: aarch64-apple-darwin20
+## Running under: macOS Tahoe 26.1
+## 
+## Matrix products: default
+## BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+## LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+## 
+## locale:
+## [1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+## 
+## time zone: Asia/Shanghai
+## tzcode source: internal
+## 
+## attached base packages:
+## [1] stats     graphics  grDevices utils     datasets  methods   base     
+## 
+## other attached packages:
+## [1] survivalROC_1.0.3.1 survival_3.8-3     
+## 
+## loaded via a namespace (and not attached):
+##  [1] digest_0.6.39   R6_2.6.1        fastmap_1.2.0   Matrix_1.7-4   
+##  [5] xfun_0.54       lattice_0.22-7  splines_4.5.2   cachem_1.1.0   
+##  [9] knitr_1.50      htmltools_0.5.9 rmarkdown_2.30  lifecycle_1.0.4
+## [13] cli_3.6.5       grid_4.5.2      sass_0.4.10     jquerylib_0.1.4
+## [17] compiler_4.5.2  tools_4.5.2     evaluate_1.0.5  bslib_0.9.0    
+## [21] yaml_2.3.11     rlang_1.1.6     jsonlite_2.0.0</code></pre>
+</div>
+
+
+
+</div>
+</div>
+
+</div>

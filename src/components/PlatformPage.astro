@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Footer from './Footer.astro';
+import CellGemma from './CellGemma.astro';
+import Architecture from './Architecture.astro';
+import Icon from './Icon.astro';
+import {en,zh} from '../content/site';
+interface Props {lang:'zh'|'en'}
+const {lang}=Astro.props;
+const cn=lang==='zh';
+const t=cn?zh:en;
+---
+<Base title={t.nav[3]+' · ZeroWall Science'} description={t.platform.sub} lang={lang}>
+  <Nav t={t} lang={lang}/>
+  <main id="main">
+    <section class="section-pad platform-intro">
+      <canvas data-stream="ambient" aria-hidden="true"></canvas>
+      <div class="shell">
+        <p class="eyebrow">ZEROWALL SCIENCE</p><h1>{cn?'科研计算平台':'Research platform'}</h1>
+        <p class="lead">{cn?'在桌面端通过 RMCP 发现科研工具，确认分析计划，追踪远程任务。每次计算都能回到原始研究项目。':'Discover tools via RMCP in the desktop app, review analysis plans and track remote jobs in the original project.'}</p>
+        <div class="actions"><a class="button primary" href="#capabilities">{cn?'浏览全部能力':'All capabilities'}<Icon name="down"/></a>
+        <a class="button" href={cn?'/showcase/':'/en/showcase/'}>FigureYa <Icon name="arrow"/></a></div>
+        <small>{cn?'科研工作站概念图':'Workstation illustration'}</small>
+      </div>
+    </section>
+    <Architecture lang={lang} full/>
+    <CellGemma lang={lang}/>
+  </main>
+  <Footer lang={lang}/>
+</Base>

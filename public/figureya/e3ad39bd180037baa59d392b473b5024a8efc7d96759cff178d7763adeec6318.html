@@ -1,0 +1,635 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FigureYa · HTML</title>
+<style>body{font:15px/1.7 system-ui,sans-serif;margin:5%;color:#152332;background:white;overflow-wrap:anywhere}pre,table{display:block;overflow:auto;padding:1em;background:#f3f7fb;border-radius:6px}img{max-width:100%;height:auto}td,th{padding:.35em}</style><div>
+
+
+
+
+<div>
+
+
+
+<h1>FigureYa41GEO2lncRNA_update</h1>
+
+</div>
+
+
+<p><strong>Author(s)</strong>: Ying Ge, Yijing Chen<br>
+<strong>Date</strong>: 2025-09-22</p>
+<div>
+<h1>Academic Citation</h1>
+<p>If you use this code in your work or research, we kindly request that
+you cite our publication:</p>
+<p>Xiaofan Lu, et al. (2025). FigureYa: A Standardized Visualization
+Framework for Enhancing Biomedical Data Interpretation and Research
+Efficiency. iMetaMed. https://doi.org/10.1002/imm3.70005</p>
+<div>
+<h2>需求描述</h2>
+</div>
+<div>
+<h2>Requirement description</h2>
+<p>从GEO下载芯片数据，从基因表达矩阵分别提取lncRNA、mRNA、miRNA的表达矩阵</p>
+<p>这套代码使用三个相对独立的模块来解决上述需求，可根据自己的实际需要，灵活使用这三个模块：</p>
+<p>【模块一】从GEO下载microarray数据，不包括测序数据。</p>
+<p>【模块二】根据Ensembl的BioMart对基因的biotype注释，识别出哪些基因是lncRNA、哪些是mRNA、哪些是miRNA。</p>
+<p>不仅限于芯片数据，只要有gene symbol或Ensembl ID就能识别。</p>
+<p>如果没有gene symbol或Ensembl
+ID，或其他任何跟BioMart共有的ID，就需要做序列比对，本套代码不包含序列比对功能。</p>
+<p>【模块三】根据基因名提取对应的表达矩阵。</p>
+<p>不仅限于GEO数据，还适用于从TCGA下载的数据、你自己的测序数据。只要提供一个基因列表和一个表达矩阵文件。</p>
+<p><strong>注：</strong>如果想要miRNA成熟体的表达矩阵，最好的方式去找miRNA芯片数据，例如GSE113596，用【模块一】下载即可。如果用【模块二】和【模块三】从普通芯片数据里提取miRNA，那其实是miRNA前体的杂交信号。</p>
+<p>Download the microarray data from GEO, and extract the expression
+matrix of lncRNA, mRNA and miRNA from the gene expression matrix
+respectively.</p>
+<p>This set of code uses three relatively independent modules to solve
+the above needs, you can use these three modules flexibly according to
+your actual needs:</p>
+<p>[Module I] Download microarray data from GEO, excluding sequencing
+data.</p>
+<p>[Module 2] Identify which genes are lncRNAs, which are mRNAs, and
+which are miRNAs based on the biotype annotations of the genes by
+Ensembl’s BioMart.</p>
+<p>This is not limited to microarray data, as long as a gene symbol or
+Ensembl ID is available, identification is possible.</p>
+<p>If there is no gene symbol or Ensembl ID, or any other ID shared with
+BioMart, you need to do sequence comparison, and this code does not
+contain sequence comparison function.</p>
+<p>[Module 3] Extract the corresponding expression matrix according to
+the gene name.</p>
+<p>Not only limited to GEO data, but also applicable to data downloaded
+from TCGA, your own sequencing data. Just provide a gene list and an
+expression matrix file.</p>
+<p><strong>Note:</strong> If you want the expression matrix of miRNA
+mature body, the best way is to find the miRNA microarray data, for
+example, GSE113596, and download it with [Module 1]. If you use [Module
+2] and [Module 3] to extract miRNA from normal microarray data, it is
+actually hybridization signals of miRNA precursors.</p>
+</div>
+<div>
+<h2>应用场景</h2>
+</div>
+<div>
+<h2>Application scenario</h2>
+<p>场景一：想计算lncRNA、miRNA、mRNA间的相关性，用来找miRNA、lncRNA的靶基因，或者用功能已知的mRNA推测lncRNA的功能，首先就要获得lncRNA、miRNA跟mRNA的表达矩阵。需要从GEO下载芯片数据，就从【模块一】开始；以TCGA表达矩阵作为输入（FigureYa22、23、34的输出文件），就从【模块二】开始。</p>
+<p>场景二：打算做RNA-seq，正在设计实验，不知道该做哪种处理、选什么时间点。那就先看看别人的实验设计获得的数据效果如何，用【模块一】下载GEO的芯片数据。</p>
+<p>场景三：TCGA里感兴趣的癌症类型样本量太少或没有，或者想拿多个来源的数据验证，就用【模块一】下载GEO的芯片数据。</p>
+<blockquote>
+<p>这篇为了兼顾特殊情况，文字越写越多。如果你的数据属于大多数，就不用看那么多文字，只把GSE和GPL或者“easy_input.csv”文件替换成你自己的数据，运行代码就好。</p>
+</blockquote>
+<p>Scenario 1: To calculate the correlation among lncRNA, miRNA, and
+mRNA for the purpose of identifying target genes of miRNA and lncRNA, or
+to infer the function of lncRNA based on functionally known mRNA, it is
+first necessary to obtain the expression matrices of lncRNA, miRNA, and
+mRNA. If you need to download microarray data from GEO, start from
+[Module 1]; if you are using the TCGA expression matrix as input (output
+files from FigureYa22, 23, and 34), start from [Module 2].</p>
+<p>Scenario 2: You are planning to do RNA-seq, and are designing the
+experiment, and you don’t know which treatment to do and what time point
+to choose. Then see how the data obtained from other people’s
+experimental design works first, and use [Module 1] to download the
+microarray data from GEO.</p>
+<p>Scenario 3: If the cancer type of interest in TCGA has too few
+samples or is not available, or if you want to validate using data from
+multiple sources, use [Module 1] to download microarray data from
+GEO.</p>
+<blockquote>
+<p>This article includes more text to accommodate special cases. If your
+data belongs to the majority, you don’t need to read all the text, just
+replace the GSE and GPL or the “easy_input.csv” file with your own data
+and run the code.</p>
+</blockquote>
+</div>
+<div>
+<h2>环境设置</h2>
+</div>
+<div>
+<h2>Environment setting</h2>
+<pre><code>#use the domestic mirror installation package
+BiocManager::install("GEOquery")
+BiocManager::install("biomaRt")</code></pre>
+<p>load package</p>
+<pre><code>source("install_dependencies.R")</code></pre>
+<pre><code>## Starting R package installation...
+## ===========================================
+## 
+## Installing CRAN packages...
+## Package already installed: dplyr 
+## 
+## Installing Bioconductor packages...
+## Package already installed: Biobase 
+## Package already installed: GEOquery 
+## Package already installed: biomaRt 
+## 
+## ===========================================
+## Package installation completed!
+## You can now run your R scripts in this directory.</code></pre>
+<pre><code>library(Biobase)</code></pre>
+<pre><code>## Loading required package: BiocGenerics</code></pre>
+<pre><code>## Loading required package: generics</code></pre>
+<pre><code>## 
+## Attaching package: 'generics'</code></pre>
+<pre><code>## The following objects are masked from 'package:base':
+## 
+##     as.difftime, as.factor, as.ordered, intersect, is.element, setdiff,
+##     setequal, union</code></pre>
+<pre><code>## 
+## Attaching package: 'BiocGenerics'</code></pre>
+<pre><code>## The following objects are masked from 'package:stats':
+## 
+##     IQR, mad, sd, var, xtabs</code></pre>
+<pre><code>## The following objects are masked from 'package:base':
+## 
+##     anyDuplicated, aperm, append, as.data.frame, basename, cbind,
+##     colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
+##     get, grep, grepl, is.unsorted, lapply, Map, mapply, match, mget,
+##     order, paste, pmax, pmax.int, pmin, pmin.int, Position, rank,
+##     rbind, Reduce, rownames, sapply, saveRDS, table, tapply, unique,
+##     unsplit, which.max, which.min</code></pre>
+<pre><code>## Welcome to Bioconductor
+## 
+##     Vignettes contain introductory material; view with
+##     'browseVignettes()'. To cite Bioconductor, see
+##     'citation("Biobase")', and for packages 'citation("pkgname")'.</code></pre>
+<pre><code>library(GEOquery)</code></pre>
+<pre><code>## Setting options('download.file.method.GEOquery'='auto')</code></pre>
+<pre><code>## Setting options('GEOquery.inmemory.gpl'=FALSE)</code></pre>
+<pre><code>library(biomaRt)
+
+Sys.setenv(LANGUAGE = "en") #显示英文报错信息 display English error messages
+options(stringsAsFactors = FALSE) #禁止chr转成factor prohibit the conversion of chr to factor</code></pre>
+</div>
+<div>
+<h2>【模块一】从GEO下载基于microarray的基因表达矩阵。</h2>
+</div>
+<div>
+<h2>[Module 1] Download microarray-based gene expression matrix from
+GEO.</h2>
+<p>如果你用FigureYa22、23、34获得了TCGA的基因表达矩阵，已经保存为<code>easy_input.csv</code>的格式，不需要从GEO下载表达矩阵，就跳过这步，直接进入【模块二】。</p>
+<ul>
+<li><p>第一步：到NCBI的GEO数据库查询你感兴趣的数据，https://www.ncbi.nlm.nih.gov/geo/</p></li>
+<li><p>第二步：借助GEOquery，提取表达数据。</p></li>
+</ul>
+<p><strong>注意：</strong>把GSE替换成你想用的数据，切记同时替换成这套数据所用的GPL（哪个芯片平台），才能获得正确的探针组注释信息。<strong>GPL去哪里找？</strong>在https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE36895页面搜platform，它右边就是GPL。</p>
+<p>If you have used FigureYa22, 23, 34 to obtain the gene expression
+matrix of TCGA, which has been saved in the format of
+<code>easy_input.csv</code>, and don’t need to download the expression
+matrix from GEO, skip this step and go directly to [Module 2].</p>
+<ul>
+<li><p>Step 1: Go to NCBI’s GEO database to query the data you are
+interested in, https://www.ncbi.nlm.nih.gov/geo/</p></li>
+<li><p>Step 2: With the help of GEOquery, extract the expression
+data.</p></li>
+</ul>
+<p><strong>Note:</strong> Replace GSE with the data you want to use, and
+remember to also replace it with GPL (which chip platform) used for this
+set of data in order to get the correct probe set annotation
+information. <strong>Where to find the GPL? </strong>Search platform on
+the https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE36895
+page, and the GPL is listed to the right of it.</p>
+<pre><code>gset &lt;- getGEO("GSE36895", GSEMatrix =TRUE, getGPL = TRUE, AnnotGPL = TRUE) 
+#如果提示没有GPL***.anno.gz文件，就用下面这句
+#If prompted that there is no GPL***.anno.gz file, use the following sentence
+#gset &lt;- getGEO("GSE36895", GSEMatrix =TRUE, getGPL = TRUE) 
+
+if (length(gset) &gt; 1) idx &lt;- grep("GPL570", attr(gset, "names")) else idx &lt;- 1
+gset &lt;- gset[[idx]]
+
+#查看gset里的丰富信息
+#view the wealth of information in gset
+#str(gset)
+#如果gset里没有gene symbol或其他任何跟ensembl共有的ID，就需要用序列比对的方式去找这段探针组所对应的基因名，才能提取lncRNA。
+#if there is no gene symbol or any other ID shared with ensembl in the gset, you need to find the gene name corresponding to this probe set by sequence comparison to extract lncRNA.
+
+#提取表达矩阵
+#extract the expression matrix
+exprdf&lt;-data.frame(exprs(gset))
+dim(exprdf)</code></pre>
+<pre><code>## [1] 54675    76</code></pre>
+<pre><code>#默认样品名是geo_accession，例如GSM904985
+#还可以提取title作为样品名，例如Normal cortex of patient 14
+#default sample name is geo_accession, e.g. GSM904985
+#title can also be extracted as sample name, e.g. Normal cortex of patient 14
+#colnames(exprdf)&lt;-gset@phenoData@data$title
+
+#保存到文件
+#save to file
+#write.csv(exprdf,"not_easy_input.csv",quote = F)</code></pre>
+<p>现在你就获得了这套芯片的表达矩阵</p>
+<p>这时，行名是探针组的名字，不好用，我们需要给它加上基因名。</p>
+<p>你可能会遇到三种情况：</p>
+<ol>
+<li><p>像示例所用的芯片注释文件提供了gene symbol，我们就提取gene
+symbol。</p></li>
+<li><p>如果你用的芯片连gene
+symbol都没有，就去gset和【模块二】的listAttributes里找它俩共有的ID，然后替换下面的Gene
+symbol。</p></li>
+<li><p>如果没有任何共有ID，就需要你自己通过序列比对去给芯片做注释，找到序列对应的基因名，【模块一】对于你来说，到这里就暂停了。</p></li>
+</ol>
+<p>Now you get the expression matrix of this chip set</p>
+<p>At this point, the row name is the name of the probe set, which is
+not good, and we need to add gene names to it.</p>
+<p>You may encounter three situations:</p>
+<ol>
+<li><p>If the chip annotation file used in the example provides gene
+symbol, we extract the gene symbols.</p></li>
+<li><p>If the chip you use doesn’t even have a gene symbol, go to the
+listAttributes of gset and [Module 2] to find the ID shared by both of
+them, and then replace the gene symbol below.</p></li>
+<li><p>If there is no shared ID, you need to annotate the chip by
+sequence comparison to find the gene name corresponding to the sequence,
+[Module 1] is suspended here for you.</p></li>
+</ol>
+<pre><code>exprdf$gsym&lt;-gset@featureData@data$`Gene symbol`
+#有时要用下面这行
+#sometimes you have to use the following line
+#exprdf$gsym&lt;-gset@featureData@data$GENE_SYMBOL
+
+#删除没有gene symbol的探针组
+#delete probe sets without gene symbols
+exprdf&lt;-exprdf[exprdf$gsym!="",]
+dim(exprdf)</code></pre>
+<pre><code>## [1] 45118    77</code></pre>
+<pre><code>#有的探针组对应多个基因，用“///”分隔基因名，删掉这样的行
+#there are probe sets corresponding to multiple genes, use "///" to separate gene names, delete such lines
+exprdf&lt;-exprdf[!grepl("///", exprdf$gsym),]
+dim(exprdf)</code></pre>
+<pre><code>## [1] 42904    77</code></pre>
+<pre><code>#有多个探针组对应同一个基因，取中值
+#如果想取平均值，就把median改为mean
+#if there is more than one probe set corresponding to the same gene, take the median value
+#if you want to take the mean, change median to mean
+exprdf_uniq&lt;-aggregate(.~gsym,exprdf,median)
+dim(exprdf_uniq)</code></pre>
+<pre><code>## [1] 20848    77</code></pre>
+<pre><code>#现在就可以用gene symbol作为行名了
+#now it's possible to use the gene symbol as row name
+rownames(exprdf_uniq)&lt;-exprdf_uniq$gsym
+#删除gene symbol列
+#delete the gene symbol column
+exprdf_uniq&lt;-subset(exprdf_uniq,select = -gsym)
+
+#保存所有基因的表达矩阵到文件
+#save the expression matrix of all genes to a file
+#write.csv(exprdf_uniq, file = "gene_exp.csv", row.names = T, quote = F)
+#此处仅保存前4个sample
+#only the first 4 samples are saved here
+write.csv(exprdf_uniq[,1:4],file="easy_input.csv",row.names = T,quote = F)</code></pre>
+<p><strong>题外话：</strong>以“GSE36895”为例，在https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE36895页面底部有个“Analyze
+with GEO2R”按钮，点击按钮，就进入了GEO2R界面，https://www.ncbi.nlm.nih.gov/geo/geo2r/，点击Define
+groups，输入分组信息，然后就能做<strong>简单的差异基因筛选和画图</strong>。其实都是用R实现的，点击选项卡里的R
+script，就能看到R代码。</p>
+<p><strong>Off-topic:</strong> Take “GSE36895” as an example, at the
+bottom of the https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE36895
+page, there is a button “Analyze with GEO2R”, click the button to enter
+the GEO2R interface, https://www.ncbi.nlm.nih.gov/geo/geo2r/, click Define
+groups, input the group information, and then you can do <strong>simple
+differential gene screening and drawing</strong>. Actually it is all
+realized with R, click R script in the tab, you can see the R code.</p>
+</div>
+<div>
+<h2>【模块二】用Ensembl的biomaRt，识别出哪些基因是lncRNA、哪些是mRNA、哪些是miRNA。</h2>
+</div>
+<div>
+<h2>[Module 2] Use Ensembl’s biomaRt to identify which genes are
+lncRNAs, which are mRNAs, and which are miRNAs.</h2>
+<div>
+<h3>输入文件</h3>
+</div>
+<div>
+<h3>Input file</h3>
+<p>用【模块一】获得的<code>easy_input.csv</code>作为输入，基因名是gene
+symbol；</p>
+<p>或者FigureYa22、23、34的输出文件作为输入，基因名是ensembl ID；</p>
+<p>或者你自己写的基因列表，至少包含第一列：基因名，可以是gene
+symbol，或者ensembl ID。</p>
+<p>第二列开始是表达量，非必须。</p>
+<p>Use <code>easy_input.csv</code> obtained from [Module 1] as input,
+with gene name as gene symbol;</p>
+<p>Or the output files from FigureYa22, 23, 34 as input, with gene name
+as ensembl ID;</p>
+<p>Or your own list of genes, written by yourself, containing at least
+the first column: gene name, which can be either gene symbol, or ensembl
+ID.</p>
+<p>The second column starts with the expression, not required.</p>
+<pre><code>exprdf_uniq &lt;- read.csv("easy_input.csv",header = T,row.names = 1)
+rownames(exprdf_uniq)[1:4]</code></pre>
+<pre><code>## [1] "A1BG"     "A1BG-AS1" "A1CF"     "A2M"</code></pre>
+</div>
+<div>
+<h3>从biomaRt提取gene biotype</h3>
+</div>
+<div>
+<h3>Extract gene biotype from biomaRt</h3>
+<p>这里用到biomaRt包，来自ensembl。</p>
+<ul>
+<li>第一步，选择你要用的基因组版本。</li>
+</ul>
+<p>此处用人类ensembl最新版本，如果想用旧的基因组版本或其他物种，需要按照注释修改host
+= 后面的参数，</p>
+<p>点击链接，http://asia.ensembl.org/info/website/archives/assembly.html，查看genome
+assembly跟enssembl版本的对应关系</p>
+<p>The biomaRt package is used here, from ensembl.</p>
+<ul>
+<li>Step 1: select the version of the genome you want to use.</li>
+</ul>
+<p>Here we use the latest version of human ensembl, if you want to use
+an older genome version or another species, you need to change the
+parameter after host = according to the comment.</p>
+<p>Click on the link, http://asia.ensembl.org/info/website/archives/assembly.html,
+to see the correspondence between genome assembly and enssembl
+version</p>
+<pre><code>#用下面这行查看ensembl基因组版本跟host的对应关系
+#use the following line to see the correspondence between the Ensembl genome version and the host
+#listEnsemblArchives()
+
+#运行下面两行，查看基因组
+#run the following two lines to view the genome
+#mart = useMart('ensembl')
+#listDatasets(mart)
+#你需要哪个物种，就复制它在dataset列里的词，放在下面这行的`dataset = `参数里
+#which species you need, copy its word in the dataset column and put it in the `dataset = ` parameter on the following line
+ensembl &lt;- useMart(biomart = "ENSEMBL_MART_ENSEMBL", 
+                   dataset = "hsapiens_gene_ensembl", #人 human
+                   #dataset = "mmusculus_gene_ensembl", #小鼠 mouse
+                   #dataset = "rnorvegicus_gene_ensembl", #大鼠 rat
+                   #dataset = "dmelanogaster_gene_ensembl", #果蝇 fruit fly
+                   host = "www.ensembl.org") </code></pre>
+<pre><code>## Warning: Ensembl will soon enforce the use of https.
+## Ensure the 'host' argument includes "https://"</code></pre>
+<pre><code>#植物用下面三行，以拟南芥为例
+#use the following three lines for plants, using Arabidopsis as an example
+mart &lt;- useMart(biomart = 'plants_mart', host = "plants.ensembl.org")
+listDatasets(mart)
+ensembl &lt;- useMart(biomart = "plants_mart",
+                   dataset = "athaliana_eg_gene", 
+                   host = "plants.ensembl.org") </code></pre>
+<ul>
+<li>第二步，提取biotype</li>
+</ul>
+<p>我们需要用gene symbol或ensembl ID来提取gene_biotype</p>
+<p>然后用gene biotype区分lncRNA、miRNA和mRNA</p>
+<ul>
+<li>Step 2: Extract the biotype</li>
+</ul>
+<p>We need to extract gene_biotype with gene symbol or ensembl ID</p>
+<p>Then use the gene biotype to distinguish lncRNA, miRNA and mRNA</p>
+<pre><code>#查看Filters和Attributes提供了哪些信息
+#会看到基因名gene symbol在第62行
+#你的芯片数据不一定在第62行哦，要具体看的
+#see what information is provided by Filters and Attributes
+#you will see the gene symbol in line 62
+#your microarray data may not be on line 62, you need to check it specifically
+#listFilters(ensembl)
+#listAttributes(ensembl)
+listAttributes(ensembl)[62,]</code></pre>
+<pre><code>##         name  description         page
+## 62 genecards GeneCards ID feature_page</code></pre>
+<pre><code>#下面的“filters = ”要用到这个name
+#the following "filters = " will use this name
+
+feature_info &lt;- getBM(attributes = c("gene_biotype",
+                                     #"transcript_biotype",#还可以提取transcript_biotype transcript_biotype can also be extracted
+                                     #如果基因名是gene symbol，就运行下面这行
+                                     #if the gene name is gene symbol, run the following line
+                                     "hgnc_symbol"), 
+                                     #如果基因名是ensembl ID，就运行下面这行 if the gene name is ensembl ID, run the following line
+                                     #"ensembl_gene_id"),
+                      #如果基因名是gene symbol，就运行下面这行
+                      #if the gene name is gene symbol, run the following line
+                      filters = "hgnc_symbol", #小鼠是mgi_symbol，大鼠是mgi_symbol mouse is mgi_symbol, rat is mgi_symbol
+                      #如果基因名是ensembl ID，就运行下面这行
+                      #if the gene name is ensembl ID, run the following line
+                      #filters = "ensembl_gene_id",
+                      values = rownames(exprdf_uniq), mart = ensembl)
+
+#有些芯片注释的gene symbol跟最新版本ensembl的基因名不一致，需要返回上一步，换比较老的版本。
+#TCGA数据的ensembl ID跟最新版ensembl一致
+#the gene symbol of some chip annotations is inconsistent with the gene name of the latest version of ensembl, you need to return to the previous step and change to the older version.
+#the ensembl ID of TCGA data is consistent with the latest version of ensembl
+if (nrow(exprdf_uniq) != nrow(feature_info)){
+  #查看哪些基因名不一致
+  #view which gene names are inconsistent
+  library(dplyr)
+  diffName&lt;-setdiff(rownames(exprdf_uniq),feature_info[,2])
+  length(diffName)
+  head(diffName)
+}</code></pre>
+<pre><code>## [1] "AA06"  "AAED1" "AARS"  "ACPP"  "ACPT"  "ACRC"</code></pre>
+<pre><code>length(unique(feature_info$hgnc_symbol))</code></pre>
+<pre><code>## [1] 17896</code></pre>
+<pre><code>#有些gene symbol对应多个ensembl id，因此会有多个biotype，例如
+#some gene symbols correspond to multiple ensembl ids, resulting in multiple biotypes, for example
+feature_info[feature_info$hgnc_symbol == "ARHGEF26-AS1",]</code></pre>
+<pre><code>##     gene_biotype  hgnc_symbol
+## 958       lncRNA ARHGEF26-AS1</code></pre>
+<pre><code>#TCGA数据不会遇到这个问题，因为ensembl id跟gene_biotype是一一对应的关系
+#TCGA data does not encounter this problem because ensembl id and gene_biotype have a one-to-one correspondence
+
+#把基因的biotype保存到文件
+#save the biotype of the gene to a file
+write.csv(feature_info[,c(2,1)],"gene_biotype.csv",quote = F,row.names = F)</code></pre>
+</div>
+<div>
+<h3>识别lncRNA、mRNA和miRNA</h3>
+</div>
+<div>
+<h3>Identify lncRNA, mRNA, and miRNA</h3>
+<p>对lncRNA的定义，可参考Vega的标准： http://vega.archive.ensembl.org/info/about/gene_and_transcript_types.html</p>
+<p>The definition of lncRNA can refer to the standard of Vega: http://vega.archive.ensembl.org/info/about/gene_and_transcript_types.html</p>
+<pre><code>#查看gene biotype的类型
+#view the type of gene biotype
+unique(feature_info$gene_biotype)</code></pre>
+<pre><code>##  [1] "protein_coding"                     "lncRNA"                            
+##  [3] "transcribed_unprocessed_pseudogene" "transcribed_processed_pseudogene"  
+##  [5] "transcribed_unitary_pseudogene"     "processed_pseudogene"              
+##  [7] "unprocessed_pseudogene"             "TEC"                               
+##  [9] "IG_C_gene"                          "IG_V_gene"                         
+## [11] "IG_V_pseudogene"                    "IG_J_gene"                         
+## [13] "miRNA"                              "unitary_pseudogene"                
+## [15] "snRNA"                              "ribozyme"                          
+## [17] "scaRNA"                             "snoRNA"                            
+## [19] "TR_C_gene"                          "TR_V_gene"</code></pre>
+<pre><code>#此处定义protein_coding作为mRNA
+#protein_coding is defined here as the mRNA
+mRNA &lt;-"protein_coding"
+#定义lncRNA
+#define lncRNA
+lncRNA &lt;- "lncRNA"
+#还可以定义miRNA
+#miRNA can also be defined
+miRNA &lt;-"miRNA"
+
+#下面就是表达矩阵里的mRNA、lncRNA、miRNA及其数量，把每类基因的基因名保存到相应的文件里。
+#Below are the mRNA, lncRNA, and miRNA in the expression matrix along with their quantities, save the gene names of each gene category into the corresponding file.
+mRNA.list&lt;-feature_info[grepl(mRNA, feature_info$gene_biotype),]
+write.table(mRNA.list,"mRNA.list.txt",quote = F,row.names = F, col.names = F)
+nrow(mRNA.list)</code></pre>
+<pre><code>## [1] 16290</code></pre>
+<pre><code>lncRNA.list&lt;-feature_info[grepl(lncRNA, feature_info$gene_biotype),]
+write.table(lncRNA.list,"lncRNA.list.txt",quote = F,row.names = F, col.names = F)
+nrow(lncRNA.list)</code></pre>
+<pre><code>## [1] 1291</code></pre>
+<pre><code>miRNA.list&lt;-feature_info[grepl(miRNA, feature_info$gene_biotype),]
+write.table(miRNA.list,"miRNA.list.txt",quote = F,row.names = F, col.names = F)
+nrow(miRNA.list)</code></pre>
+<pre><code>## [1] 16</code></pre>
+</div>
+</div>
+<div>
+<h2>【模块三】根据基因名提取对应的表达矩阵</h2>
+</div>
+<div>
+<h2>[Module 3] Extract the corresponding expression matrix based on gene
+name</h2>
+<div>
+<h3>输入文件</h3>
+</div>
+<div>
+<h3>Input file</h3>
+<p>两个输入文件：</p>
+<ul>
+<li><p>表达矩阵：easy_input.csv。第一列：基因名。可以是gene
+symbol（【模块一】的输出文件），或者ensembl_gene_id（FigureYa22、23、34输出文件）。第二列开始是表达量。每行一个基因，每列一个sample。</p></li>
+<li><p>基因列表：mRNA.list.txt。【模块二】的输出文件。包含一列基因名，可以是gene
+symbol，或者ensembl_gene_id，要跟表达矩阵的基因名一致。</p></li>
+</ul>
+<p>Two input files:</p>
+<ul>
+<li><p>Expression matrix: easy_input.csv. first column: gene name. It
+can be gene symbol ([Module 1] output file), or ensembl_gene_id
+(FigureYa22, 23, 34 output files). The second column starts with the
+expression. One gene per row, one sample per column.</p></li>
+<li><p>Gene list: mRNA.list.txt. output file of [Module 2]. It contains
+a column of gene names, either gene symbol, or ensembl_gene_id, and must
+be consistent with the gene names in the expression matrix.</p></li>
+</ul>
+<pre><code>exprdf_uniq&lt;-read.csv("easy_input.csv",header = T,row.names = 1)
+head(exprdf_uniq)</code></pre>
+<pre><code>##          GSM904985 GSM904986 GSM904988 GSM904989
+## A1BG      6.379874  6.554138  6.593770  7.955466
+## A1BG-AS1  5.544874  5.857036  6.146662  5.950528
+## A1CF      8.196795  9.119018  9.669297  9.663983
+## A2M       9.157394  9.351210  8.676058  8.954867
+## A2M-AS1   7.518652  7.365327  6.522401  7.295531
+## A2ML1     4.154771  4.818989  4.752326  4.740713</code></pre>
+<pre><code>#以lncRNA基因列表为例
+#take the lncRNA gene list as an example
+lncRNA.list&lt;-read.table("lncRNA.list.txt")
+head(lncRNA.list)</code></pre>
+<pre><code>##       V1       V2
+## 1 lncRNA A1BG-AS1
+## 2 lncRNA  A2M-AS1
+## 3 lncRNA   AACSP1
+## 4 lncRNA    AATBC
+## 5 lncRNA  ABCA17P
+## 6 lncRNA  ABCC6P1</code></pre>
+</div>
+<div>
+<h3>提取表达矩阵，保存到文件</h3>
+</div>
+<div>
+<h3>Extract the expression matrix and save it to a file</h3>
+<pre><code>mRNA_expr &lt;- exprdf_uniq[as.character(mRNA.list[,2]),]
+write.csv(mRNA_expr,"mRNA_expr.csv",quote = F,row.names = T)
+head(mRNA_expr)</code></pre>
+<pre><code>##        GSM904985 GSM904986 GSM904988 GSM904989
+## A1BG    6.379874  6.554138  6.593770  7.955466
+## A1CF    8.196795  9.119018  9.669297  9.663983
+## A2M     9.157394  9.351210  8.676058  8.954867
+## A2ML1   4.154771  4.818989  4.752326  4.740713
+## A4GALT  7.469906  8.086971  7.353559  7.298290
+## A4GNT   6.033818  5.500940  5.833909  5.938898</code></pre>
+<pre><code>lncRNA_expr &lt;- exprdf_uniq[as.character(lncRNA.list[,2]),]
+write.csv(lncRNA_expr,"lncRNA_expr.csv",quote = F,row.names = T)
+head(lncRNA_expr)</code></pre>
+<pre><code>##          GSM904985 GSM904986 GSM904988 GSM904989
+## A1BG-AS1  5.544874  5.857036  6.146662  5.950528
+## A2M-AS1   7.518652  7.365327  6.522401  7.295531
+## AACSP1    4.334228  4.243690  4.650226  6.052434
+## AATBC     5.028555  4.925341  3.842860  3.946616
+## ABCA17P   6.348792  6.252869  6.365302 10.277620
+## ABCC6P1   6.996810  5.548006  8.297530  7.520191</code></pre>
+<pre><code>miRNA_expr &lt;- exprdf_uniq[as.character(miRNA.list[,2]),]
+write.csv(miRNA_expr,"miRNA_expr.csv",quote = F,row.names = T)
+head(miRNA_expr)</code></pre>
+<pre><code>##           GSM904985 GSM904986 GSM904988 GSM904989
+## MIR10A     7.701973  6.869152  7.186359  6.418097
+## MIR1244-3 11.548118 11.773832 11.512572 11.752340
+## MIR142     6.208365  6.745740  6.681125  6.988672
+## MIR146A    5.773432  6.211151  6.585086  7.306353
+## MIR194-2   6.684587  6.441358  6.337924  6.858509
+## MIR205     4.862115  4.490957  4.927482  4.865352</code></pre>
+<pre><code>sessionInfo()</code></pre>
+<pre><code>## R version 4.5.1 (2025-06-13)
+## Platform: x86_64-pc-linux-gnu
+## Running under: Ubuntu 24.04.3 LTS
+## 
+## Matrix products: default
+## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+## 
+## locale:
+##  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+##  [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+##  [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+## [10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+## 
+## time zone: UTC
+## tzcode source: system (glibc)
+## 
+## attached base packages:
+## [1] stats     graphics  grDevices utils     datasets  methods   base     
+## 
+## other attached packages:
+## [1] dplyr_1.1.4         biomaRt_2.64.0      GEOquery_2.76.0    
+## [4] Biobase_2.68.0      BiocGenerics_0.54.0 generics_0.1.4     
+## 
+## loaded via a namespace (and not attached):
+##  [1] KEGGREST_1.48.1             SummarizedExperiment_1.38.1
+##  [3] httr2_1.2.1                 xfun_0.53                  
+##  [5] bslib_0.9.0                 lattice_0.22-7             
+##  [7] tzdb_0.5.0                  vctrs_0.6.5                
+##  [9] tools_4.5.1                 curl_7.0.0                 
+## [11] stats4_4.5.1                tibble_3.3.0               
+## [13] AnnotationDbi_1.70.0        RSQLite_2.4.3              
+## [15] blob_1.2.4                  R.oo_1.27.1                
+## [17] pkgconfig_2.0.3             Matrix_1.7-3               
+## [19] data.table_1.17.8           dbplyr_2.5.1               
+## [21] rentrez_1.2.4               S4Vectors_0.46.0           
+## [23] lifecycle_1.0.4             GenomeInfoDbData_1.2.14    
+## [25] stringr_1.5.2               compiler_4.5.1             
+## [27] progress_1.2.3              Biostrings_2.76.0          
+## [29] statmod_1.5.0               GenomeInfoDb_1.44.2        
+## [31] htmltools_0.5.8.1           sass_0.4.10                
+## [33] yaml_2.3.10                 pillar_1.11.1              
+## [35] crayon_1.5.3                jquerylib_0.1.4            
+## [37] tidyr_1.3.1                 R.utils_2.13.0             
+## [39] DelayedArray_0.34.1         cachem_1.1.0               
+## [41] limma_3.64.3                abind_1.4-8                
+## [43] tidyselect_1.2.1            digest_0.6.37              
+## [45] stringi_1.8.7               purrr_1.1.0                
+## [47] fastmap_1.2.0               grid_4.5.1                 
+## [49] cli_3.6.5                   SparseArray_1.8.1          
+## [51] magrittr_2.0.4              S4Arrays_1.8.1             
+## [53] XML_3.99-0.19               withr_3.0.2                
+## [55] readr_2.1.5                 filelock_1.0.3             
+## [57] rappdirs_0.3.3              prettyunits_1.2.0          
+## [59] UCSC.utils_1.4.0            bit64_4.6.0-1              
+## [61] rmarkdown_2.29              XVector_0.48.0             
+## [63] httr_1.4.7                  matrixStats_1.5.0          
+## [65] bit_4.6.0                   R.methodsS3_1.8.2          
+## [67] png_0.1-8                   hms_1.1.3                  
+## [69] memoise_2.0.1               evaluate_1.0.5             
+## [71] knitr_1.50                  GenomicRanges_1.60.0       
+## [73] IRanges_2.42.0              BiocFileCache_2.16.2       
+## [75] rlang_1.1.6                 glue_1.8.0                 
+## [77] DBI_1.2.3                   xml2_1.4.0                 
+## [79] jsonlite_2.0.0              R6_2.6.1                   
+## [81] MatrixGenerics_1.20.0</code></pre>
+</div>
+</div>
+</div>
+
+
+
+
+</div>

@@ -1,0 +1,461 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FigureYa · HTML</title>
+<style>body{font:15px/1.7 system-ui,sans-serif;margin:5%;color:#152332;background:white;overflow-wrap:anywhere}pre,table{display:block;overflow:auto;padding:1em;background:#f3f7fb;border-radius:6px}img{max-width:100%;height:auto}td,th{padding:.35em}</style><div>
+
+
+
+
+<div>
+
+
+
+<h1>FigureYa118MulticlassDESeq2</h1>
+
+</div>
+
+
+<p><strong>Author(s)</strong>: Xiaofan Lu, Taojun Ye<br>
+<strong>Reviewer(s)</strong>: Ying Ge<br>
+<strong>Date</strong>: 2025-09-22</p>
+<div>
+<h1>Academic Citation</h1>
+<p>If you use this code in your work or research, we kindly request that
+you cite our publication:</p>
+<p>Xiaofan Lu, et al. (2025). FigureYa: A Standardized Visualization
+Framework for Enhancing Biomedical Data Interpretation and Research
+Efficiency. iMetaMed. https://doi.org/10.1002/imm3.70005</p>
+<div>
+<h2>需求描述</h2>
+<p>用DESeq2实现多组差异分析。能用来替换FigureYa109SubtypeGSEA中的配对差异表达过程（亚型数目&gt;=3），并跟它无缝对接。</p>
+</div>
+<div>
+<h2>Requirement description</h2>
+<p>Implement multi group differential analysis using DESeq2. Can be used
+to replace the paired differential expression process (subtype
+number&gt;=3) in FigureYa109SubtypeGSEA and seamlessly integrate with
+it.</p>
+</div>
+<div>
+<h2>应用场景</h2>
+<p>结合FigureYa109subtypeGSEA，分析每一组与其他样品的差异基因，进而找出亚型特异富集的通路；</p>
+<p>结合FigureYa116supervisedCluster，分析每一组与其他样品的差异基因，进而找出亚型特异的marker基因。</p>
+<p><strong>注意：</strong>这里不涉及批次效应消除，若样本间含有批次效应，请阅读DESeq2相关document并修改该脚本，在设计矩阵中纳入batch
+effect。</p>
+<p>这里针对read
+count表达矩阵作为输入的情况，如果你的数据是FPKM/RPKM或芯片数据，请参考FigureYa119Multiclasslimma</p>
+</div>
+<div>
+<h2>Application scenarios</h2>
+<p>Based on FigureYa109 subtype GSEA, analyze the differentially
+expressed genes between each group and other samples, and identify
+subtype specific enriched pathways;</p>
+<p>Using FigureYa116supervisedCluster, analyze the differentially
+expressed genes between each group and other samples, and identify
+subtype specific marker genes.</p>
+<p>**Note: * * This time does not involve batch effect elimination. If
+there are batch effects between samples, please read the relevant DESeq2
+documents and modify the script to include batch effects in the design
+matrix.</p>
+<p>For the case where the read count expression matrix is used as input,
+if your data is FPKM/RPKM or chip data, please refer to FigureYa119
+Multiclasslimma</p>
+</div>
+<div>
+<h2>环境设置</h2>
+</div>
+<div>
+<h2>Environment settings</h2>
+<pre><code>source("install_dependencies.R")</code></pre>
+<pre><code>## Starting R package installation...
+## ===========================================
+## 
+## Installing Bioconductor packages...
+## Package already installed: DESeq2 
+## 
+## ===========================================
+## Package installation completed!
+## You can now run your R scripts in this directory.</code></pre>
+<pre><code># 加载DESeq2包，用于差异表达基因分析
+# Load the DESeq2 package for differential gene expression analysis
+library(DESeq2)</code></pre>
+<pre><code>## Loading required package: S4Vectors</code></pre>
+<pre><code>## Loading required package: stats4</code></pre>
+<pre><code>## Loading required package: BiocGenerics</code></pre>
+<pre><code>## Loading required package: generics</code></pre>
+<pre><code>## 
+## Attaching package: 'generics'</code></pre>
+<pre><code>## The following objects are masked from 'package:base':
+## 
+##     as.difftime, as.factor, as.ordered, intersect, is.element, setdiff,
+##     setequal, union</code></pre>
+<pre><code>## 
+## Attaching package: 'BiocGenerics'</code></pre>
+<pre><code>## The following objects are masked from 'package:stats':
+## 
+##     IQR, mad, sd, var, xtabs</code></pre>
+<pre><code>## The following objects are masked from 'package:base':
+## 
+##     anyDuplicated, aperm, append, as.data.frame, basename, cbind,
+##     colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
+##     get, grep, grepl, is.unsorted, lapply, Map, mapply, match, mget,
+##     order, paste, pmax, pmax.int, pmin, pmin.int, Position, rank,
+##     rbind, Reduce, rownames, sapply, saveRDS, table, tapply, unique,
+##     unsplit, which.max, which.min</code></pre>
+<pre><code>## 
+## Attaching package: 'S4Vectors'</code></pre>
+<pre><code>## The following object is masked from 'package:utils':
+## 
+##     findMatches</code></pre>
+<pre><code>## The following objects are masked from 'package:base':
+## 
+##     expand.grid, I, unname</code></pre>
+<pre><code>## Loading required package: IRanges</code></pre>
+<pre><code>## Loading required package: GenomicRanges</code></pre>
+<pre><code>## Loading required package: GenomeInfoDb</code></pre>
+<pre><code>## Loading required package: SummarizedExperiment</code></pre>
+<pre><code>## Loading required package: MatrixGenerics</code></pre>
+<pre><code>## Loading required package: matrixStats</code></pre>
+<pre><code>## 
+## Attaching package: 'MatrixGenerics'</code></pre>
+<pre><code>## The following objects are masked from 'package:matrixStats':
+## 
+##     colAlls, colAnyNAs, colAnys, colAvgsPerRowSet, colCollapse,
+##     colCounts, colCummaxs, colCummins, colCumprods, colCumsums,
+##     colDiffs, colIQRDiffs, colIQRs, colLogSumExps, colMadDiffs,
+##     colMads, colMaxs, colMeans2, colMedians, colMins, colOrderStats,
+##     colProds, colQuantiles, colRanges, colRanks, colSdDiffs, colSds,
+##     colSums2, colTabulates, colVarDiffs, colVars, colWeightedMads,
+##     colWeightedMeans, colWeightedMedians, colWeightedSds,
+##     colWeightedVars, rowAlls, rowAnyNAs, rowAnys, rowAvgsPerColSet,
+##     rowCollapse, rowCounts, rowCummaxs, rowCummins, rowCumprods,
+##     rowCumsums, rowDiffs, rowIQRDiffs, rowIQRs, rowLogSumExps,
+##     rowMadDiffs, rowMads, rowMaxs, rowMeans2, rowMedians, rowMins,
+##     rowOrderStats, rowProds, rowQuantiles, rowRanges, rowRanks,
+##     rowSdDiffs, rowSds, rowSums2, rowTabulates, rowVarDiffs, rowVars,
+##     rowWeightedMads, rowWeightedMeans, rowWeightedMedians,
+##     rowWeightedSds, rowWeightedVars</code></pre>
+<pre><code>## Loading required package: Biobase</code></pre>
+<pre><code>## Welcome to Bioconductor
+## 
+##     Vignettes contain introductory material; view with
+##     'browseVignettes()'. To cite Bioconductor, see
+##     'citation("Biobase")', and for packages 'citation("pkgname")'.</code></pre>
+<pre><code>## 
+## Attaching package: 'Biobase'</code></pre>
+<pre><code>## The following object is masked from 'package:MatrixGenerics':
+## 
+##     rowMedians</code></pre>
+<pre><code>## The following objects are masked from 'package:matrixStats':
+## 
+##     anyMissing, rowMedians</code></pre>
+<pre><code># 设置系统环境变量，使R显示英文错误信息（便于搜索解决方案）
+# Set environment variable to display error messages in English (for easier troubleshooting)
+Sys.setenv(LANGUAGE = "en") 
+
+# 禁止R自动将字符串转换为因子类型（避免数据处理时的意外转换）
+# Prevent automatic conversion of character strings to factors (avoids unexpected data type changes)
+options(stringsAsFactors = FALSE) </code></pre>
+<p>自定义函数，分别比较每一组跟其他样品之间的差异，如果有更多组，按规律补充进去即可</p>
+<p>Customize functions to compare the differences between each group and
+other samples separately. If there are more groups, simply add them
+according to the pattern</p>
+<pre><code># 创建需要配对比较的列表
+# Create a list of paired comparisons for differential expression analysis
+createList &lt;- function(group=NULL) {
+  
+  tumorsam &lt;- names(group)
+  sampleList = list()
+  treatsamList =list()
+  treatnameList &lt;- c()
+  ctrlnameList &lt;- c()
+  
+  #A-1: 类1 vs 其他
+  # Class 1 vs Others
+  sampleList[[1]] = tumorsam
+  treatsamList[[1]] = intersect(tumorsam, names(group[group=="immune"])) # 亚型名称需要根据情况修改
+                                                                              # Subtype name should be modified according to actual data
+  treatnameList[1] &lt;- "immune" # 该亚型的命名
+                               # Name of this subtype
+  ctrlnameList[1] &lt;- "Others" # 其他亚型的命名
+                              # Name for other subtypes
+  
+  #A-2: 类2 vs 其他
+  # Class 2 vs Others
+  sampleList[[2]] = tumorsam
+  treatsamList[[2]] = intersect(tumorsam, names(group[group=="keratin"]))
+  treatnameList[2] &lt;- "keratin"
+  ctrlnameList[2] &lt;- "Others"
+  
+  #A-3: 类3 vs 其他
+  # Class 3 vs Others
+  sampleList[[3]] = tumorsam
+  treatsamList[[3]] = intersect(tumorsam, names(group[group=="MITF-low"]))
+  treatnameList[3] &lt;- "MITF-low"
+  ctrlnameList[3] &lt;- "Others"
+  
+  #如果有更多类，按以上规律继续写
+  # Add more comparisons following the same pattern if needed
+  
+  return(list(sampleList, treatsamList, treatnameList, ctrlnameList))
+}
+
+# 配对DESeq2差异表达分析
+# Paired differential expression analysis using DESeq2
+twoclassDESeq2 &lt;- function(res.path=NULL, countsTable=NULL, prefix=NULL, complist=NULL, overwt=FALSE) {
+  # res.path: 结果保存路径 (Path to save results)
+  # countsTable: 表达矩阵，行名为基因，列名为样本 (Expression matrix with genes as rows and samples as columns)
+  # prefix: 输出文件前缀 (Prefix for output files)
+  # complist: 比较列表，由createList函数生成 (Comparison list generated by createList function)
+  # overwt: 是否覆盖已存在的结果文件 (Whether to overwrite existing result files)
+  
+  sampleList &lt;- complist[[1]]
+  treatsamList &lt;- complist[[2]]
+  treatnameList &lt;- complist[[3]]
+  ctrlnameList &lt;- complist[[4]]
+  allsamples &lt;- colnames(countsTable)
+  
+  options(warn=1)
+  for (k in 1:length(sampleList)) { # 循环读取每一次比较的内容
+                                      # Loop through each comparison
+    samples &lt;- sampleList[[k]]
+    treatsam &lt;- treatsamList[[k]] 
+    treatname &lt;- treatnameList[k]
+    ctrlname &lt;- ctrlnameList[k]
+    
+    compname &lt;- paste(treatname, "_vs_", ctrlname, sep="") # 生成最终文件名
+                                                              # Generate final output file name
+    tmp = rep("others", times=length(allsamples))
+    names(tmp) &lt;- allsamples
+    tmp[samples]="control"
+    tmp[treatsam]="treatment"
+    outfile &lt;- file.path( res.path, paste(prefix, "_deseq2_test_result.", compname, ".txt", sep="") )
+    if (file.exists(outfile) &amp; (overwt==FALSE)) { # 因为差异表达分析较慢，因此如果文件存在，在不覆盖的情况下（overwt=F）不再次计算差异表达
+                                                    # Skip analysis if result file exists and overwt is FALSE to save time
+      cat(k, ":", compname, "exists and skipped;\n")
+      next
+    }
+    
+    saminfo &lt;- data.frame("Type"=tmp[samples],"SampleID"=samples,stringsAsFactors = F)
+    cts &lt;- countsTable[,samples]
+    coldata &lt;- saminfo[samples,]
+    
+    # 差异表达过程，具体参数细节及输出结果解释，请参阅相关document
+    # Differential expression analysis. For parameter details and result interpretation, refer to DESeq2 documentation
+    dds &lt;- DESeqDataSetFromMatrix(countData = cts,
+                                  colData = coldata,
+                                  design = as.formula("~ Type")) # 设计矩阵仅包含亚型信息，若有批次效应请修改
+                                                                  # Design formula includes only subtype information. Modify if batch effects exist
+    
+    dds$Type &lt;- relevel(dds$Type,ref = "control")
+    
+    dds &lt;- DESeq(dds)
+    res &lt;- results(dds, contrast=c("Type","treatment","control"))
+    
+    resData &lt;- as.data.frame(res[order(res$padj),])
+    resData$id &lt;- rownames(resData)
+    resData &lt;- resData[,c("id","baseMean","log2FoldChange","lfcSE","stat","pvalue","padj")]
+    colnames(resData) &lt;- c("id","baseMean","log2FC","lfcSE","stat","PValue","FDR")
+    #输出到文件
+    # Write results to file
+    write.table(resData, file=outfile, row.names=F, col.names=T, sep="\t", quote=F)
+    cat(k, ",")
+  }
+  options(warn=0)
+}</code></pre>
+</div>
+<div>
+<h2>输入文件</h2>
+</div>
+<div>
+<h2>Input file</h2>
+<pre><code># 读取read count表达矩阵
+# Read read count expression matrix
+expr &lt;- read.table("easy_input_counts.txt",sep = "\t",header = T,check.names = F,stringsAsFactors = F,row.names = 1)
+expr[1:3, 1:3]  # 查看表达矩阵前3行3列的内容</code></pre>
+<pre><code>##         SKCM-A1PV-01A SKCM-A1Q0-01A SKCM-A1Q1-06A
+## TNMD                0             1            15
+## PDK4               36            75           417
+## SLC25A5         10456          8435          6811</code></pre>
+<pre><code>                # View the first 3 rows and 3 columns of the expression matrix
+
+# 读取亚型信息
+# Read subtype information
+subt &lt;- read.table("easy_input_subtype.txt", sep = "\t", check.names = F, stringsAsFactors = F, header = T, row.names = 1)
+head(subt)  # 查看亚型信息数据前几行</code></pre>
+<pre><code>##               TCGA_Subtype
+## SKCM-A1PV-01A      keratin
+## SKCM-A1Q0-01A       immune
+## SKCM-A1Q1-06A      keratin
+## SKCM-A1Q3-06A       immune
+## SKCM-A1Q4-06A     MITF-low
+## SKCM-A1Q5-06A     MITF-low</code></pre>
+<pre><code>            # View the first few rows of the subtype information
+
+n.sub.label &lt;- unique(subt$TCGA_Subtype)  # 提取唯一的亚型名称
+                                           # Extract unique subtype names
+n.sub.label  # 显示所有亚型名称</code></pre>
+<pre><code>## [1] "keratin"  "immune"   "MITF-low"</code></pre>
+<pre><code>             # Display all subtype names
+
+n.sub &lt;- length(table(subt$TCGA_Subtype))  # 计算亚型的数量
+                                             # Calculate the number of subtypes
+n.sub  # 显示亚型数量</code></pre>
+<pre><code>## [1] 3</code></pre>
+<pre><code>       # Display the number of subtypes</code></pre>
+</div>
+<div>
+<h2>开始分析</h2>
+</div>
+<div>
+<h2>Start analyzing</h2>
+<pre><code>### 创建配对比较的列表信息 ###
+# Create list information for paired comparisons
+group &lt;- subt$TCGA_Subtype  # 提取样本的TCGA亚型分类信息
+                            # Extract TCGA subtype classification information for samples
+names(group) &lt;- rownames(subt)  # 将样本ID设置为分组信息的名称，确保与表达矩阵列名匹配
+                                # Set sample IDs as names for the grouping information to match expression matrix columns
+complist &lt;- createList(group=group)  # 调用自定义函数创建比较列表，用于后续DESeq2分析
+                                     # Call custom function to create comparison list for subsequent DESeq2 analysis
+
+### 执行配对DESeq2差异表达 ###
+# Perform paired DESeq2 differential expression analysis
+
+# 差异表达分析过程比较慢请耐心等待，这里为了加速分析过程，只选取方差top25%的基因
+# Differential expression analysis can be time-consuming. To speed up, select top 25% genes by variance
+var &lt;- apply(expr,1,sd)  # 计算每个基因在所有样本中的表达量标准差，作为方差度量
+                        # Calculate standard deviation of expression values for each gene across samples
+index &lt;- var &gt; quantile(var)[4]  # 筛选出标准差大于75%分位数的基因（保留高变异性基因）
+                                 # Select genes with standard deviation above 75th percentile (high variability)
+
+twoclassDESeq2(res.path = ".",  # 所有配对差异表达结果都会输出在当前目录下
+               # All paired differential expression results will be saved in the current directory
+               countsTable = expr[index,intersect(colnames(expr),rownames(subt))],
+               # 使用筛选后的高变异性基因子集，并确保表达矩阵与样本注释的样本ID一致
+               # Use subset of high-variance genes and ensure sample IDs match between expression matrix and annotation
+               prefix = "SKCM",  # 输出文件名以SKCM开头，通常表示皮肤黑色素瘤(Skin Cutaneous Melanoma)
+                                # Output files will be prefixed with "SKCM" (Skin Cutaneous Melanoma)
+               complist = complist,  # 传入之前创建的比较列表
+                                    # Pass the comparison list created earlier
+               overwt = F)  # 如果结果文件已存在，不重新计算（避免重复工作）</code></pre>
+<pre><code>## 1 : immune_vs_Others exists and skipped;
+## 2 : keratin_vs_Others exists and skipped;
+## 3 : MITF-low_vs_Others exists and skipped;</code></pre>
+<pre><code>                          # If result files exist, skip recalculation (avoid redundant work)</code></pre>
+<p>在当前文件夹会生成3个文件，可以作为FigureYa116supervisedCluster的输入：</p>
+<ul>
+<li>SKCM_deseq2_test_result.immune_vs_Others.txt</li>
+<li>SKCM_deseq2_test_result.keratin_vs_Others.txt</li>
+<li>SKCM_deseq2_test_result.MITF-low_vs_Others.txt</li>
+</ul>
+<p>如果想跟FigureYa109SubtypeGSEA无缝对接，就继续运行下面这段，生成degs.list，然后从FigureYa109SubtypeGSEA里的“自定义分析函数”开始运行，手动把“自定义分析函数”里第160行的<code>geneList &lt;- degs$log2FoldChange</code>改为<code>geneList &lt;- degs$log2FC</code>：</p>
+<p>Three files will be generated in the current folder, which can be
+used as input for FigureYa116supervisedCluster:</p>
+<ul>
+<li>SKCM_deseq2_test_result.immune_vs_Others.txt</li>
+<li>SKCM_deseq2_test_result.keratin_vs_Others.txt</li>
+<li>SKCM_deseq2_test_result.MITF-low_vs_Others.txt</li>
+</ul>
+<p>If you want to seamlessly integrate with FigureYa109SubtypeGSEA,
+continue running the following paragraph to generate degs.list, and then
+start running from “Custom Analysis Functions” in
+FigureYa109SubtypeGSEA. Manually change the “geneList&lt;- degs
+$log2FoldChange” in line 160 of “Custom Analysis Functions” to
+“geneList&lt;- degs $log2FC”:</p>
+<pre><code># 定义差异表达分析结果文件路径
+# Define file paths for differential expression analysis results
+DEfiles &lt;- c("SKCM_deseq2_test_result.immune_vs_Others.txt",  # 免疫亚型 vs 其他亚型的差异表达结果
+             # Differential expression results for immune subtype vs others
+             "SKCM_deseq2_test_result.keratin_vs_Others.txt",  # 角质形成亚型 vs 其他亚型的差异表达结果
+             # Differential expression results for keratin subtype vs others
+             "SKCM_deseq2_test_result.MITF-low_vs_Others.txt")  # MITF-low亚型 vs 其他亚型的差异表达结果
+             # Differential expression results for MITF-low subtype vs others
+
+# 初始化空列表存储各亚型的差异表达基因数据框
+# Initialize empty list to store data frames of differentially expressed genes (DEGs)
+degs.list &lt;- list()
+
+# 循环读取每个亚型的差异表达分析结果
+# Loop through each subtype's DEG analysis results
+for (i in 1:n.sub) {  # n.sub为亚型数量，由前面代码计算得出
+                      # n.sub is the number of subtypes calculated earlier
+  # 读取差异表达结果文件
+  # Read DEG analysis result file
+  degs &lt;- read.table(DEfiles[i],  # 差异表达结果文件路径
+                     # Path to DEG result file
+                     sep = "\t",  # 使用制表符分隔字段
+                     # Use tab as field separator
+                     header = T,  # 文件包含表头
+                     # File contains header
+                     check.names = F,  # 不检查列名有效性
+                     # Do not check validity of column names
+                     stringsAsFactors = F,  # 不将字符串转换为因子
+                     # Do not convert strings to factors
+                     row.names = 1)  # 使用第一列作为行名（通常为基因ID）
+                     # Use first column as row names (usually gene IDs)
+  
+  # 查看数据前几行，确认数据结构
+  # View first few rows to confirm data structure
+  head(degs)
+  
+  # 去除包含缺失值的行，并将结果存入列表
+  # Remove rows with missing values and store cleaned data in list
+  degs.list[[n.sub.label[i]]] &lt;- as.data.frame(na.omit(degs))  # 使用亚型名称作为列表元素名称
+                                                                   # Use subtype name as list element name
+}</code></pre>
+</div>
+</div>
+<div>
+<h1>Session Info</h1>
+<pre><code>sessionInfo()</code></pre>
+<pre><code>## R version 4.5.1 (2025-06-13)
+## Platform: x86_64-pc-linux-gnu
+## Running under: Ubuntu 24.04.3 LTS
+## 
+## Matrix products: default
+## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+## 
+## locale:
+##  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+##  [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+##  [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+## [10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+## 
+## time zone: UTC
+## tzcode source: system (glibc)
+## 
+## attached base packages:
+## [1] stats4    stats     graphics  grDevices utils     datasets  methods  
+## [8] base     
+## 
+## other attached packages:
+##  [1] DESeq2_1.48.2               SummarizedExperiment_1.38.1
+##  [3] Biobase_2.68.0              MatrixGenerics_1.20.0      
+##  [5] matrixStats_1.5.0           GenomicRanges_1.60.0       
+##  [7] GenomeInfoDb_1.44.2         IRanges_2.42.0             
+##  [9] S4Vectors_0.46.0            BiocGenerics_0.54.0        
+## [11] generics_0.1.4             
+## 
+## loaded via a namespace (and not attached):
+##  [1] sass_0.4.10             SparseArray_1.8.1       lattice_0.22-7         
+##  [4] magrittr_2.0.4          digest_0.6.37           evaluate_1.0.5         
+##  [7] grid_4.5.1              RColorBrewer_1.1-3      fastmap_1.2.0          
+## [10] jsonlite_2.0.0          Matrix_1.7-3            httr_1.4.7             
+## [13] UCSC.utils_1.4.0        scales_1.4.0            codetools_0.2-20       
+## [16] jquerylib_0.1.4         abind_1.4-8             cli_3.6.5              
+## [19] rlang_1.1.6             crayon_1.5.3            XVector_0.48.0         
+## [22] cachem_1.1.0            DelayedArray_0.34.1     yaml_2.3.10            
+## [25] S4Arrays_1.8.1          tools_4.5.1             parallel_4.5.1         
+## [28] BiocParallel_1.42.2     dplyr_1.1.4             ggplot2_4.0.0          
+## [31] locfit_1.5-9.12         GenomeInfoDbData_1.2.14 vctrs_0.6.5            
+## [34] R6_2.6.1                lifecycle_1.0.4         pkgconfig_2.0.3        
+## [37] pillar_1.11.1           bslib_0.9.0             gtable_0.3.6           
+## [40] glue_1.8.0              Rcpp_1.1.0              tidyselect_1.2.1       
+## [43] tibble_3.3.0            xfun_0.53               knitr_1.50             
+## [46] farver_2.1.2            htmltools_0.5.8.1       rmarkdown_2.29         
+## [49] compiler_4.5.1          S7_0.2.0</code></pre>
+</div>
+
+
+
+
+</div>

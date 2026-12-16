@@ -10,7 +10,7 @@ const qrSrc = '/assets/v2/wechat-personal.jpg';
   <div class="shell">
     <div class="community-card">
       <div class="community-copy">
-        <p class="community-kicker"><span class="status-dot" aria-hidden="true"></span>ZEROWALL COMMUNITY</p>
+        <p class="eyebrow">ZEROWALL COMMUNITY</p>
         <h2 id="community-heading">{copy.title.split('\n').map(line => <span>{line}</span>)}</h2>
         <p class="community-description">{copy.description}</p>
         <ul class="community-topics" aria-label={copy.topicsLabel}>{copy.topics.map(topic => <li>{topic}</li>)}</ul>
@@ -29,14 +29,14 @@ const qrSrc = '/assets/v2/wechat-personal.jpg';
 </section>
 
 <style>
-  .community-section { padding-block: clamp(56px, 8vh, 88px); border-top: 1px solid var(--line); scroll-margin-top: var(--nav); background: var(--bg); }
-  .community-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(36px, 6vw, 88px); align-items: center; padding: clamp(28px, 4vw, 52px); border: 1px solid var(--line2); border-radius: 24px; background: radial-gradient(80% 120% at 0% 0%, rgba(0, 229, 200, .08), transparent 60%), var(--surface); box-shadow: var(--shadow-md); overflow: hidden; }
-  .community-kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; color: #00E5C8; }
+  .community-section { padding-block: clamp(56px, 8vh, 88px); border-top: 1px solid var(--line); scroll-margin-top: var(--nav); background: linear-gradient(90deg,#071624ee,#071624aa),url(/assets/portal/flow.webp) center/cover; }
+  .community-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 262px; gap: clamp(36px, 6vw, 88px); align-items: center; padding: clamp(28px, 4vw, 52px); border: 1px solid var(--line2); border-radius: 24px; background: linear-gradient(105deg,#0c2338f2,#0f2941b3); overflow: hidden; }
+
   .community-copy h2 { margin: 18px 0 20px; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.22; letter-spacing: -.015em; }
   .community-copy h2 span { display: block; }
   .community-description { max-width: 34em; margin: 0; font-size: 16.5px; line-height: 1.8; color: var(--muted); }
   .community-topics { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
-  .community-topics li { padding: 8px 16px; border: 1px solid var(--line2); border-radius: 999px; font-size: 14px; color: var(--fg); background: rgba(255, 255, 255, .03); transition: background-color .2s, border-color .2s; }
+  .community-topics li { padding: 5px 12px; border: 1px solid var(--line2); border-radius: 6px; font-size: 14px; color: var(--fg); background: rgba(255, 255, 255, .03); transition: background-color .2s, border-color .2s; }
   .community-topics li:hover { background: rgba(255, 255, 255, .06); border-color: rgba(0, 229, 200, .4); }
   .community-instructions { display: none; max-width: 36em; margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.8; }
   @media (min-width: 768px) {

@@ -45,7 +45,7 @@ for (const name of ['app-workspace', 'imaging']) {
 }
 for (const lang of ['zh', 'en']) {
   const title = lang === 'zh' ? '你的下一步研究，从这里开始。' : 'Your next step in research.';
-  const subtitle = lang === 'zh' ? '科研 Agent / 虚拟敲除 / 医疗科研 / 文献复现 / 可编辑 PPTX' : 'Research Agent / Virtual knockout / Medical research / Paper reproduction / Editable PPTX';
+  const subtitle = lang === 'zh' ? '医学与生命科学 / CellGemma / FigureYa' : 'Medical research / CellGemma / FigureYa';
   const art = (await sharp(join(output, 'hero-poster.webp')).png().toBuffer()).toString('base64');
   const share = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#090d14"/><image href="data:image/webp;base64,${art}" x="520" y="30" width="700" height="550"/><text x="70" y="120" fill="#00d4ff" font-family="Segoe UI,Microsoft YaHei" font-size="20">ZeroWall Science</text><text x="70" y="290" fill="#e7f0f5" font-family="Segoe UI,Microsoft YaHei" font-size="${lang === 'zh' ? 40 : 44}" font-weight="600">${title}</text><text x="70" y="365" fill="#8a9dab" font-family="Segoe UI,Microsoft YaHei" font-size="16">${subtitle}</text><line x1="70" y1="510" x2="1130" y2="510" stroke="#21303e"/><text x="70" y="555" fill="#6b8192" font-family="Segoe UI" font-size="15">zerowallscience.org</text></svg>`;
   await sharp(Buffer.from(share.replace('data:image/webp;base64,', 'data:image/png;base64,'))).png().toFile(join(output, `share-${lang}.png`));
@@ -74,5 +74,8 @@ for (const item of manifest) {
   const meta = await sharp(bytes).metadata();
   Object.assign(item, { width: meta.width, height: meta.height, bytes: (await stat(file)).size, sha256: createHash('sha256').update(bytes).digest('hex'), alt: item.purpose });
 }
-await writeFile(join(root, 'design/manifest.json'), JSON.stringify({ generatedAt: new Date().toISOString(), assets: manifest }, null, 2));
+const manifestPath = join(root, 'design/manifest.json');
+const previous = JSON.parse(await readFile(manifestPath, 'utf8'));
+const retained = previous.assets.filter(asset => !manifest.some(item => item.path === asset.path));
+await writeFile(manifestPath, JSON.stringify({ ...previous, generatedAt: new Date().toISOString(), assets: [...manifest, ...retained] }, null, 2) + '\n');
 console.log(`Prepared ${manifest.length} new website assets, with provenance and hashes.`);

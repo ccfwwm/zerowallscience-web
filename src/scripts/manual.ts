@@ -64,6 +64,22 @@ const zoom = dialog?.querySelector<HTMLButtonElement>('[data-doc-zoom]');
 const stage = dialog?.querySelector<HTMLElement>('.doc-image-stage');
 const originalLink = dialog?.querySelector<HTMLAnchorElement>('[data-doc-open]');
 if (dialog && preview && zoom && stage && originalLink && typeof dialog.showModal === 'function') {
+  let origin: HTMLAnchorElement | undefined;
+  const finish = () => {
+    if (!dialog.classList.contains('shown') && dialog.open) {
+      dialog.close();
+      origin?.focus({preventScroll:true});
+    }
+  };
+  const dismiss = () => {
+    dialog.classList.remove('shown');
+    if (!dialog.getAnimations().length) finish();
+  };
+  dialog.addEventListener('transitionend', e => {
+    if (e.target === dialog && e.propertyName === 'opacity') finish();
+  });
+  dialog.addEventListener('transitioncancel', () => { if (!dialog.getAnimations().length) finish() });
+  dialog.addEventListener('cancel', e => { e.preventDefault(); dismiss() });
   function showOriginalSize(full: boolean) {
     if (!dialog || !zoom || !stage) return;
     dialog.toggleAttribute('data-original-size', full);
@@ -81,7 +97,10 @@ if (dialog && preview && zoom && stage && originalLink && typeof dialog.showModa
         preview.alt = figure.querySelector('img')?.alt ?? '';
         originalLink.href = link.href;
         showOriginalSize(false);
+        origin = link;
         dialog.showModal();
+        dialog.getBoundingClientRect();
+        dialog.classList.add('shown');
       });
     });
   });
@@ -89,8 +108,8 @@ if (dialog && preview && zoom && stage && originalLink && typeof dialog.showModa
     showOriginalSize(!dialog.hasAttribute('data-original-size'));
     if (dialog.hasAttribute('data-original-size')) stage.focus();
   });
-  dialog.querySelector('[data-doc-close]')?.addEventListener('click', () => dialog.close());
+  dialog.querySelector('[data-doc-close]')?.addEventListener('click', dismiss);
   dialog.addEventListener('click', event => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) dismiss();
   });
 }

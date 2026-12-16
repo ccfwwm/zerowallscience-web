@@ -1,0 +1,32 @@
+---
+import { zh, en } from '../content/site';
+interface Props {lang:'zh'|'en'}
+const cn = Astro.props.lang === 'zh';
+const t=cn?zh:en;
+const cg=t.cellgemma;
+const status=cn?['数据集目录 · 参考 ID','输入字段 · 条件匹配','单任务 · 批量进度','JSON · 图表 · 任务记录']:['Datasets · Reference ID','Fields · Conditions','Single jobs · Batches','JSON · Figures · Job record'];
+---
+<section class="cell section-pad" id="cellgemma" aria-labelledby="cg-title">
+  <div class="shell split">
+    <div>
+      <p class="eyebrow">{cg.kicker}</p>
+      <h2 id="cg-title">{cg.title}</h2><p class="lead">{cg.sub}</p>
+      <div role="tablist" aria-label="CellGemma" class="cg-tabs">
+        {cg.steps.map((step,i)=><button id={'cg-tab-'+i} role="tab" data-cellgemma-tab aria-selected={i===0?'true':'false'} tabindex={i===0?0:-1} aria-controls={'cg-step-'+i}><span>0{i+1}</span>{step.title}</button>)}
+      </div>
+      <p class="science-note">{cg.note}</p>
+    </div>
+    <div class="cg-screen">
+      <div class="cg-visual">
+        <img loading="lazy" width="1536" height="1024" src="/assets/portal/cell.webp" alt={cn?'细胞状态概念图':'Concept illustration of cell states'}/>
+        <canvas data-stream="transfer" aria-hidden="true"></canvas>
+      </div>
+      <div class="cg-meter" aria-hidden="true">{cg.steps.map((_,i)=><i class:list={{lit:i===0}}></i>)}</div>
+      <span class="badge">{t.demo}</span>
+      <div class="cg-panels">{cg.steps.map((step,i)=>
+        <article role="tabpanel" data-cellgemma-panel id={'cg-step-'+i} aria-labelledby={'cg-tab-'+i} aria-hidden={i!==0?'true':'false'} tabindex={i===0?0:-1}>
+          <strong>0{i+1} / 04 &nbsp; {status[i]}</strong><p>{step.desc}</p>
+        </article>)}</div>
+    </div>
+  </div>
+</section>

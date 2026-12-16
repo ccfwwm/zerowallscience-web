@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/fetch-releases.mjs && astro build",
+    "build": "node scripts/sync-platform-catalog.mjs && node scripts/fetch-releases.mjs && astro build",
     "test": "node --test scripts/tests/*.test.mjs",
     "check": "astro sync && tsc --noEmit",
     "test:browser": "node scripts/verify-browser.mjs",
@@ -23,6 +23,8 @@
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "parse5": "7.3.0",
+    "sharp": "0.34.5",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@types/three": "^0.186.0",

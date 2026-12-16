@@ -3,7 +3,7 @@ import { screenshotManifest } from '../data/manual-screenshots';
 
 const order = [
   'install', 'cloud-account', 'setup', 'models', 'chat', 'files', 'sidebars', 'references',
-  'prompting', 'skills', 'plugins', 'claude-mode', 'mcp', 'zerowall-mcp', 'powerpoint', 'image-generation', 'image-models',
+  'prompting', 'skills', 'plugins', 'claude-mode', 'mcp', 'zerowall-mcp', 'image-generation', 'image-models',
   'troubleshooting', 'cloud-routing', 'update', 'release-notes',
 ];
 export const groups = ['快速开始', '日常使用', '进阶功能', '更新与帮助'];

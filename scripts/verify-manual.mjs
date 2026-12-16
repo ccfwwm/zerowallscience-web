@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'C:/Users/ccf/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const base = process.env.SITE_PREVIEW_URL || 'http://127.0.0.1:4323';
 const output = resolve(process.env.BROWSER_OUTPUT_DIR || 'artifacts/manual');
 await mkdir(output, { recursive: true });
@@ -27,7 +27,7 @@ try {
     await query.fill('zerowallrmcp');
     assert.deepEqual(await page.locator('.doc-results a').allTextContents(), ['连接和使用 MCP', '使用 ZeroWall MCP']);
     await query.fill('ppt');
-    assert((await page.locator('.doc-results a').allTextContents()).includes('制作和导出可编辑 PPT'));
+    assert.equal(await page.locator('.doc-results a').count(),0);
     await query.fill('生图模型');
     assert((await page.locator('.doc-results a').allTextContents()).includes('配置生图模型'));
     for (const [term, title] of [['香港', '云模型断流与香港节点'], ['自定义插件', '安装和管理自定义插件'], ['拖拽', '拖拽和引用会话与文件'], ['Claude 模式', '使用 Claude Code 模式']]) {
@@ -73,7 +73,8 @@ try {
       assert(await dialog.locator('.doc-image-stage').evaluate(region => region.scrollWidth > region.clientWidth));
     }
     await page.keyboard.press('Escape');
-    assert.equal(await dialog.isVisible(), false);
+    await dialog.waitFor({state:'hidden'});
+    assert(await first.evaluate(el=>document.activeElement===el));
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.screenshot({ path: resolve(output, 'account-' + width + '.png') });
     await page.close();
@@ -81,11 +82,11 @@ try {
   const indexPage = await browser.newPage();
   await indexPage.goto(base + '/docs/');
   const articles = await indexPage.locator('.doc-home-group a').evaluateAll(links => links.map(link => link.href));
-  assert.equal(articles.length, 21);
+  assert.equal(articles.length, 20);
   for (const url of articles) {
     assert.equal((await indexPage.goto(url)).status(), 200);
     assert.equal(await indexPage.locator('h1').count(), 1);
-    if (['prompting', 'skills', 'mcp', 'zerowall-mcp', 'powerpoint', 'image-generation', 'image-models', 'references', 'plugins', 'claude-mode', 'cloud-routing'].some(id => url.endsWith('/' + id + '/'))) {
+    if (['prompting', 'skills', 'mcp', 'zerowall-mcp', 'image-generation', 'image-models', 'references', 'plugins', 'claude-mode', 'cloud-routing'].some(id => url.endsWith('/' + id + '/'))) {
       assert.equal(await indexPage.locator('.doc-step figure').count(), await indexPage.locator('.doc-step').count(), 'Every tutorial step has a screenshot on ' + url);
     }
     const articleText = await indexPage.locator('main').innerText();

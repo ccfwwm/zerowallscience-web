@@ -1,0 +1,337 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FigureYa · HTML</title>
+<style>body{font:15px/1.7 system-ui,sans-serif;margin:5%;color:#152332;background:white;overflow-wrap:anywhere}pre,table{display:block;overflow:auto;padding:1em;background:#f3f7fb;border-radius:6px}img{max-width:100%;height:auto}td,th{padding:.35em}</style><div>
+
+
+
+
+<div>
+
+
+
+<h1>FigureYa191bestLogistic</h1>
+
+</div>
+
+
+<p><strong>Author(s)</strong>: Xiaofan Lu<br>
+<strong>Reviewer(s)</strong>: Ying Ge, Junyi Shen<br>
+<strong>Date</strong>: 2025-09-22</p>
+<div>
+<h1>Academic Citation</h1>
+<p>If you use this code in your work or research, we kindly request that
+you cite our publication:</p>
+<p>Xiaofan Lu, et al. (2025). FigureYa: A Standardized Visualization
+Framework for Enhancing Biomedical Data Interpretation and Research
+Efficiency. iMetaMed. https://doi.org/10.1002/imm3.70005</p>
+</div>
+<div>
+<h1>需求描述</h1>
+</div>
+<div>
+<h1>Requirement</h1>
+<p>找最佳截断值，然后用截断值分组，生成分组后的数据。最好每一个变量带有一个标有最佳截断值的roc曲线。
+Find the best cutoff value, then group with the cutoff value, and
+generate the grouped data. It is best that each variable has an roc
+curve marked with the optimal cutoff value.</p>
+<p>换句话说：y~x，这个x原本是连续变量，现在要换成分类变量，使得它在预测y的时候有最小的p值。
+In other words: y~x. This x was originally a continuous variable, but
+now it needs to be changed to a categorical variable so that it has the
+minimum p-value when predicting y.</p>
+</div>
+<div>
+<h1>应用场景</h1>
+</div>
+<div>
+<h1>Application Scenarios</h1>
+<p>利用ROC寻找连续变量的最佳cutoff，并根据该cutoff划分两组做单变量逻辑回归
+ROC was used to find the best cutoff for continuous variables, and two
+groups were divided based on this cutoff for univariate logistic
+regression</p>
+</div>
+<div>
+<h1>环境设置</h1>
+</div>
+<div>
+<h1>Environment Setup</h1>
+<pre><code>source("install_dependencies.R")</code></pre>
+<pre><code>## Starting R package installation...
+## ===========================================
+## 
+## Installing CRAN packages...
+## Package already installed: SimDesign 
+## Package already installed: pROC 
+## 
+## ===========================================
+## Package installation completed!
+## You can now run your R scripts in this directory.</code></pre>
+<pre><code>library(SimDesign) # 用于沉默逐步回归的信息  # Information for silent stepwise regression
+library(pROC) # 用于计算曲线下面积   # is used to calculate the area under the curve</code></pre>
+<pre><code>## Type 'citation("pROC")' for a citation.</code></pre>
+<pre><code>## 
+## Attaching package: 'pROC'</code></pre>
+<pre><code>## The following objects are masked from 'package:stats':
+## 
+##     cov, smooth, var</code></pre>
+<pre><code>Sys.setenv(LANGUAGE = "en") #显示英文报错信息  # displays an English error message
+options(stringsAsFactors = FALSE) #禁止chr转成factor   # prohibit chr from being converted to factor</code></pre>
+</div>
+<div>
+<h1>输入文件</h1>
+</div>
+<div>
+<h1>Input File</h1>
+<p>easy_input.csv，每行一个sample，第一列是sample
+ID，第二列为分组（响应变量），其后每列一个特征（自变量）。
+easy_input.csv, each row contains one sample. The first column is the
+sample ID, the second column is the group (response variable), and each
+subsequent column contains a feature (independent variable).</p>
+<pre><code>dat &lt;- read.table("easy_input.txt",row.names = 1,sep = "\t",header = T,check.names = F,stringsAsFactors = F)
+rownames(dat) &lt;- paste0("P",rownames(dat))
+colnames(dat)[2:10] &lt;- paste0("V",colnames(dat)[2:10]) 
+dat[1:3, 1:3]</code></pre>
+<pre><code>##    Response  V1  V2
+## P0        0 309  38
+## P1        1 714   9
+## P2        1 728 200</code></pre>
+<pre><code># 自定义颜色，可以继续添加
+# Custom colors can be added further
+jco &lt;- c("#2874C5","#EABF00","#868686","#C6524A","#80A7DE")</code></pre>
+</div>
+<div>
+<h1>循环运算单变量逻辑回归并画图</h1>
+</div>
+<div>
+<h1>Perform loop operations on univariate logistic regression and draw
+graphs</h1>
+<pre><code>rname &lt;- "Response" #设置响应变量y的变量名 # Set the variable name of the response variable y
+vname &lt;- setdiff(colnames(dat), rname) # 设置自变量x的变量名  # sets the variable name of the independent variable x
+
+#auc.cutoff &lt;- 0.6 # auc的阈值   # The threshold of auc
+outTab &lt;- NULL
+new_dat &lt;- data.frame(r = dat[,rname],row.names = rownames(dat),stringsAsFactors = F); colnames(new_dat) &lt;- rname
+
+for (v in vname) {
+  # 计算ROC相关统计量
+  # Calculate ROC-related statistics
+  TP.value &lt;- c()
+  FP.value &lt;- c()
+  FN.value &lt;- c()
+  TN.value &lt;- c()
+  TPR.value &lt;- c()
+  FPR.value &lt;- c()
+
+  subdat &lt;- as.data.frame(na.omit(dat[,c(rname,v)]))
+  value &lt;- sort(subdat[,v]) # ROC的滑动窗口  # ROC Sliding window
+  for (pb in value) {
+    tmp &lt;- subdat
+    tmp$PredClass &lt;- ifelse(tmp[,v] &gt;= pb,1,0)
+
+    TP = sum(tmp$PredClass == 1 &amp; tmp[,rname] == 1)
+    FP = sum(tmp$PredClass == 1 &amp; tmp[,rname] == 0)
+    FN = sum(tmp$PredClass == 0 &amp; tmp[,rname] == 1)
+    TN = sum(tmp$PredClass == 0 &amp; tmp[,rname] == 0)
+    TPR = TP / (TP + FN)
+    FPR = FP / (FP + TN)
+
+    TP.value &lt;- c(TP.value,TP)
+    FP.value &lt;- c(FP.value,FP)
+    FN.value &lt;- c(FN.value,FN)
+    TN.value &lt;- c(TN.value,TN)
+    TPR.value &lt;- c(TPR.value,TPR)
+    FPR.value &lt;- c(FPR.value,FPR)
+  }
+  ROC.point &lt;- data.frame(FPR = FPR.value, TPR = TPR.value)
+  roc_obj &lt;- roc(subdat[,rname], subdat[,v])
+  auc &lt;- round(auc(roc_obj), 3)
+
+  if(auc &lt; 0.5) { # 如果AUC小于0.5，反向绘制ROC  # If the AUC is less than 0.5, plot the ROC in reverse
+    
+    TP.value &lt;- c()
+    FP.value &lt;- c()
+    FN.value &lt;- c()
+    TN.value &lt;- c()
+    TPR.value &lt;- c()
+    FPR.value &lt;- c()
+    
+    for (pb in value) {
+      tmp &lt;- subdat
+      tmp$PredClass &lt;- ifelse(tmp[,v] &gt;= pb,0,1)
+      
+      TP = sum(tmp$PredClass == 1 &amp; tmp[,rname] == 1)
+      FP = sum(tmp$PredClass == 1 &amp; tmp[,rname] == 0)
+      FN = sum(tmp$PredClass == 0 &amp; tmp[,rname] == 1)
+      TN = sum(tmp$PredClass == 0 &amp; tmp[,rname] == 0)
+      TPR = TP / (TP + FN)
+      FPR = FP / (FP + TN)
+      
+      TP.value &lt;- c(TP.value,TP)
+      FP.value &lt;- c(FP.value,FP)
+      FN.value &lt;- c(FN.value,FN)
+      TN.value &lt;- c(TN.value,TN)
+      TPR.value &lt;- c(TPR.value,TPR)
+      FPR.value &lt;- c(FPR.value,FPR)
+    }
+    ROC.point &lt;- data.frame(FPR = FPR.value, TPR = TPR.value)
+    roc_obj &lt;- roc(subdat[,rname], -subdat[,v])  # 使用负值进行反向计算
+    auc &lt;- round(auc(roc_obj), 3)
+
+  }
+  
+  # if(auc &lt; auc.cutoff) { # 如果AUC低于阈值则跳过该变量 #If the AUC is below the threshold, skip this variable
+  # next()
+  # } else{
+    cat(paste0("Variable of ",v," has an AUC of ", auc,".\n"))
+    youden &lt;- ROC.point$TPR - ROC.point$FPR # 计算Youden指数：sensitivity + specificity - 1  # Calculate the Youden index: sensitivity + specificity -1
+    y.index &lt;- which.max(youden) # 找到Youden指数达到最大值时的索引  # Find the index when the Youden index reaches its maximum value
+    
+    # 绘制ROC曲线  # Draw the ROC curve
+    pdf(paste0("roc for cutoff of ",v,".pdf"),width = 4,height = 4)
+    par(bty="o", mgp = c(1.9,.33,0), mar=c(3.1,3.1,2.1,2.1)+.1, las=1, tcl=-.25)
+    plot(ROC.point$FPR, ROC.point$TPR, 
+         col=jco[1], 
+         xlab="1-Specificity (FPR)", 
+         ylab="Sensitivity (TPR)", 
+         main="", lwd=2, type="l", 
+         xlim=c(0,1),ylim=c(0,1))
+    lines(x=c(0,1),y=c(0,1),lwd=1.5,lty=2,col="grey60")
+    text(0,1,paste0("AUC = ",auc),pos = 4,cex = 1.2) # 写出AUC  # Write the AUC
+    points(ROC.point$FPR[y.index], # 标记最优点  # mark the best points
+           ROC.point$TPR[y.index],
+           col = jco[2],
+           pch = 19,
+           cex = 1.5)
+    if(ROC.point$FPR[y.index] &lt; 0.5) {
+      text(ROC.point$FPR[y.index] + 0.02, # 写出最优点的变量阈值  # Write the optimal variable threshold
+           ROC.point$TPR[y.index],
+           labels = paste0("Best cutoff = ",round(value[y.index],2)),
+           pos = 4,
+           cex = 1.2)
+    } else {
+      text(ROC.point$FPR[y.index] - 0.02, # 写出最优点的变量阈值  # Write the optimal variable threshold
+           ROC.point$TPR[y.index],
+           labels = paste0("Best cutoff = ",round(value[y.index],2)),
+           pos = 2,
+           cex = 1.2)
+    }
+    
+    invisible(dev.off())
+    
+    # 执行单变量逻辑回归
+    # Perform univariate logistic regression
+    subdat$new_group &lt;- ifelse(subdat[,v] &gt;= value[y.index], 1,0)
+    f &lt;- as.formula(paste0(rname,"~ new_group")) # 创建公式  # Create Formulas
+    t &lt;- subdat[,c(rname,"new_group")]
+    
+    # 单变量逻辑回归
+    # Univariate Logistic regression
+    l &lt;- glm(f, 
+             data = t, 
+             family = "binomial", 
+             control = list(maxit = 50), 
+             na.action = na.exclude)
+    s &lt;- format(round(exp(cbind("OR" = coef(l), confint.default(l, level = 0.95)))[2,],3),nsmall = 3) # 调整格式  # Adjust Format
+    s &lt;- paste0(s[1]," (",s[2],"-",s[3],")")
+    p &lt;- format(round(summary(l)$coefficients[2,4],3),nsmall = 3)
+    
+    # 生成表格
+    # Generate Table
+    outTab &lt;- rbind.data.frame(outTab,
+                               data.frame(variable = v,
+                                          auc = auc,
+                                          cutoff = value[y.index],
+                                          logistic.pvalue = p,
+                                          logistic.or = s,
+                                          stringsAsFactors = F),
+                         stringsAsFactors = F)
+    subdat2 &lt;- dat[,v,drop = F]
+    subdat2$new_group &lt;- ifelse(subdat2[,v] &gt;= value[y.index], 1,0)
+    tmp &lt;- data.frame(o = subdat2[,v],
+                      v = subdat2$new_group,
+                      stringsAsFactors = F) 
+    colnames(tmp) &lt;- c(v,paste0(v,"_new"))
+    new_dat &lt;- cbind.data.frame(new_dat,tmp)
+  #}
+}</code></pre>
+<pre><code>## Setting levels: control = 0, case = 1</code></pre>
+<pre><code>## Setting direction: controls &gt; cases</code></pre>
+<pre><code>## Variable of V1 has an AUC of 0.543.</code></pre>
+<pre><code>## Setting levels: control = 0, case = 1</code></pre>
+<pre><code>## Setting direction: controls &lt; cases</code></pre>
+<pre><code>## Setting levels: control = 0, case = 1</code></pre>
+<pre><code>## Setting direction: controls &gt; cases</code></pre>
+<pre><code>## Variable of V2 has an AUC of 0.495.</code></pre>
+<pre><code>## Setting levels: control = 0, case = 1</code></pre>
+<pre><code>## Setting direction: controls &lt; cases</code></pre>
+<pre><code>## Variable of V3 has an AUC of 0.526.</code></pre>
+<pre><code>## Setting levels: control = 0, case = 1
+## Setting direction: controls &lt; cases</code></pre>
+<pre><code>## Variable of V4 has an AUC of 0.5.</code></pre>
+<pre><code>## Setting levels: control = 0, case = 1
+## Setting direction: controls &lt; cases</code></pre>
+<pre><code>## Variable of V5 has an AUC of 0.626.</code></pre>
+<pre><code>## Setting levels: control = 0, case = 1
+## Setting direction: controls &lt; cases</code></pre>
+<pre><code>## Variable of V6 has an AUC of 0.58.</code></pre>
+<pre><code>## Setting levels: control = 0, case = 1</code></pre>
+<pre><code>## Setting direction: controls &gt; cases</code></pre>
+<pre><code>## Variable of V7 has an AUC of 0.607.</code></pre>
+<pre><code>## Setting levels: control = 0, case = 1
+## Setting direction: controls &gt; cases</code></pre>
+<pre><code>## Variable of V8 has an AUC of 0.572.</code></pre>
+<pre><code>## Setting levels: control = 0, case = 1
+## Setting direction: controls &gt; cases</code></pre>
+<pre><code>## Variable of V9 has an AUC of 0.544.</code></pre>
+<pre><code># 输出表格
+# Output Table
+write.table(outTab,"univariate logistic results under best roc cutoff.txt",sep = "\t",row.names = F,quote = F)
+write.table(new_dat,"new data under best roc cutoff.txt",sep = "\t",row.names = T,col.names = NA,quote = F)</code></pre>
+</div>
+<div>
+<h1>Session Info</h1>
+<pre><code>sessionInfo()</code></pre>
+<pre><code>## R version 4.5.1 (2025-06-13)
+## Platform: x86_64-pc-linux-gnu
+## Running under: Ubuntu 24.04.3 LTS
+## 
+## Matrix products: default
+## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+## 
+## locale:
+##  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+##  [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+##  [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+## [10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+## 
+## time zone: UTC
+## tzcode source: system (glibc)
+## 
+## attached base packages:
+## [1] stats     graphics  grDevices utils     datasets  methods   base     
+## 
+## other attached packages:
+## [1] pROC_1.19.0.1  SimDesign_2.21
+## 
+## loaded via a namespace (and not attached):
+##  [1] future.apply_1.20.0 jsonlite_2.0.0      dplyr_1.1.4        
+##  [4] compiler_4.5.1      brio_1.1.5          Rcpp_1.1.0         
+##  [7] tidyselect_1.2.1    clipr_0.8.0         parallel_4.5.1     
+## [10] jquerylib_0.1.4     globals_0.18.0      yaml_2.3.10        
+## [13] fastmap_1.2.0       R6_2.6.1            generics_0.1.4     
+## [16] knitr_1.50          future_1.67.0       tibble_3.3.0       
+## [19] bslib_0.9.0         pillar_1.11.1       R.utils_2.13.0     
+## [22] rlang_1.1.6         testthat_3.2.3      cachem_1.1.0       
+## [25] xfun_0.53           audio_0.1-11        sass_0.4.10        
+## [28] cli_3.6.5           magrittr_2.0.4      progressr_0.16.0   
+## [31] digest_0.6.37       pbapply_1.7-4       beepr_2.0          
+## [34] lifecycle_1.0.4     R.methodsS3_1.8.2   R.oo_1.27.1        
+## [37] vctrs_0.6.5         evaluate_1.0.5      glue_1.8.0         
+## [40] listenv_0.9.1       sessioninfo_1.2.3   codetools_0.2-20   
+## [43] parallelly_1.45.1   rmarkdown_2.29      tools_4.5.1        
+## [46] pkgconfig_2.0.3     htmltools_0.5.8.1</code></pre>
+</div>
+
+
+
+
+</div>
