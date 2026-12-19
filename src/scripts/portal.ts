@@ -1,4 +1,5 @@
 import {animate, inView} from 'motion';
+import {detectPlatformTarget} from '../lib/download-platform.mjs';
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const paused=()=>document.documentElement.classList.contains('motion-paused');
@@ -19,6 +20,51 @@ function motionControl() {
     try {localStorage.setItem('portal-pause',paused()?'1':'0')} catch {}
   });
   reduced.addEventListener('change',()=>update(paused()));
+}
+
+function initDownloads() {
+  const root=document.querySelector<HTMLElement>('[data-download-root]');
+  if(!root) return;
+  const cards=[...root.querySelectorAll<HTMLAnchorElement>('[data-download-card]')];
+  const choices=[...root.querySelectorAll<HTMLButtonElement>('[data-platform-choice]')];
+  const primary=root.querySelector<HTMLAnchorElement>('[data-download-primary]');
+  const status=root.querySelector<HTMLElement>('[data-download-status]');
+  const primaryLabel=root.querySelector<HTMLElement>('[data-download-primary-label]');
+  const primarySize=root.querySelector<HTMLElement>('[data-download-primary-size]');
+  const lang=document.documentElement.lang==='zh-CN'?'zh':'en';
+  const names:Record<string,string>=lang==='zh'?{'win-x64':'Windows','mac-arm64':'macOS Apple 芯片','mac-x64':'macOS Intel','linux-x64':'Linux'}:{'win-x64':'Windows','mac-arm64':'macOS Apple silicon','mac-x64':'macOS Intel','linux-x64':'Linux'};
+  const choose=(target:string|null)=>{
+    const card=cards.find(item=>item.dataset.platform===target);
+    choices.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.platformChoice===target)));
+    cards.forEach(item=>{
+      const current=item===card;
+      item.setAttribute('aria-current',String(current));
+      const badge=item.querySelector<HTMLElement>('[data-download-recommended]');
+      if(badge) badge.hidden=!current;
+    });
+    if(!card || !primary) {
+      primary?.setAttribute('aria-disabled','true');
+      if(status) status.textContent=lang==='zh'?'请选择你的设备平台':'Choose your device platform';
+      return;
+    }
+    primary.href=card.href; primary.download=card.download;
+    primary.setAttribute('aria-disabled','false');
+    if(primaryLabel) primaryLabel.textContent=(lang==='zh'?'下载 ':'Download ')+names[target||''];
+    if(primarySize) primarySize.textContent=card.querySelector('[data-file-size]')?.textContent||'';
+    if(status) status.textContent=(lang==='zh'?'已为当前设备推荐 · ':'Recommended for this device · ')+names[target||''];
+  };
+  const nav=navigator as Navigator & { userAgentData?: { architecture?: string; platform?: string; getHighEntropyValues?: (hints:string[])=>Promise<{architecture?:string}> } };
+  const initial=detectPlatformTarget({userAgent:navigator.userAgent,platform:navigator.platform,architecture:nav.userAgentData?.architecture});
+  choose(initial);
+  choices.forEach(button=>button.addEventListener('click',()=>choose(button.dataset.platformChoice||null)));
+  if(initial?.startsWith('mac-') && nav.userAgentData?.getHighEntropyValues) {
+    void nav.userAgentData.getHighEntropyValues(['architecture']).then(result=>choose(detectPlatformTarget({userAgent:navigator.userAgent,platform:navigator.platform,architecture:result.architecture}))).catch(()=>{});
+  }
+  document.querySelectorAll<HTMLAnchorElement>('[data-download-trigger]').forEach(trigger=>trigger.addEventListener('click',()=>{
+    const target=detectPlatformTarget({userAgent:navigator.userAgent,platform:navigator.platform,architecture:nav.userAgentData?.architecture});
+    choose(target);
+    if(primary) window.setTimeout(()=>primary.focus({preventScroll:true}),0);
+  }));
 }
 function dataFlow(canvas:HTMLCanvasElement) {
   const ctx=canvas.getContext('2d');
@@ -139,6 +185,7 @@ export function initPortal() {
   document.documentElement.setAttribute('data-ready','');
   motionControl();
   document.querySelectorAll<HTMLCanvasElement>('canvas[data-stream]').forEach(dataFlow);
+  initDownloads();
   const meter=document.querySelectorAll<HTMLElement>('.cg-meter i');
   const tabs=[...document.querySelectorAll<HTMLButtonElement>('[data-cellgemma-tab]')];
   const panels=[...document.querySelectorAll<HTMLElement>('[data-cellgemma-panel]')];

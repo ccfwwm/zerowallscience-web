@@ -28,7 +28,7 @@ const tools=['omicverse','cellgemma','data','faerskit','figureya','tooluniverse'
           <h1>{t.hero.line1}<span>{t.hero.line2}</span></h1>
           <p class="lead">{t.hero.sub}</p>
           <div class="actions">
-            <a class="button primary" href="#download"><Icon name="download"/>{t.download}</a>
+            <a class="button primary" href="#download" data-download-trigger><Icon name="download"/><span data-download-trigger-label>{t.download}</span></a>
             <a class="button" href={home+'platform/'}>{cn?'探索科研平台':'Explore platform'}<Icon name="arrow"/></a>
           </div>
           <p class="systems">{t.hero.platform}</p>

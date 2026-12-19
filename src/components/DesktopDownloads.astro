@@ -10,17 +10,25 @@ const labels: Record<string, [string, string]> = {
   'linux-x64': ['Linux', 'x64'],
 };
 ---
-<section id="download" class="download-section section-pad" aria-labelledby="downloads-title" data-desktop-version={release.version}>
+<section id="download" class="download-section section-pad" aria-labelledby="downloads-title" data-download-root data-desktop-version={release.version}>
   <div class="shell">
     <div class="downloads">
       <header>
         <div class="product"><img src="/assets/v2/zerowall-icon.png" width="36" height="36" alt="" />ZeroWall Science <span data-release-version>v{release.version}</span></div>
         <h2 id="downloads-title">{zh ? '下载桌面版' : 'Download the desktop app'}</h2>
-        <p>{zh ? '选择你的操作系统。Mac 用户可在苹果菜单的「关于本机」中查看芯片或处理器。' : 'Choose your operating system. On a Mac, open About This Mac in the Apple menu to check your chip or processor.'}</p>
+        <p>{zh ? '已根据当前设备自动推荐安装包，也可以随时手动切换平台。Mac 用户可在「关于本机」中查看芯片或处理器。' : 'The installer is recommended for your current device. You can switch platforms at any time. On a Mac, use About This Mac to check the chip or processor.'}</p>
+        <div class="download-detected" role="status" aria-live="polite" data-download-status>{zh ? '正在识别设备平台…' : 'Detecting your device…'}</div>
+        <div class="platform-choice" role="group" aria-label={zh ? '选择下载平台' : 'Choose a download platform'}>
+          {['win-x64','mac-arm64','mac-x64','linux-x64'].map(target => <button type="button" data-platform-choice={target} aria-pressed="false">{labels[target][0]}<small>{labels[target][1]}</small></button>)}
+        </div>
+        <a class="download-primary" href="#download" data-download-primary aria-disabled="true">
+          <Icon name="download" size={21} /><span data-download-primary-label>{zh ? '选择推荐版本' : 'Choose a recommended version'}</span><small data-download-primary-size></small>
+        </a>
       </header>
       <div class="installers">
         {installers.map(file => (
-          <a href={file.url} download={file.name} data-platform={file.target}>
+          <a href={file.url} download={file.name} data-platform={file.target} data-download-card aria-current="false">
+            <em data-download-recommended hidden>{zh ? '推荐版本' : 'Recommended'}</em>
             <div><strong>{labels[file.target][0]}</strong><span>{labels[file.target][1]}</span></div>
             <Icon name="download" size={21} />
             <small>{file.name.endsWith('AppImage') ? 'AppImage' : file.name.split('.').pop()?.toUpperCase()} · <span data-file-size>{Math.round(file.size / 1048576)} MiB</span></small>
@@ -45,9 +53,22 @@ const labels: Record<string, [string, string]> = {
   .product span { font: 13px 'JetBrains Mono', monospace; color: var(--accent); }
   .downloads h2 { font-size: clamp(30px, 3vw, 44px); text-wrap: balance; }
   p { color: #b7c8da; line-height: 1.75; font-size: 16px; }
+  .download-detected { margin-top: 12px; color: var(--accent); font: 12px 'JetBrains Mono', monospace; }
+  .platform-choice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .platform-choice button { border: 1px solid var(--line2); border-radius: 999px; padding: 8px 12px; color: #b7c8da; background: #071a2c; cursor: pointer; font: inherit; transition: border-color .2s, color .2s, background-color .2s; }
+  .platform-choice button small { display: block; margin-top: 2px; color: #8099ae; font-size: 10px; }
+  .platform-choice button[aria-pressed="true"] { color: #04202d; background: var(--accent); border-color: var(--accent); }
+  .platform-choice button[aria-pressed="true"] small { color: #164653; }
+  .download-primary { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; padding: 13px 16px; border-radius: 10px; color: #04202d; background: var(--accent); font-weight: 700; text-decoration: none; transition: transform .2s, background-color .2s, opacity .2s; }
+  .download-primary:hover { background: #97edf4; transform: translateY(-1px); }
+  .download-primary[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+  .download-primary small { color: #164653; font: 12px 'JetBrains Mono', monospace; }
   .installers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .installers a { background: var(--surface2); border: 1px solid var(--line2); border-radius: 14px; display: grid; grid-template-columns: 1fr auto; padding: 20px; align-items: center; gap: 14px 6px; color: var(--accent); }
-  .installers a:is(:hover,:focus-visible) { border-color: var(--accent); background: var(--accent-soft); }
+  .installers a:is(:hover,:focus-visible), .installers a[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .installers a[aria-current="true"] { box-shadow: 0 0 0 2px #75eff244, 0 14px 32px #00131d55; }
+  .installers a { position: relative; }
+  .installers em { position: absolute; top: 10px; right: 12px; color: var(--accent); font-size: 11px; font-style: normal; }
   .installers strong { display: block; color: var(--fg); font-size: 20px; margin-bottom: 3px; }
   .installers div span { font-size: 14px; color: #cfdeed; }
   small { grid-column: 1/-1; font: 12px 'JetBrains Mono', monospace; color: #a8bdd1; }

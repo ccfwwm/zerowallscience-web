@@ -3,4 +3,4 @@ import Icon from './Icon.astro';
 interface Props { label: string; class?: string; href?: string; }
 const { label, href = '#download', class: className = 'button button-primary' } = Astro.props;
 ---
-<a class={className} href={href}><Icon name="download" size={18} /><span>{label}</span></a>
+<a class={className} href={href} data-download-trigger><Icon name="download" size={18} /><span data-download-trigger-label>{label}</span></a>

@@ -55,6 +55,15 @@ try {
       assert(await page.locator('.stack>g').evaluateAll(layers=>new Set(layers.map(layer=>layer.getBoundingClientRect().y)).size===4))
     }
     assert.equal(await page.locator('[data-platform]').count(),4)
+    const recommended=page.locator('[data-download-card][aria-current="true"]')
+    assert.equal(await recommended.count(),1)
+    assert.notEqual(await page.locator('[data-download-primary][aria-disabled="false"]').count(),0)
+    const detected=await recommended.getAttribute('data-platform')
+    assert.match(detected||'',/^(win-x64|mac-arm64|mac-x64|linux-x64)$/)
+    await page.locator('[data-platform-choice="linux-x64"]').click()
+    assert.equal(await page.locator('[data-download-card][aria-current="true"]').getAttribute('data-platform'),'linux-x64')
+    assert.match(await page.locator('[data-download-primary]').getAttribute('href')||'',/linux-x64\.AppImage$/)
+    await page.locator(`[data-platform-choice="${detected}"]`).click()
     if(width<960){
       await page.locator('.menu-toggle').click()
       await page.keyboard.press('Escape')

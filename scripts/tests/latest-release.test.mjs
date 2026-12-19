@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fetchLatestRelease } from '../../src/lib/latest-release.mjs';
+import { detectPlatformTarget } from '../../src/lib/download-platform.mjs';
+
+test('detects the matching installer target from common desktop user agents', () => {
+  assert.equal(detectPlatformTarget({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', platform: 'Win32' }), 'win-x64');
+  assert.equal(detectPlatformTarget({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64)', platform: 'Linux x86_64' }), 'linux-x64');
+  assert.equal(detectPlatformTarget({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel', architecture: 'x86' }), 'mac-x64');
+  assert.equal(detectPlatformTarget({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)', platform: 'MacIntel', architecture: 'arm' }), 'mac-arm64');
+  assert.equal(detectPlatformTarget({ userAgent: 'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0)', platform: 'Linux x86_64' }), 'linux-x64');
+  assert.equal(detectPlatformTarget({ userAgent: 'Mozilla/5.0', platform: 'Unknown' }), null);
+});
 const metadata = { version: '8.4.0', assetUrl: 'https://zerowall.chengxunkeji.cn/stable/releases/8.4.0/app.exe', assetName: 'app.exe', assetSha256: '7'.repeat(64), sizeBytes: 289188026, publishedAt: '2026-10-19T06:17:37Z' };
 test('valid metadata updates native downloads, version and size in one shared request', async () => {
   const { refreshDownloadLinks } = await import(`../../src/lib/latest-release.mjs?case=${Date.now()}`);

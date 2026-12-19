@@ -25,6 +25,15 @@ export function refreshDownloadLinks(root = document, options = {}) {
         link.download = asset.name;
         link.querySelector('[data-file-size]').textContent = Math.round(asset.size / 1048576) + ' MiB';
       }
+      const selected = group.querySelector('[data-download-card][aria-current="true"]');
+      const primary = root.querySelector?.('[data-download-primary]');
+      if (selected && primary && primary.getAttribute('aria-disabled') === 'false') {
+        primary.href = selected.href;
+        primary.download = selected.download;
+        const size = selected.querySelector('[data-file-size]')?.textContent;
+        const sizeNode = primary.querySelector('[data-download-primary-size]');
+        if (sizeNode && size) sizeNode.textContent = size;
+      }
       group.querySelector('[data-checksums]').href = new URL('SHA256SUMS.txt', metadata.assetUrl).href;
       group.querySelector('[data-release-page]').href = 'https://github.com/ccfwwm/zerowallscience/releases/tag/v' + metadata.version;
       group.dataset.desktopVersion = metadata.version;
