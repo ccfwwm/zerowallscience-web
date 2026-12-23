@@ -1,4 +1,5 @@
 export const RELEASE_METADATA_URL = 'https://zerowall.chengxunkeji.cn/stable/releases/latest.json';
+export const NEWUI_RELEASE_ROOT = 'https://zerowall.chengxunkeji.cn/newui/releases/';
 
 export function parseReleaseMetadata(value, metadataUrl = RELEASE_METADATA_URL) {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
@@ -44,7 +45,7 @@ export function releaseSnapshot(metadata) {
     name: metadata.name,
     published: metadata.publishedAt,
     url: metadata.assetUrl,
-    assets: [{
+    assets: metadata.assets ?? [{
       name: metadata.assetName,
       size: metadata.sizeBytes,
       url: metadata.assetUrl,
@@ -87,4 +88,52 @@ export async function desktopAssets(metadata, fetcher = fetch) {
     }
     return { target: suffix.split('.')[0], name, size, url, sha256 };
   }));
+}
+
+// The stable pointer carries the current version. Complete desktop artifacts
+// are published under the newui tree, with one signed release manifest per
+// platform. Resolving those manifests keeps the public download page current.
+export async function newuiDesktopAssets(version, fetcher = fetch) {
+  const targets = [
+    ['win-x64', 'win-x64.exe'],
+    ['mac-arm64', 'mac-arm64.dmg'],
+    ['mac-x64', 'mac-x64.dmg'],
+    ['linux-x64', 'linux-x64.AppImage'],
+  ];
+  const options = { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(15000) };
+  return Promise.all(targets.map(async ([target, suffix]) => {
+    const directory = new URL(`${version}/${target}/`, NEWUI_RELEASE_ROOT);
+    const response = await fetcher(new URL('release.json', directory).href, options);
+    if (!response.ok) throw new Error(`Release manifest unavailable for ${target}`);
+    const manifest = await response.json();
+    if (manifest?.version !== version || manifest?.target !== target) throw new Error(`Release manifest identity mismatch for ${target}`);
+    const expectedName = `zerowall-science-${version}-${suffix}`;
+    const file = Array.isArray(manifest?.files) ? manifest.files.find(item => item?.key?.endsWith('/' + expectedName)) : null;
+    if (!file || typeof file.key !== 'string' || !Number.isSafeInteger(file.bytes) || file.bytes <= 0 || !/^[a-f0-9]{64}$/u.test(file.sha256 || '')) {
+      throw new Error(`Invalid release manifest for ${target}`);
+    }
+    const expectedKey = `newui/releases/${version}/${target}/${expectedName}`;
+    if (file.key !== expectedKey) throw new Error(`Unexpected release path for ${target}`);
+    return { target, name: expectedName, size: file.bytes, url: new URL(`${target}/${expectedName}`, new URL(`${version}/`, NEWUI_RELEASE_ROOT)).href, sha256: file.sha256 };
+  }));
+}
+
+export async function resolveDesktopRelease(metadata, fetcher = fetch) {
+  try {
+    const assets = await newuiDesktopAssets(metadata.version, fetcher);
+    const windows = assets.find(asset => asset.target === 'win-x64');
+    return {
+      ...metadata,
+      assetUrl: windows.url,
+      assetName: windows.name,
+      assetSha256: windows.sha256,
+      sizeBytes: windows.size,
+      assets,
+      checksumUrl: `https://github.com/ccfwwm/zerowallscience/releases/download/v${metadata.version}/SHA256SUMS.txt`,
+      source: 'newui',
+    };
+  } catch {
+    const assets = await desktopAssets(metadata, fetcher);
+    return { ...metadata, assets, source: 'stable' };
+  }
 }

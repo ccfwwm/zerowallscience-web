@@ -1,4 +1,4 @@
-import { desktopAssets, parseReleaseMetadata, RELEASE_METADATA_URL } from '../../scripts/release-metadata.mjs';
+import { parseReleaseMetadata, RELEASE_METADATA_URL, resolveDesktopRelease } from '../../scripts/release-metadata.mjs';
 export async function fetchLatestRelease({ fetcher = fetch, timeoutMs = 3000, metadataUrl = RELEASE_METADATA_URL } = {}) {
   const controller = new AbortController(); let timer;
   try {
@@ -17,7 +17,11 @@ export function refreshDownloadLinks(root = document, options = {}) {
     if (group) {
       if (group.dataset.desktopVersion === metadata.version) return;
       let assets;
-      try { assets = await desktopAssets(metadata, options.fetcher); }
+      try {
+        const resolved = await resolveDesktopRelease(metadata, options.fetcher);
+        metadata = resolved;
+        assets = resolved.assets;
+      }
       catch { return; } // Keep the complete static release during a partial rollout.
       for (const asset of assets) {
         const link = group.querySelector('[data-platform="' + asset.target + '"]');
@@ -34,7 +38,7 @@ export function refreshDownloadLinks(root = document, options = {}) {
         const sizeNode = primary.querySelector('[data-download-primary-size]');
         if (sizeNode && size) sizeNode.textContent = size;
       }
-      group.querySelector('[data-checksums]').href = new URL('SHA256SUMS.txt', metadata.assetUrl).href;
+      group.querySelector('[data-checksums]').href = metadata.checksumUrl ?? `https://github.com/ccfwwm/zerowallscience/releases/download/v${metadata.version}/SHA256SUMS.txt`;
       group.querySelector('[data-release-page]').href = 'https://github.com/ccfwwm/zerowallscience/releases/tag/v' + metadata.version;
       group.dataset.desktopVersion = metadata.version;
     }

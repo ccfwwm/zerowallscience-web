@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { desktopAssets, parseReleaseMetadata, RELEASE_METADATA_URL, releaseSnapshot } from '../release-metadata.mjs';
+import { desktopAssets, newuiDesktopAssets, parseReleaseMetadata, RELEASE_METADATA_URL, releaseSnapshot } from '../release-metadata.mjs';
 
 const valid = {
   version: '4.0.11',
@@ -47,4 +47,19 @@ test('requires all four filenames, checksums and available downloads for one rel
   await assert.rejects(desktopAssets(valid, mock(entries.concat(entries[1]))), /checksum/);
   await assert.rejects(desktopAssets(valid, mock(entries, '.dmg')), /unavailable/);
   await assert.rejects(desktopAssets({ ...valid, sizeBytes: 1 }, mock(entries)), /differs/);
+});
+
+test('resolves the complete newui release tree for every desktop platform', async () => {
+  const suffixes = [['win-x64', 'win-x64.exe'], ['mac-arm64', 'mac-arm64.dmg'], ['mac-x64', 'mac-x64.dmg'], ['linux-x64', 'linux-x64.AppImage']];
+  const mock = async url => {
+    const match = /releases\/(\d+\.\d+\.\d+)\/([^/]+)\/release\.json$/.exec(url);
+    assert(match);
+    const [, version, target] = match;
+    const suffix = suffixes.find(([value]) => value === target)?.[1];
+    const name = `zerowall-science-${version}-${suffix}`;
+    return new Response(JSON.stringify({ version, target, files: [{ key: `newui/releases/${version}/${target}/${name}`, bytes: 1234, sha256: 'a'.repeat(64) }] }), { status: 200 });
+  };
+  const assets = await newuiDesktopAssets('4.0.11', mock);
+  assert.deepEqual(assets.map(asset => asset.target), suffixes.map(([target]) => target));
+  assert(assets.every(asset => asset.url.includes('/newui/releases/4.0.11/')));
 });

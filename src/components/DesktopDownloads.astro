@@ -37,7 +37,7 @@ const labels: Record<string, { title: string; detail: string; icon: string }> = 
       </div>
       <div class="details">
         <div class="references">
-          <a data-checksums href={new URL('SHA256SUMS.txt', release.assetUrl).href}>{zh ? 'SHA-256 校验' : 'SHA-256 checksums'}</a>
+          <a data-checksums href={release.checksumUrl}>{zh ? 'SHA-256 校验' : 'SHA-256 checksums'}</a>
           <a data-release-page href={'https://github.com/ccfwwm/zerowallscience/releases/tag/v' + release.version}>{zh ? '发布说明' : 'Release notes'}<Icon name="external" size={14}/></a>
         </div>
       </div>
