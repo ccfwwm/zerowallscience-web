@@ -1,0 +1,94 @@
+---
+import Icon from './Icon.astro';
+import type { SiteCopy } from '../content/site';
+interface Props {
+  lang: 'zh' | 'en';
+  t: SiteCopy;
+}
+const { lang, t } = Astro.props;
+const cn = lang === 'zh';
+const path = '/media/fieldnotes-v1/';
+---
+
+<section id="hero" class="hero">
+  <div class="hero-art" aria-hidden="true">
+    <img width="1920" height="1080" fetchpriority="high" src={path + 'poster.webp'} alt="" />
+    <video
+      muted
+      playsinline
+      loop
+      preload="none"
+      data-teaser
+      data-wide={path + 'teaser.mp4'}
+      data-narrow={path + 'teaser-sm.mp4'}
+    ></video>
+  </div>
+  <div class="shell hero-body">
+    <div class="hero-copy">
+      <p class="eyebrow">{t.hero.eyebrow}</p>
+      <h1>
+        {t.hero.line1}
+        <span>{t.hero.line2}</span>
+      </h1>
+      <p class="lead">{t.hero.sub}</p>
+      <div class="actions">
+        <a class="button primary watch" href={path + 'science.mp4'} data-watch aria-haspopup="dialog">
+          <Icon name="play" size={21} />
+          {cn ? '观看宣传片' : 'Watch film'}
+          <small>01:30</small>
+        </a>
+        <a class="button" href="#download" data-download-trigger>
+          <Icon name="download" />
+          <span data-download-trigger-label>{t.download}</span>
+        </a>
+      </div>
+      <p class="systems">{t.hero.platform}</p>
+    </div>
+  </div>
+  <div class="shell hero-index">
+    <a href="#workflow">
+      <Icon name="down" size={17} />
+      {cn ? '探索工作台' : 'Explore the workbench'}
+    </a>
+    <i></i>
+    <span>{cn ? '细胞状态 · 概念动画' : 'Cell state · Concept animation'}</span>
+  </div>
+</section>
+<dialog class="cinema" aria-labelledby="film-title">
+  <header>
+    <strong id="film-title">{cn ? '一张图的来处' : 'Behind the figure'}</strong>
+    <label>
+      {cn ? '字幕' : 'Captions'}
+      <select data-cc>
+        <option value="zh" selected={cn}>
+          中文
+        </option>
+        <option value="en" selected={!cn}>
+          English
+        </option>
+        <option value="off">{cn ? '关闭' : 'Off'}</option>
+      </select>
+    </label>
+    <button type="button" data-close aria-label={t.close}>
+      <Icon name="close" />
+    </button>
+  </header>
+  <video playsinline controls preload="none" aria-labelledby="film-title">
+    <track label="中文" kind="subtitles" srclang="zh" data-file={path + 'zh.vtt'} />
+    <track label="English" kind="subtitles" srclang="en" data-file={path + 'en.vtt'} />
+  </video>
+  <footer>
+    <span role="status">
+      {cn ? '中文合成旁白 · 操作示意与模拟数据' : 'Synthetic Mandarin voice · Illustrative UI and sample data'}
+    </span>
+    <button type="button" data-replay hidden></button>
+    <a href={cn ? '/showcase/' : '/en/showcase/'}>{cn ? '绘图案例' : 'Examples'}</a>
+    <a href="#download" data-download-trigger>
+      {t.download} ↓
+    </a>
+  </footer>
+</dialog>
+<script>
+  import { initFilm } from '../scripts/film';
+  initFilm();
+</script>

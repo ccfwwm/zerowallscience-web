@@ -16,13 +16,13 @@ const labels: Record<string, { title: string; detail: string; icon: string }> = 
       <header>
         <div class="product"><img src="/assets/v2/zerowall-icon.png" width="36" height="36" alt="" />ZeroWall Science <span data-release-version>v{release.version}</span></div>
         <h2 id="downloads-title">{zh ? '下载桌面版' : 'Download the desktop app'}</h2>
-        <p>{zh ? '已根据当前设备自动推荐安装包，也可以随时手动切换平台。Mac 用户可在「关于本机」中查看芯片或处理器。' : 'The installer is recommended for your current device. You can switch platforms at any time. On a Mac, use About This Mac to check the chip or processor.'}</p>
+        <p>{zh ? '选择电脑对应的安装包。Mac 用户可在「关于本机」中查看芯片或处理器。' : 'Choose an installer for your computer. On a Mac, use About This Mac to check the chip or processor.'}</p>
         <div class="download-detected" role="status" aria-live="polite" data-download-status>{zh ? '正在识别设备平台…' : 'Detecting your device…'}</div>
         <div class="platform-choice" role="group" aria-label={zh ? '选择下载平台' : 'Choose a download platform'}>
           {['win-x64','mac-arm64','mac-x64','linux-x64'].map(target => <button type="button" data-platform-choice={target} aria-pressed="false"><Icon name={labels[target].icon} size={19}/><span>{labels[target].title}<small>{labels[target].detail}</small></span></button>)}
         </div>
         <a class="download-primary" href="#download" data-download-primary aria-disabled="true">
-          <Icon name="download" size={21} /><span data-download-primary-label>{zh ? '选择推荐版本' : 'Choose a recommended version'}</span><small data-download-primary-size></small>
+          <Icon name="download" size={21} /><span data-download-primary-label>{zh ? '请先选择系统' : 'Choose a platform first'}</span><small data-download-primary-size></small>
         </a>
       </header>
       <div class="installers">
@@ -37,6 +37,7 @@ const labels: Record<string, { title: string; detail: string; icon: string }> = 
       </div>
       <div class="details">
         <div class="references">
+          <button data-copy-download aria-live="polite">{zh?'复制下载页链接':'Copy download link'}</button>
           <a data-checksums href={release.checksumUrl}>{zh ? 'SHA-256 校验' : 'SHA-256 checksums'}</a>
           <a data-release-page href={'https://github.com/ccfwwm/zerowallscience/releases/tag/v' + release.version}>{zh ? '发布说明' : 'Release notes'}<Icon name="external" size={14}/></a>
         </div>
@@ -45,7 +46,8 @@ const labels: Record<string, { title: string; detail: string; icon: string }> = 
   </div>
 </section>
 <style>
-  #download { scroll-margin-top: var(--nav); }
+  .references button {color: var(--accent);overflow-wrap:anywhere}
+  .references {flex-wrap:wrap}
   .downloads { padding: clamp(24px, 4vw, 52px); border: 1px solid var(--line2); border-radius: var(--r-lg); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); align-items: center; gap: 32px 6%; background: radial-gradient(ellipse at top left, #11404466, transparent 58%), var(--surface); }
   .product, .references, .references a { display: flex; align-items: center; gap: 10px; }
   .product { font-weight: 600; flex-wrap: wrap; }

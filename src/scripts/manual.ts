@@ -1,3 +1,5 @@
+import {initReading} from './navigation'
+initReading()
 type SearchItem = { title: string; url: string; keywords: string };
 
 const search = document.querySelector<HTMLElement>('[data-doc-search]');

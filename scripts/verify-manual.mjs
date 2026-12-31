@@ -10,7 +10,7 @@ await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const errors = [];
 try {
-  for (const width of [1440, 768, 390]) {
+  for (const width of [1440, 1280, 768, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 940 }, deviceScaleFactor: width < 961 ? 2 : 1 });
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base + '/docs/');
@@ -108,7 +108,7 @@ try {
   assert.equal((await offline.request.get(base + '/docs/not-a-page/')).status(), 404);
   assert.equal((await offline.request.get(base + '/docs/samples/shapes.png')).status(), 200);
   assert.deepEqual(errors, []);
-  console.log('中文手册在 1440、768、390 像素和无脚本场景通过浏览器验证');
+  console.log('中文手册在 1440、1280、768、390、320 像素和无脚本场景通过浏览器验证');
 } finally {
   await browser.close();
 }

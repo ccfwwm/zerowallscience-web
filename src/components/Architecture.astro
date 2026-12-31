@@ -17,7 +17,7 @@ const Item=full?'article':'a';
       {!full && <a class="text-link" href={platform}>{copy.cta}<Icon name="arrow"/></a>}
     </div>
     <p class="lead">{copy.sub}</p>
-    <div class="architecture-map">
+    <div class="architecture-map" data-reveal>
       <svg class="stack" viewBox="0 0 500 430" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="plate" x2="0.3" y2="1"><stop stop-color="#195171"/><stop offset="1" stop-color="#0d2137"/></linearGradient>
@@ -44,7 +44,7 @@ const Item=full?'article':'a';
     </div>
     <h3 id="capabilities">{cn?'平台能力':'Platform capabilities'}</h3>
     <div class:list={['capabilities',{full}]}>
-      {capabilities(cn).map(c=><Item id={full?'cap-'+c.id:undefined} href={!full?platform+'#cap-'+c.id:undefined}>
+      {capabilities(cn).map(c=><Item data-reveal id={full?'cap-'+c.id:undefined} href={!full?platform+'#cap-'+c.id:undefined}>
         <img src={'/assets/portal/'+(art[c.id]||'flow')+'.webp'} loading="lazy" width="150" height="150" alt=""/>
         <div><h4>{c.title}{!full&&<Icon name="arrow" size={18}/>}</h4><p>{full?c.description:c.summary}</p>
           {full && c.id==='cellgemma' && <a class="text-link" href="#cellgemma">{cn?'查看计算流程':'View workflow'} →</a>}

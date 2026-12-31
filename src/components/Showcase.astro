@@ -10,7 +10,7 @@ const {lang}=Astro.props;
 const cn=lang==='zh', t=cn?zh:en;
 const title=cn?'FigureYa 科研绘图案例':'FigureYa research figures';
 const description=cn?'搜索模块、图表或软件包，查看真实示例、输入文件和调用流程。':'Find modules, figures and packages. Review real examples, input files and workflows.';
-const names:Record<string,string>={dimension:'Clustering',diagnostic:'Diagnostics',heatmap:'Heatmaps',drug:'Drugs',immune:'Immunity',enrichment:'Enrichment',genomics:'Genomics',differential:'Differential analysis',single_cell:'Single cell'};
+import {categories as names,moduleCopy} from '../lib/module-copy';
 const count=(key:'preview_image'|'preview_html')=>platformModules.filter(m=>m[key]).length;
 const size=12;
 ---
@@ -23,7 +23,7 @@ const size=12;
     </div></section>
     <section class="directory"><div class="shell">
       <div class="filters">
-        <label><Icon name="search"/><input type="search" data-search aria-label={cn?'搜索案例':'Search modules'} placeholder={cn?'搜索图表、模块 ID 或 R 包，例如 PCA':'Search by chart, module ID or R package, e.g. PCA'}/></label>
+        <label><Icon name="search"/><input type="search" data-search aria-label={cn?'搜索案例':'Search modules'} autocomplete="off" placeholder={cn?'搜索图表、模块 ID 或 R 包，例如 PCA':'Search by chart, module ID or R package, e.g. PCA'}/></label>
         <select data-category aria-label={cn?'图表分类':'Category'}>
           <option value="all">{cn?'所有分类':'All categories'}</option>
           {platformCategories.map(c=><option value={c.value}>{cn?c.label:names[c.value]||c.value}</option>)}
@@ -33,8 +33,8 @@ const size=12;
         <small>{cn?'目录快照':'Snapshot'} · {platformCatalog.syncedAt.slice(0,10)}</small>
       </div>
       <div class="grid-cards catalog" data-size={size}>
-        {platformModules.map((m,i)=>
-          <a class="module-card" data-module-detail data-category-id={m.category} data-query={[m.summary,m.category_label,...m.packages,...m.inputs,...m.outputs].join(' ').toLowerCase()} href={(cn?'/showcase/':'/en/showcase/')+m.module_id+'/'} hidden={i>=size}>
+        {platformModules.map(item=>moduleCopy(item,cn)).map((m,i)=>
+          <a class="module-card" id={'case-'+m.module_id} data-case={m.module_id} data-module-detail data-category-id={m.category} data-query={[platformModules[i].title,m.summary,m.category_label,...m.packages,...m.inputs,...m.outputs].join(' ').toLowerCase()} href={(cn?'/showcase/':'/en/showcase/')+m.module_id+'/'} hidden={i>=size}>
             <div class="figure">{m.preview_image?<img src={m.preview_image} alt={m.title} loading="lazy"/>:<span>{m.preview_html?'HTML':m.module_id}</span>}</div>
             <div class="module-info"><small>{cn?m.category_label:names[m.category]||m.category}</small><h3>{m.title}</h3>
               <div class="section-row"><code>{m.module_id}</code><Icon name="arrow" size={18}/></div>

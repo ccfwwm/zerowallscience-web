@@ -1,5 +1,6 @@
 ---
 import '../styles/manual.css';
+import '../styles/transitions.css';
 import DownloadLink from '../components/DownloadLink.astro';
 import Icon from '../components/Icon.astro';
 import { articleHeadings, docUrl, groups, manual } from '../lib/manual';
@@ -23,6 +24,7 @@ const searchIndex = manual.map(item => ({
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#071624" />
+    <script is:inline>try{if(localStorage.getItem('portal-pause')==='1')document.documentElement.classList.add('motion-paused')}catch{}</script>
     <title>{title} · ZeroWall Science</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />

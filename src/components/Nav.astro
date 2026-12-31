@@ -8,13 +8,13 @@ const cn = lang === 'zh';
 const home = cn ? '/' : '/en/';
 const path = Astro.url.pathname;
 const base = path === home ? '' : home;
-const links = [base+'#research',base+'#workflow',base+'#cellgemma',home+'platform/',home+'showcase/'];
+const links = [base+'#workflow',base+'#research',(path===home+'platform/'?'':base)+'#cellgemma',home+'platform/',home+'showcase/'];
 ---
 <header class="site-header">
   <nav class="shell site-nav" aria-label={cn ? '主导航' : 'Main navigation'}>
     <a class="brand" href={home}><img src="/assets/v2/zerowall-icon.png" width="34" height="34" alt="" />ZeroWall Science</a>
     <div class="nav-links" id="site-menu">
-      {links.map((href,i) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{t.nav[i]}</a>)}
+      {links.map((href,i) => <a href={href} aria-current={!href.includes('#') && path.startsWith(href) ? 'page' : undefined}>{t.nav[i]}</a>)}
       <a href="/docs/">{cn ? '使用文档' : 'Docs (中文)'}</a>
     </div>
     <div class="nav-actions">

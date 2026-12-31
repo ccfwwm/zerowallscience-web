@@ -8,7 +8,7 @@ test('detects the matching installer target from common desktop user agents', ()
   assert.equal(detectPlatformTarget({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64)', platform: 'Linux x86_64' }), 'linux-x64');
   assert.equal(detectPlatformTarget({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel', architecture: 'x86' }), 'mac-x64');
   assert.equal(detectPlatformTarget({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)', platform: 'MacIntel', architecture: 'arm' }), 'mac-arm64');
-  assert.equal(detectPlatformTarget({ userAgent: 'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0)', platform: 'Linux x86_64' }), 'linux-x64');
+  assert.equal(detectPlatformTarget({ userAgent: 'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0)', platform: 'Linux x86_64' }), null);
   assert.equal(detectPlatformTarget({ userAgent: 'Mozilla/5.0', platform: 'Unknown' }), null);
 });
 const metadata = { version: '8.4.0', assetUrl: 'https://zerowall.chengxunkeji.cn/stable/releases/8.4.0/app.exe', assetName: 'app.exe', assetSha256: '7'.repeat(64), sizeBytes: 289188026, publishedAt: '2026-10-19T06:17:37Z' };
@@ -36,3 +36,13 @@ test('HTTP failures and malformed or foreign download metadata preserve fallback
   await refreshDownloadLinks({ querySelectorAll: () => [anchor] }, { fetcher: async () => { throw new Error('offline'); } });
   assert.equal(anchor.href, 'https://build.example/app.exe');
 });
+
+test('Phones, tablets and ambiguous desktop architectures require explicit selection',()=>{
+ for(const info of [
+  {userAgent:'Linux Android 12',platform:'Linux arm'},
+  {userAgent:'iPhone Mobile',platform:'iPhone'},
+  {userAgent:'Macintosh',platform:'MacIntel',maxTouchPoints:5,architecture:'arm'},
+  {userAgent:'Macintosh',platform:'MacIntel'},
+  {platform:'Linux aarch64'}
+ ])assert.equal(detectPlatformTarget(info),null)
+})

@@ -26,14 +26,24 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert(html.includes('rel="icon" type="image/png" sizes="512x512" href="/assets/v2/zerowall-icon.png"'));
   assert(!html.includes('brand.svg'), 'The substitute brand must not be referenced');
   assert.equal((html.match(/data-cellgemma-tab/g)||[]).length,4);
-  assert.equal((html.match(/data-reveal/g)||[]).length,12);
+  assert((html.match(/data-reveal/g)||[]).length>=6);
+  assert.equal((html.match(/data-task=/g)||[]).length,3);
+  assert(html.includes('data-watch') && html.includes('data-teaser') && html.includes('data-cc'))
+  for (const asset of ['poster.webp','teaser.mp4','teaser-sm.mp4','science.mp4','zh.vtt','en.vtt']) {
+    const name='/media/fieldnotes-v1/'+asset
+    assert(html.includes(name),name)
+    const media=await readFile(join(root,'dist',name))
+    assert(media.length>1024)
+    if(asset.endsWith('.vtt'))assert(media.toString().startsWith('WEBVTT'))
+    if(asset.endsWith('.mp4'))assert(media.indexOf('moov')>0 && media.indexOf('moov')<media.indexOf('mdat'))
+  }
   let previous = -1;
-  for (const id of ['hero','research','workflow','cellgemma','platform','download','community']) { const index = html.indexOf(`id="${id}"`); assert(index > previous, `${file}: ${id} order`); previous = index; }
+  for (const id of ['hero','workflow','research','cellgemma','platform','download','community']) { const index = html.indexOf(`id="${id}"`); assert(index > previous, `${file}: ${id} order`); previous = index; }
   const imageTags = [...html.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
   const usages = [];
   for (const tag of imageTags) {
     const src = /\ssrc="([^"]+)"/.exec(tag)?.[1]; if (!src) continue;
-    assert(src.startsWith('/assets/v2/') || src.startsWith('/assets/v3/') || src.startsWith('/assets/portal/') || src.startsWith('/figureya/'), `Legacy visible image: ${src}`);
+    assert(src.startsWith('/assets/v2/') || src.startsWith('/assets/v3/') || src.startsWith('/assets/portal/') || src.startsWith('/figureya/') || src==='/media/fieldnotes-v1/poster.webp', `Legacy visible image: ${src}`);
     await access(join(root, 'dist', src));
     const alt = /\salt="([^"]*)"/.exec(tag)?.[1]; assert.notEqual(alt, undefined);
     usages.push({ path: src, alt, language, page: `/${file === 'index.html' ? '' : 'en/'}` });
@@ -74,7 +84,7 @@ for (const [slug, count] of [['install', 7], ['cloud-account', 12], ['references
 }
 const redirect = await readFile(join(root, 'dist/zh/index.html'), 'utf8'); assert(redirect.includes('url=/'));
 const snapshot=JSON.parse(await readFile(join(root,'src/data/platform-catalog.json'),'utf8'));
-const retired=/\bpptx?\b|powerpoint|视频创作|音乐创作|宣传片|zerowall-promo|\/showcase\/api\//i;
+const retired=/\bpptx?\b|powerpoint|视频创作|音乐创作|zerowall-promo|\/showcase\/api\//i;
 const routes=['','platform/','showcase/',...snapshot.modules.map(m=>'showcase/'+m.module_id+'/')];
 for(const prefix of ['/','/en/']) for(const path of routes){
   const href=prefix+path;

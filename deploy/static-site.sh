@@ -33,6 +33,9 @@ for page in /platform/ /en/platform/ /showcase/ /en/showcase/ /docs/ /docs/insta
 done
 test -s "$target/assets/v2/wechat-personal.jpg"
 test -s "$target/assets/portal/hero.webp"
+for file in poster.webp teaser.mp4 teaser-sm.mp4 science.mp4 zh.vtt en.vtt; do
+  test -s "$target/media/fieldnotes-v1/$file"
+done
 (cd "$target" && sha256sum --check --status SHA256SUMS)
 for page in "$target/index.html" "$target/en/index.html"; do
   body="$(cat "$page")"
@@ -84,8 +87,13 @@ for scope in origin public; do
     done
   done
   [[ "$(curl -sS --max-time 20 "${resolve_args[@]}" -o /dev/null -w '%{http_code}' https://zerowallscience.org/docs)" == 308 ]]
-  for missing in /docs/unknown-manual-path/ /admin/ /api/health; do
+  for missing in /docs/unknown-manual-path/ /admin/ /api/health /media/fieldnotes-v1/missing.mp4; do
     [[ "$(curl -sS --max-time 20 "${resolve_args[@]}" -o /dev/null -w '%{http_code}' "https://zerowallscience.org$missing")" == 404 ]]
+  done
+  film=https://zerowallscience.org/media/fieldnotes-v1
+  [[ "$(curl -fsS --max-time 20 "${resolve_args[@]}" --range 0-31 -o /dev/null -w '%{http_code} %{content_type}' "$film/science.mp4")" == '206 video/mp4'* ]]
+  for captions in zh en; do
+    [[ "$(curl -fsS --max-time 20 "${resolve_args[@]}" -o /dev/null -w '%{content_type}' "$film/$captions.vtt")" == text/vtt* ]]
   done
   manual_assets="$(grep -hoE '/assets/docs/(install|cloud-account)-[0-9]+-[0-9.]+-detail\.webp' "$target"/docs/{install,cloud-account}/index.html | sort -u)"
   for asset in /docs/samples/shapes.png $manual_assets; do

@@ -24,6 +24,6 @@ test('bilingual public content stays focused on research',async()=>{
   const files=['content/site.ts','components/ResearchPage.astro','components/CellGemma.astro','components/Nav.astro']
   for(const file of files){
     const source=await readFile(new URL('../../src/'+file,import.meta.url),'utf8')
-    assert.doesNotMatch(source,/\bpptx?\b|视频创作|音乐创作|宣传片|\.mp4|billing|账单|费用|价格/i)
+    assert.doesNotMatch(source,/\bpptx?\b|视频创作|音乐创作|billing|账单|费用|价格/i)
   }
 })

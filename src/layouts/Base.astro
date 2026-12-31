@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import '../styles/research-portal.css';
+import '../styles/observatory.css';
+import '../styles/transitions.css';
 interface Props { title: string; description: string; lang: 'en' | 'zh'; }
 const { title, description, lang } = Astro.props;
 const path = Astro.url.pathname.replace(/^\/en\//, '/');
@@ -10,7 +12,7 @@ const canonical = lang === 'zh' ? zhURL : enURL;
 ---
 <!DOCTYPE html><html lang={lang === 'zh' ? 'zh-CN' : 'en'}><head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="theme-color" content="#0B1526" />
-  <script is:inline>document.documentElement.classList.add('js');window.addEventListener('load',()=>setTimeout(()=>{if(!document.documentElement.hasAttribute('data-ready')) document.documentElement.classList.remove('js')},2500),{once:true})</script>
+  <script is:inline>document.documentElement.classList.add('js');try{if(localStorage.getItem('portal-pause')==='1')document.documentElement.classList.add('motion-paused')}catch{}window.addEventListener('load',()=>setTimeout(()=>{if(!document.documentElement.hasAttribute('data-ready')) document.documentElement.classList.remove('js')},2500),{once:true})</script>
   <title>{title}</title><meta name="description" content={description} />
   <link rel="preload" href="/fonts/bricolage-grotesque-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
