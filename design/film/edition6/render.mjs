@@ -311,7 +311,6 @@ function end(t) {
     c.drawImage(icon, -100, -250, 200, 200);
     center('ZeroWall Science', 0, 53, 110, ink, 700);
     center('zerowallscience.org', 0, 184, 53, blue, 550);
-    center(process.env.STUDIO_WAV ? '普通话旁白' : '普通话男声  ·  AI 合成旁白', 0, 336, 31, muted, 500);
   });
 }
 function slides(t) {

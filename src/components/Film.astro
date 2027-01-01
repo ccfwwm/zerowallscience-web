@@ -10,7 +10,7 @@ const { lang, t } = Astro.props;
 const cn = lang === 'zh';
 const path = '/media/workbench-v3/';
 // The production server caches media for 30 days. Keep existing direct links valid.
-const filmAsset = (file: string) => path + file + '?v=bright6';
+const filmAsset = (file: string) => path + file + '?v=clean6b';
 ---
 
 <section id="hero" class="hero">
@@ -73,7 +73,7 @@ const filmAsset = (file: string) => path + file + '?v=bright6';
       controls
       playsinline
       preload="none"
-      aria-label={cn ? 'ZeroWall Science 产品演示，普通话 AI 合成男声，中英双语字幕' : 'ZeroWall Science product tour, AI-generated Mandarin narration, Chinese and English subtitles'}
+      aria-label={cn ? 'ZeroWall Science 产品演示，中英双语字幕' : 'ZeroWall Science product tour, Chinese and English subtitles'}
     >
       <track label="中英双语" kind="subtitles" srclang="mul" data-file={filmAsset('mul.vtt')} default />
       <track label="中文" kind="subtitles" srclang="zh" data-file={filmAsset('zh.vtt')} />
