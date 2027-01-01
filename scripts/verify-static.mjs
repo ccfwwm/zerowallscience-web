@@ -46,6 +46,8 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
       const lang = asset.slice(0,-4)
       const blocks = vtt.trim().split(/\n\n/).slice(1)
       assert.equal(blocks.length, cues.length)
+      assert.equal(cues[0].zh, '同一批样本，为什么两次分析的结果不同？')
+      assert(cues[2].a - cues[1].b > 1)
       assert.doesNotMatch(vtt,/组会|lab meeting/i)
       assert.match(vtt,/论文|paper/i)
       assert.match(vtt,/标准化|scaling/i)

@@ -1,5 +1,6 @@
 """Edit the new Mandarin performance for the 120 second film. Inputs are private."""
 
+import json
 import subprocess
 import wave
 from functools import lru_cache
@@ -7,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-root = Path("artifacts/voice11")
+root = Path("artifacts/sync12")
 out = root / "delivery"
 out.mkdir(parents=True, exist_ok=True)
 rate = 48000
@@ -15,7 +16,8 @@ rate = 48000
 
 @lru_cache(None)
 def take(key):
-    path = root / "private" / f"part{key}.wav"
+    source = root if key == "intro" else Path("artifacts/voice11")
+    path = source / "private" / f"part{key}.wav"
     return np.frombuffer(
         subprocess.check_output(
             [
@@ -70,9 +72,12 @@ def clip(key, a, b, edge=0.008):
 
 
 def script():
-    # The brand is followed by a visual question and a brief musical pickup.
-    yield clip("0b", 4.818, 5.97)
-    yield clip(0, 5.91, 8.42)
+    # Match the rising tone of 同 with a gradual pitch ramp on the vowel.
+    question = clip("intro", 0, 4.15)
+    pos = np.arange(len(question))
+    speed = np.interp(pos / rate, [0, 0.095, 0.145, 0.235, 0.30, 0.42], [1, 1, 0.675, 0.922, 1, 1])
+    yield np.interp(np.cumsum(speed), pos, question)
+    yield np.r_[clip("0b", 6.3, 7.19), clip(0, 6.887, 8.42)]
     yield clip("0b", 8.66, 12.75)
     yield clip("0b", 12.96, 17.06)
     yield clip("0b", 17.29, 19.73)
@@ -130,7 +135,7 @@ def master():
         limit = 4.33 if i == 28 else 3.76
         speed = max(
             len(x) / rate / limit,
-            {0: 0.89, 1: 0.96, 4: 0.952, 5: 0.974, 19: 0.968, 28: 0.963}.get(i, 1),
+            {0: 1, 1: 0.96, 4: 0.952, 5: 0.974, 19: 0.968, 28: 0.963}.get(i, 1),
         )
         if abs(speed - 1) > 0.005:
             x = filter_audio(x, f"atempo={speed:.5f}")
@@ -139,7 +144,7 @@ def master():
         rms = np.mean(x[: len(x) // frame * frame].reshape(-1, frame) ** 2, axis=1)
         gain = 10 ** (-18 / 20) / np.sqrt(np.mean(rms[rms > 0.007 * rms.max()]))
         x = x * gain
-        start = 4 * i + {0: 0.29, 1: 0.26, 4: 0.46, 5: 0.13, 28: 0.31}.get(
+        start = 4 * i + {0: 0.095, 1: 0.26, 4: 0.46, 5: 0.13, 28: 0.31}.get(
             i, min(0.34, max(0.09, (4 - len(x) / rate) * 0.48))
         )
         ramp = np.linspace(0, 1, 360)
@@ -152,6 +157,16 @@ def master():
         result,
         "highpass=f=65,equalizer=f=195:t=q:w=1.0:g=1.4,equalizer=f=3200:t=q:w=1.2:g=-0.9,acompressor=threshold=0.122:ratio=2.0:attack=8:release=100:makeup=1.37,volume=3.7dB,alimiter=limit=0.81:level=false:attack=4:release=75",
     )
+    # Measure the finished dry voice in 10 ms windows, without the music bed.
+    frames = result.reshape(-1, rate // 100)
+    voiced = np.mean(frames * frames, axis=1) > 10 ** (-43 / 10)
+    spans = []
+    for i in range(29):
+        start = 400 * i
+        speech = np.flatnonzero(voiced[start : start + (500 if i == 28 else 400)])
+        assert speech.size, f"Missing speech in shot {i + 1}"
+        spans.append([int(start + speech[0]) * 10, int(start + speech[-1] + 1) * 10])
+    (root / "speech.json").write_text("[\n  " + ",\n  ".join(map(json.dumps, spans)) + "\n]\n")
     with wave.open(str(out / "ZeroWall-Science-Mandarin.wav"), "wb") as stream:
         stream.setparams((1, 2, rate, len(result), "NONE", "not compressed"))
         stream.writeframes(np.rint(np.clip(result, -1, 1) * 32767).astype("<i2").tobytes())

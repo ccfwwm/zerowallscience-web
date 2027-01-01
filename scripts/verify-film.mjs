@@ -82,6 +82,20 @@ for (const engine of [chromium, webkit]) {
           ),
         );
         assert.deepEqual(await tracks(), ['mul']);
+        const subtitles = page.locator('[data-subtitles]');
+        await page.waitForFunction(
+          (line) => document.querySelector('[data-subtitles]')?.textContent.includes(line),
+          cues[0].zh,
+        );
+        assert.deepEqual(await subtitles.locator('div').allTextContents(), [cues[0].zh, cues[0].en]);
+        // The second line ends well before the next shot. Seeking into the
+        // pause must clear both lines, including any previous active cue.
+        await film.evaluate((v, time) => (v.currentTime = time), cues[1].b + 0.2);
+        await page.waitForFunction(() => {
+          const v = document.querySelector('#feature');
+          return !v.seeking && !document.querySelector('[data-subtitles]').textContent.trim();
+        });
+        assert((await film.evaluate((v) => v.currentTime)) < cues[2].a);
         await film.evaluate((v, time) => (v.currentTime = time), cues[1].a + 0.4);
         await page.waitForFunction(() =>
           [...document.querySelector('#feature').textTracks].some((t) =>

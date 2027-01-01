@@ -10,8 +10,9 @@ audio="$root/work/mix.wav"
 if [[ -n "${STUDIO_WAV:-}" ]]; then
   ffmpeg -y -v error -i "$STUDIO_WAV" -i "$root/recording/score.wav" -filter_complex '[0:a]loudnorm=I=-16:LRA=8:TP=-2,apad,atrim=0:120[v];[1:a]volume=-14dB[m];[v][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.9' -ar 48000 -ac 2 "$audio"
 else
-  voice=artifacts/voice11/delivery/ZeroWall-Science-Mandarin.wav
-  if [[ ! -s "$voice" ]]; then python3 "$dir/narrate.py"; fi
+  voice=artifacts/sync12/delivery/ZeroWall-Science-Mandarin.wav
+  if [[ ! -s "$voice" || ! -s artifacts/sync12/speech.json ]]; then python3 "$dir/narrate.py"; fi
+  cmp "$dir/speech.json" artifacts/sync12/speech.json
   ffmpeg -nostdin -y -v error -i "$voice" -i "$root/recording/score.wav" -filter_complex "
     [0:a]pan=stereo|c0=c0|c1=c0[v];
     [1:a]asplit[lead][tail];

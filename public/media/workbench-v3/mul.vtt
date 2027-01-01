@@ -1,117 +1,117 @@
 WEBVTT
 
-00:00:00.080 --> 00:00:03.920
+00:00:00.100 --> 00:00:03.870
 同一批样本，为什么两次分析的结果不同？
-Same samples. Why did the results change?
+Why did the same samples yield two different results?
 
-00:00:04.080 --> 00:00:07.920
+00:00:04.250 --> 00:00:06.760
 从图表，追到原始数据。
 Trace a figure back to its source data.
 
-00:00:08.080 --> 00:00:11.920
+00:00:08.150 --> 00:00:11.930
 把文献、数据和历次讨论放进同一个课题。
 Keep papers, data and discussions in one project.
 
-00:00:12.080 --> 00:00:15.920
+00:00:12.100 --> 00:00:15.950
 从一篇关键论文出发，追溯前期工作和后续研究。
-Trace earlier studies and follow-up work.
+Start with a key paper and trace earlier and later work.
 
-00:00:16.080 --> 00:00:19.920
+00:00:16.460 --> 00:00:18.900
 检索支持和反对的证据。
 Search for evidence both for and against a claim.
 
-00:00:20.080 --> 00:00:23.920
+00:00:20.120 --> 00:00:23.020
 锁定文献，对照原图和实验方法。
-Check the original figure against the methods.
+Find the paper and check the figure against its methods.
 
-00:00:24.080 --> 00:00:27.920
+00:00:24.110 --> 00:00:27.940
 这篇论文用颜色区分时间点，用形状标记重复。
 Color marks time points and shape marks replicates.
 
-00:00:28.080 --> 00:00:31.920
+00:00:28.120 --> 00:00:31.950
 换一个研究问题，数据来源和分析方法也会变。
-Match the data source to the research question.
+New questions may call for different data and methods.
 
-00:00:32.080 --> 00:00:35.920
+00:00:32.100 --> 00:00:35.930
 分析健康调查数据，先核对各周期的变量定义。
-Compare variable definitions across survey cycles.
+First, check variable definitions across survey cycles.
 
-00:00:36.080 --> 00:00:39.920
+00:00:36.140 --> 00:00:39.910
 按抽样设计指定权重、分层和抽样单元，再做回归。
-Set weights, strata and sampling units for regression.
+Specify weights, strata and sampling units before regression.
 
-00:00:40.080 --> 00:00:43.920
+00:00:40.120 --> 00:00:43.950
 比较不同筛选条件下的报告信号，不能据此推断因果。
-Compare reporting signals. They cannot prove causality.
+Compare signals across filters. They cannot prove causation.
 
-00:00:44.080 --> 00:00:47.920
+00:00:44.140 --> 00:00:47.930
 用细胞状态预测提出假设，留待独立验证。
-Use predicted cell states to form testable hypotheses.
+Use cell state predictions to form hypotheses for independent testing.
 
-00:00:48.080 --> 00:00:51.920
+00:00:48.120 --> 00:00:51.950
 连接远程 R 服务，检索公开数据和可用的绘图工具。
-Connect to remote R for public data and plotting tools.
+Connect to remote R to find public data and plotting tools.
 
-00:00:52.080 --> 00:00:55.920
+00:00:52.170 --> 00:00:55.900
 回到开头的公开数据，二十九个样本分为九组。
-Back to our dataset with 29 samples in nine groups.
+Our initial public dataset has 29 samples in nine groups.
 
-00:00:56.080 --> 00:00:59.920
+00:00:56.130 --> 00:00:59.880
 分组大小并不一致，先核对编号和重复数。
 Group sizes vary. Check sample IDs and replicates.
 
-00:01:00.080 --> 00:01:03.920
+00:01:00.130 --> 00:01:03.930
 指定分析方法，让 AI 起草脚本。
 Choose a method and ask AI to draft a script.
 
-00:01:04.080 --> 00:01:07.920
+00:01:04.160 --> 00:01:07.890
 分析可以在本地，也可以连接远程工具。
 Run locally or connect to remote tools.
 
-00:01:08.080 --> 00:01:11.920
+00:01:08.140 --> 00:01:11.930
 哪些样本彼此接近，从图上就能看出来。
 The plot shows which samples cluster together.
 
-00:01:12.080 --> 00:01:15.920
+00:01:12.140 --> 00:01:15.910
 第二次，把每个特征除以它的标准差。
-Next, scale each feature by its standard deviation.
+On the second run, divide each feature by its standard deviation.
 
-00:01:16.080 --> 00:01:19.920
+00:01:16.340 --> 00:01:19.410
 比较第一主成分的方差解释率。
-Compare the variance explained by the first component.
+Compare the share of variance explained by PC1.
 
-00:01:20.080 --> 00:01:23.920
+00:01:20.090 --> 00:01:23.960
 从百分之三十二降到百分之二十八点六，差在哪儿？
-Why did the share drop from 32.0% to 28.6%?
+Why did it fall from 32% to 28.6%?
 
-00:01:24.080 --> 00:01:27.920
+00:01:24.090 --> 00:01:27.970
 标准化改变了特征的相对权重，样本一个也没少。
-Scaling changed feature weights. No samples were lost.
+Scaling changed relative feature weights. All samples remained.
 
-00:01:28.080 --> 00:01:31.920
+00:01:28.110 --> 00:01:31.960
 保留输入、参数和输出表，逐项检查两次运行。
-Compare inputs, settings and output tables side by side.
+Keep inputs, settings and output tables to check both runs.
 
-00:01:32.080 --> 00:01:35.920
+00:01:32.110 --> 00:01:35.950
 引用项目文件，起草方法、结果和图注，注明数据来源。
-Draft methods, results and captions with data sources.
+Use project files to draft methods, results and captions. Cite sources.
 
-00:01:36.080 --> 00:01:39.920
+00:01:36.100 --> 00:01:39.940
 审稿时，从正文中的百分比回查对应的计算结果。
-Trace a percentage in the draft back to its calculation.
+In review, trace each percentage back to its calculation.
 
-00:01:40.080 --> 00:01:43.920
+00:01:40.070 --> 00:01:43.970
 逐条核对正文引文和文末条目，找出漏引和错引。
-Match citations to references and flag missing entries.
+Check citations against references for errors and omissions.
 
-00:01:44.080 --> 00:01:47.920
+00:01:44.080 --> 00:01:47.940
 检查跨图复用的区域，对照原图，人工判断原因。
-Inspect matching regions against the original figures.
+Review reused regions against the originals to judge why they match.
 
-00:01:48.080 --> 00:01:51.920
+00:01:48.080 --> 00:01:51.960
 将数据、脚本、环境和报告一起归档，方便同行复核。
 Archive data, code, environment and report for review.
 
-00:01:52.080 --> 00:01:56.920
+00:01:52.310 --> 00:01:55.710
 让每个研究结论都能回到证据和方法。
-Keep the evidence and methods behind each finding.
+Trace each finding back to its evidence and methods.

@@ -1,6 +1,6 @@
 # ZeroWall Science 科研工作流
 
-两分钟演示包含 30 个镜头、29 组中英文字幕和三秒品牌落版。长片统一使用一位新合成的普通话男声。开场先报品牌，屏幕提出研究问题，随后用图表引出工作台。讲解时降低原有配乐的音量，片尾保留三秒音乐。首页静音预览直接截取本片的双螺旋开场、桌面操作、文献追溯、细胞状态与写作镜头。整个画面共用一个播放入口。
+两分钟演示包含 30 个镜头、29 组中英文字幕和三秒品牌落版。长片统一使用一位新合成的普通话男声。开场完整读出字幕中的研究问题，随后用图表引出工作台。讲解时降低原有配乐的音量，片尾保留三秒音乐。首页静音预览直接截取本片的双螺旋开场、桌面操作、文献追溯、细胞状态与写作镜头。整个画面共用一个播放入口。
 
 ## 画面和证据
 
@@ -14,7 +14,7 @@
 网站从 public/media/workbench-v3 读取编码后的文件。构建时按正片、预览、封面与字幕的内容生成版本目录。页面使用该目录里的文件，原目录保留直接链接。常规构建和字幕测试不需要制片素材。重新出片需要 macOS 字体、Node、@napi-rs/canvas、Python、NumPy、pandas 和 FFmpeg。原始截图、配乐、以往母版与分析输入保存在本地 artifacts 目录。
 
 1. 将原始压缩矩阵保存为 artifacts/research8/work/GSE125184.csv.gz。运行 `python3 design/film/edition8/study.py` 核算样本、特征、缺失值、方差与最终坐标。
-2. 默认人声文件为 `artifacts/voice11/delivery/ZeroWall-Science-Mandarin.wav`，时长 120 秒，单声道，48 kHz。可在制片电脑上用 `python3 design/film/edition8/narrate.py` 从同一位男声的本地存档重新剪辑。原始录音仅保存在本地。
+2. 默认人声文件为 `artifacts/sync12/delivery/ZeroWall-Science-Mandarin.wav`，时长 120 秒，单声道，48 kHz。可在制片电脑上用 `python3 design/film/edition8/narrate.py` 从同一位男声的本地存档重新剪辑。原始录音仅保存在本地。脚本每 10 毫秒测量一次人声音量，将各句的起止毫秒数写入 `artifacts/sync12/speech.json`。修改录音后，先逐句核听并将该文件同步至 `design/film/edition8/speech.json`。网页字幕和内嵌字幕都按这个时间表提前 60 毫秒显示，读完后保留至多 140 毫秒。
 3. 在仓库根目录运行 `bash design/film/edition8/encode.sh`。它会生成双语和单语 VTT、SRT、录音台本、两部 1440p 母版、网页播放文件和静音预告。用已有的授权录音混音时，设置 STUDIO_WAV 为与新台本对齐的独立人声轨。
 4. 在 artifacts/research8/web 复核并同步两种清晰度的正片、三份 VTT 及 tour.mp4、tour.webp 和兼容旧链接的 tour.jpg。旧页面的 overview.mp4 地址在构建时自动指向两分钟移动版。
 5. 运行 `pnpm check`、`pnpm test`、`pnpm build` 和 `node scripts/verify-static.mjs`。对预览服务运行 `node scripts/verify-film.mjs`，覆盖字幕、预览、旧速览区域的点击行为、离屏暂停、重播、异常重试和下载入口。
