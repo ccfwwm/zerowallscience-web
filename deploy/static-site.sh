@@ -37,9 +37,17 @@ for file in tour.jpg tour.mp4 overview.mp4 science.mp4 science-mobile.mp4 zh.vtt
   test -s "$target/media/workbench-v3/$file"
 done
 (cd "$target" && sha256sum --check --status SHA256SUMS)
+film_url="$(grep -oE '/media/research-[0-9a-f]{16}/science\.mp4' "$target/index.html")"
+[[ "$film_url" =~ ^/media/research-[0-9a-f]{16}/science\.mp4$ ]] || { echo 'Expected one versioned film' >&2; exit 1; }
+film_path="${film_url%/*}"
+cmp -s "$target/media/workbench-v3/overview.mp4" "$target$film_path/science-mobile.mp4"
 for page in "$target/index.html" "$target/en/index.html"; do
   body="$(cat "$page")"
-  [[ "$body" == *'id="community"'* && "$body" == *'data-contact'* && "$body" == *'workbench-v3/science.mp4'* && "$body" == *'/assets/v2/wechat-personal.jpg'* ]]
+  for file in tour.webp tour.mp4 science.mp4 science-mobile.mp4 zh.vtt en.vtt mul.vtt; do
+    test -s "$target$film_path/$file"
+    [[ "$body" == *"$film_path/$file"* ]] || { echo "Missing $file on $page" >&2; exit 1; }
+  done
+  [[ "$body" == *'id="community"'* && "$body" == *'data-contact'* && "$body" != *'overview.mp4'* && "$body" == *'/assets/v2/wechat-personal.jpg'* ]]
   [[ "$body" == *'id="cellgemma"'* && "$body" == *'id="research"'* && "$body" == *'id="film"'* && "$body" == *'data-preview'* ]]
 done
 grep -Fq '<html lang="en">' "$target/en/index.html"
@@ -90,8 +98,9 @@ for scope in origin public; do
   for missing in /docs/unknown-manual-path/ /admin/ /api/health /media/workbench-v3/missing.mp4; do
     [[ "$(curl -sS --max-time 20 "${resolve_args[@]}" -o /dev/null -w '%{http_code}' "https://zerowallscience.org$missing")" == 404 ]]
   done
-  film=https://zerowallscience.org/media/workbench-v3
-  for cut in tour overview science science-mobile; do
+  film="https://zerowallscience.org$film_path"
+  [[ "$(curl -fsS --max-time 20 "${resolve_args[@]}" -o /dev/null -w '%{content_type}' "$film/tour.webp")" == image/webp* ]]
+  for cut in tour science science-mobile; do
     [[ "$(curl -fsS --max-time 20 "${resolve_args[@]}" --range 0-31 -o /dev/null -w '%{http_code} %{content_type}' "$film/$cut.mp4")" == '206 video/mp4'* ]]
   done
   for captions in zh en mul; do
