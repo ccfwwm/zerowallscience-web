@@ -29,21 +29,23 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert((html.match(/data-reveal/g)||[]).length>=6);
   assert.equal((html.match(/data-task=/g)||[]).length,3);
   assert(html.includes('data-watch') && html.includes('data-teaser') && html.includes('data-cc'))
-  for (const asset of ['poster.webp','teaser.mp4','teaser-sm.mp4','science.mp4','zh.vtt','en.vtt']) {
-    const name='/media/fieldnotes-v1/'+asset
+  for (const asset of ['science.mp4','zh.vtt','en.vtt','mul.vtt']) {
+    const name='/media/fieldnotes-v2/'+asset
     assert(html.includes(name),name)
     const media=await readFile(join(root,'dist',name))
-    assert(media.length>1024)
+    assert(media.length > (asset.endsWith(".mp4") ? 1000000 : 900))
     if(asset.endsWith('.vtt'))assert(media.toString().startsWith('WEBVTT'))
     if(asset.endsWith('.mp4'))assert(media.indexOf('moov')>0 && media.indexOf('moov')<media.indexOf('mdat'))
   }
+  assert(!html.includes('观看宣传片') && !html.includes('Watch film') && !html.includes('01:30'))
+  assert(html.includes('data-trace') && html.includes('srclang="mul"'))
   let previous = -1;
   for (const id of ['hero','workflow','research','cellgemma','platform','download','community']) { const index = html.indexOf(`id="${id}"`); assert(index > previous, `${file}: ${id} order`); previous = index; }
   const imageTags = [...html.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
   const usages = [];
   for (const tag of imageTags) {
     const src = /\ssrc="([^"]+)"/.exec(tag)?.[1]; if (!src) continue;
-    assert(src.startsWith('/assets/v2/') || src.startsWith('/assets/v3/') || src.startsWith('/assets/portal/') || src.startsWith('/figureya/') || src==='/media/fieldnotes-v1/poster.webp', `Legacy visible image: ${src}`);
+    assert(src.startsWith('/assets/v2/') || src.startsWith('/assets/v3/') || src.startsWith('/assets/portal/') || src.startsWith('/figureya/'), `Legacy visible image: ${src}`);
     await access(join(root, 'dist', src));
     const alt = /\salt="([^"]*)"/.exec(tag)?.[1]; assert.notEqual(alt, undefined);
     usages.push({ path: src, alt, language, page: `/${file === 'index.html' ? '' : 'en/'}` });

@@ -54,7 +54,6 @@ export function initWorkbench() {
 
 export function initReading() {
   const header = document.querySelector<HTMLElement>('.site-header,.doc-header')!;
-  const hero = document.querySelector<HTMLElement>('.hero-art');
   const links = [
     ...document.querySelectorAll<HTMLAnchorElement>('.nav-links a[href^="#"],.doc-toc a[href^="#"]'),
   ];
@@ -79,8 +78,6 @@ export function initReading() {
       else link.removeAttribute('aria-current');
     });
     header.style.setProperty('--read', String(max > 0 ? Math.min(1, y / max) : 0));
-    if (hero && y < innerHeight * 1.5)
-      hero.style.setProperty('--depth', canAnimate() ? Math.min(y * 0.15, 110) + 'px' : '0px');
   };
   const update = () => {
     if (!frame) frame = requestAnimationFrame(render);

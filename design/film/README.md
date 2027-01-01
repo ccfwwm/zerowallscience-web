@@ -1,4 +1,6 @@
-# 一张图的来处 · Behind the figure
+# 一张图的来处 · 第一版存档
+
+当前官网使用[第二版](edition2/README.md)。以下为第一版制作记录。
 
 这是 ZeroWall Science 官网的 90 秒产品短片。工作台镜头根据 macOS 9.3.1 的任务入口绘制，使用示意界面。剧中数据来自客户端示例 example_cohort.csv，网页的样本切换器也读取这份表格。图表按观测日绘制，M01 的最后两次测量为空。FigureYa 的 PCA 图单独取自目录样例。CellGemma 片段是概念动画。
 

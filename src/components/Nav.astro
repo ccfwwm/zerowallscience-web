@@ -14,7 +14,7 @@ const links = [base+'#workflow',base+'#research',(path===home+'platform/'?'':bas
   <nav class="shell site-nav" aria-label={cn ? '主导航' : 'Main navigation'}>
     <a class="brand" href={home}><img src="/assets/v2/zerowall-icon.png" width="34" height="34" alt="" />ZeroWall Science</a>
     <div class="nav-links" id="site-menu">
-      {links.map((href,i) => <a href={href} aria-current={!href.includes('#') && path.startsWith(href) ? 'page' : undefined}>{t.nav[i]}</a>)}
+      {links.map((href,i) => (i!==2 || path===home+'platform/')&&<a href={href} aria-current={!href.includes('#') && path.startsWith(href) ? 'page' : undefined}>{t.nav[i]}</a>)}
       <a href="/docs/">{cn ? '使用文档' : 'Docs (中文)'}</a>
     </div>
     <div class="nav-actions">

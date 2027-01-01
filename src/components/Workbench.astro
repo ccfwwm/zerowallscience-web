@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import csv from '../../design/film/example_cohort.csv?raw';
+import {ids,series} from '../lib/cohort';
 import type { SiteCopy } from '../content/site';
 interface Props {
   lang: 'zh' | 'en';
@@ -13,7 +13,7 @@ const tasks = cn
   ? [
       [
         '文献分析',
-        '先问原文怎么说',
+        '对照论文，核实研究方法',
         '从 Zotero 或本地 PDF 选取文献，比较不同研究的测量方法。用 MinerU 解析正文和表格，再回到原文核对 AI 标注的差异。',
         '学习引用文件',
         '各篇论文如何处理缺失值？',
@@ -29,7 +29,7 @@ const tasks = cn
       ],
       [
         '科研创作',
-        '把依据写进报告',
+        '让图表和结论相互印证',
         '引用同一项目里的图表和会话，生成报告提纲。对照输入、脚本和任务日志核实结果，把局限和待验证的问题一并写清。',
         '浏览绘图案例',
         '体温变化研究 · 报告提纲',
@@ -64,15 +64,6 @@ const tasks = cn
     ];
 const names = ['literature', 'data', 'writing'];
 const links = ['/docs/references/', home + 'platform/#capabilities', home + 'showcase/'];
-const rows = csv
-  .trim()
-  .split(/\r?\n/)
-  .slice(1)
-  .map((row) => row.split(','));
-const ids = [...new Set(rows.map((row) => row[0]))];
-const series = ids.map((id) =>
-  rows.filter((row) => row[0] === id && row[4]).map((row) => [Number(row[3]), Number(row[4])]),
-);
 const report = cn
   ? [
       '方法',
@@ -94,9 +85,9 @@ const report = cn
 
 <section id="workflow" class="section-pad workflow">
   <div class="shell">
-    <p class="eyebrow">ZEROWALL SCIENCE</p>
+
     <div class="section-row">
-      <h2>{cn ? '同一个项目，三种科研任务' : 'Three tasks, one project'}</h2>
+      <h2>{cn ? '从读论文到写报告' : 'Three tasks, one project'}</h2>
       <a
         data-zoom
         href="/assets/v3/app/app-hspa1a-answer.webp"
@@ -225,7 +216,7 @@ const report = cn
     ))}
     <p class="requires">
       {cn
-        ? '文献解析和远程计算需配置相应服务。可通过 MCP 接入工具，用 Skills 保存常用流程。'
+        ? '全文解析和远程计算需先配置相应服务。'
         : 'Document parsing and remote jobs require configured services. Connect tools via MCP and save repeatable workflows as Skills.'}{' '}
       <a href="/docs/zerowall-mcp/">{cn ? '配置指南' : 'Setup guide (中文)'} ↗</a>
     </p>

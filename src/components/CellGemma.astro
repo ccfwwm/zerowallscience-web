@@ -19,7 +19,7 @@ const status=cn?['数据集目录 · 参考 ID','输入字段 · 条件匹配','
     <div class="cg-screen" data-reveal>
       <div class="cg-visual">
         <img loading="lazy" width="1536" height="1024" src="/assets/portal/cell.webp" alt={cn?'细胞状态概念图':'Concept illustration of cell states'}/>
-        <canvas data-stream="transfer" aria-hidden="true"></canvas>
+
       </div>
       <div class="cg-meter" aria-hidden="true">{cg.steps.map((_,i)=><i class:list={{lit:i===0}}></i>)}</div>
       <span class="badge">{t.demo}</span>

@@ -35,13 +35,11 @@ try {
     const pause=page.locator('[data-motion-toggle]')
     assert.equal(await pause.isVisible(), !reduced)
     if(width===1440){
-      const teaser=page.locator('[data-teaser]')
-      await page.waitForFunction(()=>document.querySelector('[data-teaser]').currentTime>.1)
-      const first=await teaser.evaluate(v=>v.currentTime)
-      await page.waitForTimeout(240)
-      assert(first!==await teaser.evaluate(v=>v.currentTime),'Hero animation must advance')
+      assert.equal(await page.locator('[data-watch] svg').count(),1)
+      assert.equal(await page.locator('[data-trace]').count(),1)
       await pause.click()
-      assert(await teaser.evaluate(v=>v.paused))
+      assert.equal(await pause.getAttribute('aria-pressed'),'true')
+      assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length),0)
       await pause.click()
     }
     if(reduced) assert.equal(await page.locator('[data-teaser]').getAttribute('src'),null)
@@ -59,8 +57,7 @@ try {
         await page.waitForTimeout(550)
         await page.screenshot({path:join(out,lang+'-'+key+'-section-'+width+'.png')})
       }
-      assert(await page.locator('.directions img,.capabilities img').evaluateAll(images=>images.length===16 && images.every(img=>img.naturalWidth>0)))
-      assert(await page.locator('.stack>g').evaluateAll(layers=>new Set(layers.map(layer=>layer.getBoundingClientRect().y)).size===4))
+      assert(await page.locator('.directions img').evaluateAll(images=>images.length===6 && images.every(img=>img.naturalWidth>0)))
     }
     assert.equal(await page.locator('[data-platform]').count(),4)
     const recommended=page.locator('[data-download-card][aria-current="true"]')
@@ -101,7 +98,13 @@ try {
       if(await dialog.locator('iframe').count()){
         assert.equal(await dialog.locator('iframe').getAttribute('sandbox'),'')
         await page.frameLocator('dialog iframe').locator('body').waitFor()
-      } else await dialog.locator('img').evaluate(img=>img.decode())
+      } else {
+        await dialog.locator('img').evaluate(img=>img.decode())
+        if(await dialog.locator('[data-native-toggle]').isVisible()){
+          await dialog.locator('[data-native-toggle]').click()
+          assert(await dialog.locator('img').evaluate(img=>img.offsetWidth===img.naturalWidth))
+        }
+      }
       await page.keyboard.press('Escape')
       await dialog.waitFor({state:'hidden'})
       assert(await link.evaluate(a=>a===document.activeElement))
@@ -111,6 +114,7 @@ try {
     await checkDialog(page.locator('#workflow [data-zoom]'))
     await visit('platform/','platform')
     assert.equal(await page.locator('.capabilities article').count(),10)
+    assert(await page.locator('.stack>g').evaluateAll(layers=>new Set(layers.map(layer=>layer.getBoundingClientRect().y)).size===4))
     assert.doesNotMatch(await page.locator('#cellgemma').innerText(),/费用|账单|成本|价格|billing|price|charge/i)
     await visit('showcase/','showcase')
     const search=page.locator('[data-search]'), cards=page.locator('[data-module-detail]:visible')

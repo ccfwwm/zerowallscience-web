@@ -9,7 +9,7 @@ interface Props {lang:'zh'|'en'}
 const {lang}=Astro.props;
 const cn=lang==='zh', t=cn?zh:en;
 const title=cn?'FigureYa 科研绘图案例':'FigureYa research figures';
-const description=cn?'搜索模块、图表或软件包，查看真实示例、输入文件和调用流程。':'Find modules, figures and packages. Review real examples, input files and workflows.';
+const description=cn?'按图表、模块或软件包搜索，查看示例与输入要求。':'Find modules, figures and packages. Review real examples, input files and workflows.';
 import {categories as names,moduleCopy} from '../lib/module-copy';
 const count=(key:'preview_image'|'preview_html')=>platformModules.filter(m=>m[key]).length;
 const size=12;
@@ -17,8 +17,8 @@ const size=12;
 <Base lang={lang} title={title+' · ZeroWall Science'} description={description}>
   <Nav t={t} lang={lang}/>
   <main id="main">
-    <section class="catalog-top"><canvas data-stream="ambient" aria-hidden="true"></canvas><div class="shell">
-      <p class="eyebrow">FIGUREYA / SHOWCASE</p><h1>{title}</h1><p class="lead">{description}</p>
+    <section class="catalog-top"><div class="shell">
+      <h1>{title}</h1><p class="lead">{description}</p>
       <p class="metrics">{platformModules.length} {cn?'个模块':'modules'} · {count('preview_image')} {cn?'张示例图':'figures'} · {count('preview_html')} {cn?'份 HTML 报告':'HTML reports'}</p>
     </div></section>
     <section class="directory"><div class="shell">

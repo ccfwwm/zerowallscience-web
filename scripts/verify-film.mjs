@@ -29,31 +29,43 @@ for (const engine of [chromium, webkit]) {
         const film = page.locator('.cinema video');
         const watch = page.locator('[data-watch]');
         const tracks = () =>
-          film.evaluate((v) => [...v.textTracks].filter((t) => t.mode === 'showing').map((t) => t.language));
+          film.evaluate((v) => [...v.textTracks].filter((t) => t.mode === 'hidden').map((t) => t.language));
         const playing = () =>
           page.waitForFunction(() => {
             const v = document.querySelector('.cinema video');
             return v.currentTime > 0 && !v.paused && v.readyState >= 2;
           });
         assert(!media.some((url) => url.includes('science.mp4')));
-        assert(media.every((url) => url.endsWith(width <= 760 ? 'teaser-sm.mp4' : 'teaser.mp4')));
+        assert.equal(media.length, 0);
+        assert.equal((await watch.innerText()).trim(), '');
+        assert(await watch.getAttribute('aria-label'));
         await watch.click();
         await playing();
-        assert(await page.locator('[data-teaser]').evaluate((v) => v.paused));
+        assert(await page.locator('[data-teaser]').evaluate((v) => v.classList.contains('at-rest')));
         assert(
-          await film.evaluate((v) => !v.muted && v.volume > 0 && v.duration > 89.9 && v.videoWidth === 1920),
+          await film.evaluate(
+            (v) => !v.muted && v.volume > 0 && Math.abs(v.duration - 43) < 0.1 && v.videoWidth === 2560,
+          ),
         );
-        assert.deepEqual(await tracks(), [en ? 'en' : 'zh']);
-        await film.evaluate((v) => (v.currentTime = 49.6));
+        assert.deepEqual(await tracks(), ['mul']);
+        await film.evaluate((v) => (v.currentTime = 23.72));
         await page.waitForFunction(() =>
           [...document.querySelector('.cinema video').textTracks].some((t) => t.activeCues?.length),
         );
-        await page.waitForTimeout(250);
+        assert(
+          await film.evaluate((v) =>
+            [...v.textTracks].find((t) => t.mode === 'hidden').activeCues[0].text.includes('\n'),
+          ),
+        );
+        await page.locator('[data-dialogue] span').last().waitFor();
+        assert.match(await page.locator('[data-dialogue]').innerText(), /七次测量/);
+        assert.match(await page.locator('[data-dialogue]').innerText(), /seven readings/i);
+        await page.waitForTimeout(150);
         await page.screenshot({ path: out + '/' + id + '.png' });
         assert(await page.locator('.cinema').evaluate((d) => d.scrollWidth <= d.clientWidth + 1));
         await page.locator('[data-cc]').selectOption(en ? 'zh' : 'en');
         assert.deepEqual(await tracks(), [en ? 'zh' : 'en']);
-        assert(await film.evaluate((v) => v.currentTime >= 49));
+        assert(await film.evaluate((v) => v.currentTime >= 23));
         await page.locator('[data-cc]').selectOption('off');
         assert.deepEqual(await tracks(), []);
         await page.keyboard.press('Escape');
@@ -62,7 +74,7 @@ for (const engine of [chromium, webkit]) {
         if (engine === chromium) assert(await watch.evaluate((a) => document.activeElement === a));
         await watch.click();
         await playing();
-        await film.evaluate((v) => (v.currentTime = 89.73));
+        await film.evaluate((v) => (v.currentTime = 42.73));
         await page.locator('[data-replay]').waitFor();
         await page.locator('[data-replay]').click();
         await playing();

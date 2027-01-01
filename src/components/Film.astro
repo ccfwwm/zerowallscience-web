@@ -1,4 +1,5 @@
 ---
+import ResearchPreview from './ResearchPreview.astro';
 import Icon from './Icon.astro';
 import type { SiteCopy } from '../content/site';
 interface Props {
@@ -7,51 +8,63 @@ interface Props {
 }
 const { lang, t } = Astro.props;
 const cn = lang === 'zh';
-const path = '/media/fieldnotes-v1/';
+const path = '/media/fieldnotes-v2/';
 ---
 
 <section id="hero" class="hero">
-  <div class="hero-art" aria-hidden="true">
-    <img width="1920" height="1080" fetchpriority="high" src={path + 'poster.webp'} alt="" />
-    <video
-      muted
-      playsinline
-      loop
-      preload="none"
-      data-teaser
-      data-wide={path + 'teaser.mp4'}
-      data-narrow={path + 'teaser-sm.mp4'}
-    ></video>
-  </div>
+  <svg class="hero-lines" viewBox="0 0 1440 750" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    {Array.from({ length: 28 }, (_, i) => (
+      <path
+        stroke="#427ceb"
+        stroke-width=".9"
+        d={
+          'M210 ' +
+          (840 + i * 4) +
+          ' C700 ' +
+          (272 + 7 * i) +
+          ' 860 ' +
+          (920 - 10 * i) +
+          ' 1120 ' +
+          (520 - 7 * i) +
+          ' S1410 ' +
+          (300 - i * 14) +
+          ' 1580 ' +
+          (90 - i * 8)
+        }
+      />
+    ))}
+  </svg>
   <div class="shell hero-body">
     <div class="hero-copy">
-      <p class="eyebrow">{t.hero.eyebrow}</p>
+      {!cn && <p class="discipline">Medicine &amp; life sciences</p>}
       <h1>
         {t.hero.line1}
         <span>{t.hero.line2}</span>
       </h1>
       <p class="lead">{t.hero.sub}</p>
       <div class="actions">
-        <a class="button primary watch" href={path + 'science.mp4'} data-watch aria-haspopup="dialog">
-          <Icon name="play" size={21} />
-          {cn ? '观看宣传片' : 'Watch film'}
-          <small>01:30</small>
-        </a>
-        <a class="button" href="#download" data-download-trigger>
+        <a class="button primary" href="#download" data-download-trigger>
           <Icon name="download" />
           <span data-download-trigger-label>{t.download}</span>
+        </a>
+        <a
+          class="watch"
+          href={path + 'science.mp4'}
+          data-watch
+          aria-haspopup="dialog"
+          aria-label={cn ? '播放产品介绍' : 'Play product film'}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M7 5.3a1.4 1.4 0 0 1 2.15-1.18l11 6.7a1.4 1.4 0 0 1 0 2.36l-11 6.7A1.4 1.4 0 0 1 7 18.7Z"
+            />
+          </svg>
         </a>
       </div>
       <p class="systems">{t.hero.platform}</p>
     </div>
-  </div>
-  <div class="shell hero-index">
-    <a href="#workflow">
-      <Icon name="down" size={17} />
-      {cn ? '探索工作台' : 'Explore the workbench'}
-    </a>
-    <i></i>
-    <span>{cn ? '细胞状态 · 概念动画' : 'Cell state · Concept animation'}</span>
+    <ResearchPreview cn={cn} />
   </div>
 </section>
 <dialog class="cinema" aria-labelledby="film-title">
@@ -60,12 +73,11 @@ const path = '/media/fieldnotes-v1/';
     <label>
       {cn ? '字幕' : 'Captions'}
       <select data-cc>
-        <option value="zh" selected={cn}>
-          中文
+        <option value="mul" selected>
+          {cn ? '中英双语' : 'Bilingual'}
         </option>
-        <option value="en" selected={!cn}>
-          English
-        </option>
+        <option value="zh">中文</option>
+        <option value="en">English</option>
         <option value="off">{cn ? '关闭' : 'Off'}</option>
       </select>
     </label>
@@ -74,13 +86,16 @@ const path = '/media/fieldnotes-v1/';
     </button>
   </header>
   <video playsinline controls preload="none" aria-labelledby="film-title">
+    <track label="中英双语" kind="subtitles" srclang="mul" data-file={path + 'mul.vtt'} />
     <track label="中文" kind="subtitles" srclang="zh" data-file={path + 'zh.vtt'} />
     <track label="English" kind="subtitles" srclang="en" data-file={path + 'en.vtt'} />
   </video>
+  <div class="dialogue" data-dialogue hidden>
+    <span></span>
+    <span></span>
+  </div>
   <footer>
-    <span role="status">
-      {cn ? '中文合成旁白 · 操作示意与模拟数据' : 'Synthetic Mandarin voice · Illustrative UI and sample data'}
-    </span>
+    <span role="status">{cn ? '操作示意 · 模拟数据' : 'Illustrative UI · Sample data'}</span>
     <button type="button" data-replay hidden></button>
     <a href={cn ? '/showcase/' : '/en/showcase/'}>{cn ? '绘图案例' : 'Examples'}</a>
     <a href="#download" data-download-trigger>

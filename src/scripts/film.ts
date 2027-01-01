@@ -1,6 +1,6 @@
 export function initFilm() {
   const dialog = document.querySelector<HTMLDialogElement>('.cinema')!;
-  const teaser = document.querySelector<HTMLVideoElement>('[data-teaser]')!;
+  const teaser = document.querySelector<HTMLElement>('[data-teaser]')!;
   const film = dialog.querySelector('video')!;
   const open = document.querySelector<HTMLAnchorElement>('[data-watch]')!;
   const replay = dialog.querySelector<HTMLButtonElement>('[data-replay]')!;
@@ -8,63 +8,60 @@ export function initFilm() {
   const status = dialog.querySelector<HTMLElement>('[role=status]')!;
   const original = status.textContent;
   const cn = document.documentElement.lang === 'zh-CN';
-  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-  const saver = (navigator as Navigator & { connection?: { saveData: boolean } }).connection?.saveData;
-  let visible = false,
-    blocked = false;
-  const narrow = matchMedia('(max-width:760px)');
-  const sync = () => {
-    if (
-      !visible ||
-      document.hidden ||
-      dialog.open ||
-      blocked ||
-      saver ||
-      reduced.matches ||
-      document.documentElement.classList.contains('motion-paused')
-    ) {
-      teaser.pause();
-      return;
-    }
-    if (!teaser.src) {
-      teaser.muted = true;
-      teaser.src = (narrow.matches ? teaser.dataset.narrow : teaser.dataset.wide)!;
-    }
-    void teaser.play().catch((error) => {
-      if (error.name !== 'AbortError') blocked = true;
-    });
-  };
-  narrow.addEventListener('change', () => {
-    if (!teaser.src) return;
-    teaser.classList.remove('ready');
-    teaser.removeAttribute('src');
-    teaser.load();
-    sync();
-  });
+  let visible = false;
+  const sync = () => teaser.classList.toggle('at-rest', !visible || document.hidden || dialog.open);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
   }).observe(teaser);
-  teaser.addEventListener('playing', () => teaser.classList.add('ready'));
-  teaser.addEventListener('error', () => {
-    blocked = true;
-    teaser.classList.remove('ready');
-  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) film.pause();
     sync();
   });
   document.addEventListener('motionchange', sync);
-  reduced.addEventListener('change', sync);
+
   window.addEventListener('pageshow', sync);
+  // Render active VTT cues below the chart while inline. Native full-screen video
+  // needs a showing track because the rest of the dialog leaves the screen.
+  const strip = dialog.querySelector<HTMLElement>('[data-dialogue]')!;
+  const [primary, secondary] = strip.querySelectorAll('span');
+  let native = false;
+  const showCues = () => {
+    const current = Array.from(film.textTracks).find((t) => t.language === cc.value);
+    const cue = current?.activeCues?.[0] as VTTCue | undefined;
+    const [first = '', second = ''] = (cue?.text ?? '').split('\n');
+    primary.textContent = first;
+    primary.lang = cc.value === 'en' ? 'en' : 'zh-CN';
+    secondary.textContent = second;
+    secondary.lang = 'en';
+    strip.hidden = native || cc.value === 'off';
+  };
   const captions = () => {
-    for (const track of Array.from(film.textTracks))
-      track.mode = track.language === cc.value ? 'showing' : 'disabled';
+    for (const track of Array.from(film.textTracks)) {
+      const mode = track.language === cc.value ? (native ? 'showing' : 'hidden') : 'disabled';
+      if (track.mode !== mode) track.mode = mode;
+    }
+    showCues();
   };
   cc.addEventListener('change', captions);
-  film.textTracks.addEventListener('change', () => {
-    cc.value = Array.from(film.textTracks).find((track) => track.mode === 'showing')?.language || 'off';
+  film.querySelectorAll('track').forEach((el) => {
+    el.track.addEventListener('cuechange', showCues);
+    el.addEventListener('load', showCues);
   });
+  film.textTracks.addEventListener('change', () => {
+    const active = Array.from(film.textTracks).find((t) => t.mode === 'showing');
+    if (active && active.language !== cc.value) cc.value = active.language;
+    if (active && !native) captions();
+  });
+  const fullscreen = (open: boolean) => {
+    native = open;
+    captions();
+  };
+  document.addEventListener('fullscreenchange', () => fullscreen(document.fullscreenElement === film));
+  film.addEventListener('webkitbeginfullscreen', () => fullscreen(true));
+  film.addEventListener('webkitendfullscreen', () => fullscreen(false));
+  film.addEventListener('enterpictureinpicture', () => fullscreen(true));
+  film.addEventListener('leavepictureinpicture', () => fullscreen(false));
   const fail = () => {
     if (!dialog.open) return;
     status.textContent = cn
@@ -76,10 +73,12 @@ export function initFilm() {
   const start = () => {
     replay.hidden = true;
     status.textContent = original;
+    const requested = cc.value;
     if (!film.src || film.error) {
       film.querySelectorAll('track').forEach((track) => (track.src = track.dataset.file!));
       film.src = open.href;
     } else film.currentTime = 0;
+    cc.value = requested;
     captions();
     void film.play().catch((error) => {
       if (error.name !== 'AbortError') fail();
@@ -124,6 +123,6 @@ export function initFilm() {
   });
   window.addEventListener('pagehide', () => {
     close();
-    teaser.pause();
+    teaser.classList.add('at-rest');
   });
 }

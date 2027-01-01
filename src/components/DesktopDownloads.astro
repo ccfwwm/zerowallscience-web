@@ -25,7 +25,7 @@ const labels: Record<string, { title: string; detail: string; icon: string }> = 
           <Icon name="download" size={21} /><span data-download-primary-label>{zh ? '请先选择系统' : 'Choose a platform first'}</span><small data-download-primary-size></small>
         </a>
       </header>
-      <div class="installers">
+      <details class="all-files"><summary>{zh?'所有安装包':'All installers'}</summary><div class="installers">
         {installers.map(file => (
           <a href={file.url} download={file.name} data-platform={file.target} data-download-card aria-current="false">
             <em data-download-recommended hidden>{zh ? '推荐版本' : 'Recommended'}</em>
@@ -35,7 +35,7 @@ const labels: Record<string, { title: string; detail: string; icon: string }> = 
           </a>
         ))}
       </div>
-      <div class="details">
+      </details><div class="details">
         <div class="references">
           <button data-copy-download aria-live="polite">{zh?'复制下载页链接':'Copy download link'}</button>
           <a data-checksums href={release.checksumUrl}>{zh ? 'SHA-256 校验' : 'SHA-256 checksums'}</a>
@@ -46,51 +46,36 @@ const labels: Record<string, { title: string; detail: string; icon: string }> = 
   </div>
 </section>
 <style>
-  .references button {color: var(--accent);overflow-wrap:anywhere}
-  .references {flex-wrap:wrap}
-  .downloads { padding: clamp(24px, 4vw, 52px); border: 1px solid var(--line2); border-radius: var(--r-lg); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); align-items: center; gap: 32px 6%; background: radial-gradient(ellipse at top left, #11404466, transparent 58%), var(--surface); }
-  .product, .references, .references a { display: flex; align-items: center; gap: 10px; }
-  .product { font-weight: 600; flex-wrap: wrap; }
-  .product span { font: 13px 'JetBrains Mono', monospace; color: var(--accent); }
-  .downloads h2 { font-size: clamp(30px, 3vw, 44px); text-wrap: balance; }
-  p { color: #b7c8da; line-height: 1.75; font-size: 16px; }
-  .download-detected { margin-top: 12px; color: var(--accent); font: 12px 'JetBrains Mono', monospace; }
-  .platform-choice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .platform-choice button { border: 1px solid var(--line2); border-radius: 999px; padding: 8px 12px; color: #b7c8da; background: #071a2c; cursor: pointer; font: inherit; display: inline-flex; align-items: center; gap: 8px; transition: border-color .2s, color .2s, background-color .2s; }
-  .platform-choice button small { display: block; margin-top: 2px; color: #8099ae; font-size: 10px; }
-  .platform-choice button svg { flex: 0 0 auto; color: var(--accent); }
-  .platform-choice button[aria-pressed="true"] { color: #04202d; background: var(--accent); border-color: var(--accent); }
-  .platform-choice button[aria-pressed="true"] small { color: #164653; }
-  .download-primary { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; padding: 13px 16px; border-radius: 10px; color: #04202d; background: var(--accent); font-weight: 700; text-decoration: none; transition: transform .2s, background-color .2s, opacity .2s; }
-  .download-primary:hover { background: #97edf4; transform: translateY(-1px); }
-  .download-primary[aria-disabled="true"] { opacity: .55; pointer-events: none; }
-  .download-primary small { color: #164653; font: 12px 'JetBrains Mono', monospace; }
-  .installers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .installers a { background: var(--surface2); border: 1px solid var(--line2); border-radius: 14px; display: grid; grid-template-columns: 1fr auto; padding: 20px; align-items: center; gap: 14px 6px; color: var(--accent); }
-  .installers a:is(:hover,:focus-visible), .installers a[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
-  .installers a[aria-current="true"] { box-shadow: 0 0 0 2px #75eff244, 0 14px 32px #00131d55; }
-  .installers a { position: relative; }
-  .installers em { position: absolute; top: 10px; right: 12px; color: var(--accent); font-size: 11px; font-style: normal; }
-  .installer-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .installer-heading > svg { flex: 0 0 auto; color: var(--accent); }
-  .installer-heading strong { display: block; color: var(--fg); font-size: 20px; margin-bottom: 3px; }
-  .installers div span { font-size: 14px; color: #cfdeed; }
-  small { grid-column: 1/-1; font: 12px 'JetBrains Mono', monospace; color: #a8bdd1; }
-  .details { grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; border-top: 1px solid var(--line2); }
-  .details p, .references { font-size: 14px; }
-  .references { color: var(--accent); gap: 20px; flex-wrap: wrap; flex-shrink: 0; }
-  .references a:hover { text-decoration: underline; }
-  @media (max-width: 960px) {
-    .downloads { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-    .details { flex-direction: column; align-items: flex-start; }
-  }
-  @media (max-width: 590px) {
-    #download { margin-inline: 0; padding-block: 32px; }
-    .downloads { padding: 20px; gap: 18px; }
-    .installers { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    .installers a { padding: 12px 16px; gap: 4px; }
-    .installer-heading strong { display: inline; margin-right: 10px; font-size: 17px; }
-    .installers :global(svg) { grid-column: 2; grid-row: 1/3; }
-    small { grid-column: 1; }
-  }
+.downloads{max-width:1010px;margin:auto}
+.downloads header{text-align:center}
+.product,.references,.references a,.platform-choice button,.installer-heading,.download-primary{display:flex;align-items:center;gap:12px;justify-content:center}
+.product{font-weight:600;font-size:17px;flex-wrap:wrap}
+.product span{font-size:15px;color:var(--accent)}
+.downloads h2{margin:18px 0}
+.downloads p,.installer-heading span{color:var(--muted);font-size:16px}
+.download-detected{font-size:15px;color:var(--accent);margin-top:18px}
+.platform-choice,.installers{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.platform-choice button,.installers a{border:1px solid var(--line2);border-radius:13px;padding:17px 10px;line-height:1.45;transition:background .15s,border-color .15s}
+.platform-choice button{font-weight:600;font-size:17px}
+.platform-choice button span,.installer-heading span{text-align:left}
+.platform-choice button svg{color:var(--accent)}
+.platform-choice button[aria-pressed=true],.platform-choice button:hover,.installers a:hover{background:var(--accent-soft);border-color:var(--accent)}
+.downloads small,.installer-heading span span{font:14px/1.45 Inter,sans-serif;display:block;margin-top:4px;color:#50637b}
+.download-primary{background:var(--accent);color:white;border-radius:11px;margin:27px auto;width:fit-content;max-width:100%;padding:14px 24px;font-weight:600;line-height:1.45}
+.download-primary:hover{background:#183fbe}
+.download-primary small{color:white;margin:0}
+.download-primary[aria-disabled=true]{color:#4f5c70;background:#edf1f6;pointer-events:none}
+.all-files{border-block:1px solid var(--line)}
+summary{padding:14px 2px;cursor:pointer;font-weight:550}
+.installers{margin:0 0 24px;text-align:center}
+.installers em,.installers a>svg{display:none}
+.installer-heading strong{color:var(--fg)}
+.references{margin-top:20px;flex-wrap:wrap;color:var(--accent);gap:16px 28px;font-size:15px;overflow-wrap:anywhere}
+@media(max-width:840px){.platform-choice,.installers{grid-template-columns:repeat(2,1fr);gap:9px}}
+@media(max-width:510px){
+.platform-choice button,.installer-heading{flex-direction:column;font-size:16px;gap:5px}
+.platform-choice button span,.installer-heading span{text-align:center}
+.download-primary{padding:13px 14px;gap:6px;flex-wrap:wrap}
+.downloads small,.installer-heading span span{font-size:13px}
+}
 </style>

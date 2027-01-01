@@ -16,8 +16,10 @@ if (existsSync(assets)) {
       if (existsSync(font)) GlobalFonts.registerFromPath(font, 'PingFang SC');
     }
 }
-export const canvas = createCanvas(W, H),
+const density=Number(process.env.FILM_PIXEL_RATIO || 1);
+export const canvas = createCanvas(Math.round(W*density), Math.round(H*density)),
   c = canvas.getContext('2d');
+c.scale(density,density);
 export const mint = '#7cf9e3',
   blue = '#73b7ff',
   snow = '#f4fbff',

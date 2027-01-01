@@ -8,7 +8,7 @@ const t=cn?zh:en;
 <footer class="site-footer shell">
   <div><a class="brand" href={home}><img src="/assets/v2/zerowall-icon.png" width="28" height="28" alt="" />ZeroWall Science</a><p>© {new Date().getFullYear()} · {t.footer}</p></div>
   <div class="footer-links">
-    <a href={home+'#workflow'}>{t.nav[0]}</a><a href={home+'platform/'}>{t.nav[3]}</a><a href={home+'showcase/'}>{t.nav[4]}</a>
+    <a href={home+'#workflow'}>{t.nav[0]}</a><a href={home+'#cellgemma'}>CellGemma</a><a href={home+'platform/'}>{t.nav[3]}</a><a href={home+'showcase/'}>{t.nav[4]}</a>
     <a href="/docs/">{cn?'使用文档':'Docs (中文)'}</a><a href={home+'#community'}>{t.community.footer}</a>
     <a href="https://github.com/ccfwwm/zerowallscience">GitHub</a><a href="https://github.com/ccfwwm/zerowallscience/blob/main/LICENSE">{t.license}</a>
     <a href={home+'#download'}>{t.download}</a>
@@ -16,6 +16,6 @@ const t=cn?zh:en;
   </div>
 </footer>
 <dialog class="viewer" aria-labelledby="viewer-title">
-  <header><strong id="viewer-title"></strong><button type="button" class="icon-button" aria-label={t.close}>×</button></header>
+  <header><strong id="viewer-title"></strong><div class="viewer-tools"><button type="button" data-native-toggle aria-pressed="false">{cn?'原始像素':'Actual size'}</button><button data-viewer-close type="button" class="icon-button" aria-label={t.close}>×</button></div></header>
   <div class="viewer-body"></div>
 </dialog>

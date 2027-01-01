@@ -143,100 +143,20 @@ function initDownloads() {
     }),
   );
 }
-function dataFlow(canvas: HTMLCanvasElement) {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  let visible = false,
-    scrolling = false,
-    frame = 0,
-    timer = 0,
-    last = 0,
-    elapsed = 0;
-  let width = 0,
-    height = 0;
-  const kind = canvas.dataset.stream;
-  const transfer = kind === 'transfer';
-  const count = transfer ? 64 : 54;
-  const tau = 2 * Math.PI;
-  const particles = Array.from({ length: count }, (_, i) => ({
-    start: (i * 0.61803399) % 1,
-    lane: ((i % 9) - 4) / 4,
-    speed: 0.00009 + (i % 5) * 0.000028,
-    tint: i % 10 === 0 ? '#ffc577' : '#92faff',
-    bright: i % 6 === 0,
-  }));
-  function draw(time: number) {
-    if (!ctx) return;
-    frame = requestAnimationFrame(draw);
-    if (time - last < 32) return;
-    elapsed += Math.min(60, time - last);
-    last = time;
-    ctx.clearRect(0, 0, width, height);
-    const scale = Math.min(1, width / 600 + 0.26);
-    // Packets travel along tilted orbits or between the two reference cells.
-    for (const { start, lane, speed, tint, bright } of particles) {
-      const phase = (start + elapsed * speed) % 1;
-      const angle = phase * tau;
-      const x = transfer ? 0.25 + 0.5 * phase : phase;
-      const y =
-        0.5 +
-        Math.sin(phase * Math.PI) * lane * (transfer ? 0.11 : 0.27) +
-        0.035 * Math.sin(angle + elapsed * 0.001);
-      const alpha = Math.sin(phase * Math.PI);
-      const radius = scale * (bright ? 2.75 : 1.25);
-      ctx.fillStyle = tint;
-      if (bright) {
-        ctx.globalAlpha = 0.17 * alpha;
-        ctx.beginPath();
-        ctx.arc(width * x, height * y, radius * 3, 0, tau);
-        ctx.fill();
-      }
-      ctx.globalAlpha = (bright ? 1 : 0.72) * alpha;
-      ctx.beginPath();
-      ctx.arc(width * x, height * y, radius, 0, tau);
-      ctx.fill();
-    }
-  }
-  const sync = () => {
-    cancelAnimationFrame(frame);
-    if (visible && !scrolling && !document.hidden && !reduced.matches && !paused())
-      frame = requestAnimationFrame(draw);
-  };
-  new ResizeObserver(() => {
-    const ratio = Math.min(1.5, devicePixelRatio);
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
-    ctx.scale(ratio, ratio);
-  }).observe(canvas);
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    sync();
-  }).observe(canvas);
-  document.addEventListener('visibilitychange', sync);
-  reduced.addEventListener('change', sync);
-  document.addEventListener('motionchange', sync);
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!visible) return;
-      scrolling = true;
-      sync();
-      clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        scrolling = false;
-        sync();
-      }, 125);
-    },
-    { passive: true },
-  );
-}
-
 function initViewer(dialog: HTMLDialogElement) {
   const stage = dialog.querySelector('.viewer-body')!;
   const title = dialog.querySelector('strong')!;
-  const closeButton = dialog.querySelector('button')!;
+  const closeButton = dialog.querySelector<HTMLButtonElement>('[data-viewer-close]')!;
+  const zoom = dialog.querySelector<HTMLButtonElement>('[data-native-toggle]')!;
+  const cn = document.documentElement.lang === 'zh-CN';
+  function nativeSize(enabled: boolean) {
+    dialog.toggleAttribute('data-native', enabled);
+    zoom.setAttribute('aria-pressed', String(enabled));
+    zoom.textContent = enabled ? (cn ? '适合窗口' : 'Fit image') : cn ? '原始像素' : 'Actual size';
+    stage.scrollTo(0, 0);
+  }
+  const enlarge = () => nativeSize(!dialog.hasAttribute('data-native'));
+  zoom.addEventListener('click', enlarge);
   let opener: HTMLElement | null = null;
   function finish() {
     if (dialog.classList.contains('shown') || !dialog.open) return;
@@ -270,12 +190,17 @@ function initViewer(dialog: HTMLDialogElement) {
       const kind = link.dataset.zoomKind || 'image';
       title.textContent = link.dataset.zoomLabel || 'FigureYa';
       dialog.dataset.kind = kind;
+      nativeSize(false);
+      zoom.hidden = kind !== 'image';
       const content = kind === 'report' ? document.createElement('iframe') : new Image();
       if (content instanceof HTMLIFrameElement) {
         content.title = title.textContent;
         content.setAttribute('sandbox', '');
         content.referrerPolicy = 'no-referrer';
-      } else content.alt = title.textContent;
+      } else {
+        content.alt = title.textContent;
+        if (kind === 'image') content.addEventListener('click', enlarge);
+      }
       content.src = link.href;
       stage.replaceChildren(content);
       if (!dialog.open) dialog.showModal();
@@ -319,12 +244,11 @@ export function initPortal() {
     (el) => {
       el.classList.add('revealed');
       if (canAnimate())
-        animate(el, { opacity: [0, 1], y: [28, 0] }, { duration: 0.74, ease: [0.22, 1, 0.36, 1] });
+        animate(el, { opacity: [0, 1], y: [10, 0] }, { duration: 0.4, ease: [0.22, 1, 0.36, 1] });
     },
     { amount: 0.04 },
   );
   document.documentElement.setAttribute('data-ready', '');
-  document.querySelectorAll<HTMLCanvasElement>('canvas[data-stream]').forEach(dataFlow);
   initDownloads();
   const meter = document.querySelectorAll<HTMLElement>('.cg-meter i');
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-cellgemma-tab]')];

@@ -9,9 +9,9 @@ export const zh = {
   close: '关闭',
   hero: {
     eyebrow: '医学与生命科学 · AI 科研工作台',
-    line1: '从第一篇文献',
-    line2: '到每一张图表',
-    sub: '在一个工作台里读论文、分析数据、撰写报告。沿着图表，回到当时的分析方法和原始记录。',
+    line1: '医学与生命科学',
+    line2: 'AI 科研工作台',
+    sub: '在一个项目里查文献、分析数据、写报告。每张图表都能追溯到原始数据和分析方法。',
     platform: 'Windows · macOS · Linux',
     version: '当前稳定版',
     tags: ['科研 Agent', '单细胞与空间组学', 'CellGemma', '可复现分析', '结果追踪'],
@@ -22,8 +22,8 @@ export const zh = {
   preview: '放大查看界面',
   research: {
     kicker: 'RESEARCH DIRECTIONS',
-    title: '六个科研方向',
-    sub: '从细胞状态、疾病机制到药物安全性，把研究方向和可执行的分析流程放在一起。',
+    title: '探索研究方向',
+    sub: '选择你的研究方向，查看对应的工具与分析方法。',
     directions: [
       { id: 'single-cell', number: '01', title: '单细胞与空间组学', desc: '从 CELLxGENE、GEO 和本地矩阵开始，完成样本质控、细胞类型分层、空间邻域和基因集分析。', tags: ['OmicVerse', 'Scanpy', 'Squidpy'] },
       { id: 'perturbation', number: '02', title: '基因扰动与调控机制', desc: '围绕目标基因、细胞类型和实验条件，连接虚拟敲除、调控网络和待验证机制假设。', tags: ['scTenifoldKnk', 'CellGemma', '验证方案'] },
@@ -41,7 +41,7 @@ export const zh = {
       { title: '文献检索与全文解析', desc: '检索论文，提取正文、图表与补充材料，记录出处。' },
       { title: '数据整理与质量控制', desc: '核对样本、变量、分组和缺失值，保留数据版本。' },
       { title: '专业科研计算', desc: '按研究设计调用 R 统计、生信与空间分析工具。' },
-      { title: 'CellGemma 计算预测', desc: '比较参考条件下的细胞状态与扰动预测，记录待验证假设。' },
+      { title: 'CellGemma 计算预测', desc: '比较参考条件下的预测细胞状态与扰动响应，记录待验证假设。' },
       { title: '科研图表与结果整理', desc: '用 FigureYa 整理图表与报告，保留输入和参数。' },
       { title: '结果追踪与科研交付', desc: '通过任务日志、Manifest 与 SHA-256 核验文件和复现记录。' },
     ],
@@ -49,7 +49,7 @@ export const zh = {
   cellgemma: {
     kicker: 'CELLGEMMA',
     title: '细胞状态与扰动预测',
-    sub: 'CellGemma 连接数据集目录、参考条件、输入校验、远程任务和结果归档，帮助研究者提出可检验的细胞状态假设。',
+    sub: '用 CellGemma 比较不同条件下的细胞状态，提出可检验的研究假设。',
     steps: [
       { title: '选择参考条件', desc: '查询数据集与参考细胞目录，按细胞系和实验条件选取参考记录 ID。' },
       { title: '校验预测输入', desc: '核对输入字段、参考记录和预测类型是否匹配，查看需要补充的信息。' },
@@ -62,7 +62,7 @@ export const zh = {
   platform: {
     kicker: 'PLATFORM ARCHITECTURE',
     title: '科研平台架构',
-    sub: '桌面端负责研究上下文和确认，RMCP 负责能力目录与任务调度，运行时负责计算，项目工作区保留可核验产物。',
+    sub: '在桌面端确认分析方案，通过 RMCP 调用计算工具。完成后，在原项目查看图表、参数和运行日志。',
     layers: [
       { title: '研究项目', detail: '问题、论文、数据、文件和研究意图' },
       { title: 'Agent 与 RMCP', detail: '目录、计划、确认、任务状态和日志' },
