@@ -305,6 +305,21 @@ h3 {
 .workflow .section-row .text-link:hover {
   color: var(--accent);
 }
+.task:focus-visible {
+  outline: 2px solid transparent;
+}
+/* Direct links focus the panel. Mark its heading without enclosing the entire scene. */
+.task:focus-visible h3 {
+  position: relative;
+}
+.task:focus-visible h3::before {
+  content: '';
+  position: absolute;
+  inset: .2em auto .2em -12px;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+}
 .task h3 {
   font-size: clamp(24px, 2.1vw, 33px);
   line-height: 1.45;
