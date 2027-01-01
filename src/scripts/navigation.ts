@@ -19,16 +19,19 @@ export function initWorkbench() {
     title.textContent = photo.dataset.zoomLabel = label!;
     if (save) history.replaceState(history.state, '', '#' + panels[index].id);
   };
-  function restore() {
+  function restore(event?: HashChangeEvent) {
     const index = panels.findIndex((panel) => '#' + panel.id === location.hash);
     if (index === -1) {
       if (location.hash === '#workflow' || !panels.some((panel) => panel.hidden)) choose(0);
       return;
     }
+    const panel = panels[index];
+    const reveal = event && panel.hidden;
     choose(index);
     // A fragment that was hidden during native hash navigation needs an
     // explicit scroll once its panel participates in layout.
-    panels[index].scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (reveal) panel.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'start', behavior: reveal && canAnimate() ? 'smooth' : 'instant' });
   }
   restore();
   window.addEventListener('hashchange', restore);

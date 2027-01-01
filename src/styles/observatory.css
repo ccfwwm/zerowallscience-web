@@ -231,10 +231,8 @@ h3 {
   line-height: 1.9;
   color: #465b76;
 }
-@media (min-width: 1050px) {
-  .hero .lead span {
-    display: block;
-  }
+.hero .lead:lang(zh) span {
+  display: block;
 }
 .hero .actions {
   gap: 16px;

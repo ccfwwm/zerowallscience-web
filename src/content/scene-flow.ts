@@ -2,52 +2,52 @@
 type Stages = readonly [string, string, string];
 export const flows = {
   helix: [
-    ['文献与数据', 'ZeroWall Science', '图表与报告'],
-    ['Papers & data', 'ZeroWall Science', 'Figures & reports'],
+    ['科研数据库', 'ZeroWall Science', '图表与报告'],
+    ['Databases', 'ZeroWall Science', 'Figures & reports'],
   ],
   project: [
     ['项目文件', '@ 引用', '当前会话'],
     ['Project files', '@ Reference', 'Chat'],
   ],
   literature: [
-    ['Zotero', 'MinerU 解析', '原文证据'],
-    ['Zotero', 'MinerU', 'Evidence'],
+    ['论文全文', '对照阅读', '原文证据'],
+    ['Papers', 'Compare', 'Evidence'],
   ],
   models: [
     ['模型', 'Skills · MCP', '工具调用'],
     ['Model', 'Skills · MCP', 'Tool call'],
   ],
   data: [
-    ['分析任务', 'Python · SSH', '结果与日志'],
-    ['Job', 'Python · SSH', 'Run logs'],
+    ['科研数据', 'zerowallrmcp', '远程 R 分析'],
+    ['Data', 'zerowallrmcp', 'Remote R'],
   ],
   figures: [
-    ['数据矩阵', 'FigureYa', '科研图表'],
-    ['Matrix', 'FigureYa', 'Figures'],
+    ['数据矩阵', '主成分分析', '科研图表'],
+    ['Matrix', 'PCA', 'Figures'],
   ],
   writing: [
     ['图表与记录', 'AI 起草', '研究报告'],
     ['Sources', 'AI draft', 'Report'],
   ],
   omics: [
-    ['表达矩阵', 'OmicVerse', '空间分布'],
-    ['Matrix', 'OmicVerse', 'Spatial map'],
+    ['GEO', '样本分组', '表达矩阵'],
+    ['GEO', 'Group samples', 'Matrix'],
   ],
   surface: [
     ['NHANES', 'R 统计分析', '统计图表'],
     ['NHANES', 'R analysis', 'Plots'],
   ],
   molecule: [
-    ['FAERS', 'FAERSKit', '报告信号'],
-    ['FAERS', 'FAERSKit', 'Signals'],
+    ['FAERS', '筛选报告', '报告信号'],
+    ['FAERS', 'Filter reports', 'Signals'],
   ],
   cell: [
     ['参考条件', 'CellGemma', '预测结果'],
     ['Reference', 'CellGemma', 'Prediction'],
   ],
   platform: [
-    ['工作台', 'ZeroWall MCP', '结果文件'],
-    ['Workbench', 'ZeroWall MCP', 'Outputs'],
+    ['工作台', 'zerowallrmcp', '结果文件'],
+    ['Workbench', 'zerowallrmcp', 'Outputs'],
   ],
 } as const satisfies Record<string, readonly [Stages, Stages]>;
 

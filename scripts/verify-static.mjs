@@ -52,6 +52,14 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert.equal((html.match(/data-watch/g)||[]).length,1)
   assert.equal((html.match(/data-scene=/g)||[]).length,11)
   assert(/<h1[^>]*>\s*ZeroWall Science/.test(html))
+  const hero = html.match(/<section id="hero"[\s\S]*?<\/section>/)?.[0] || ''
+  assert.match(hero, /href="#data"[^>]*>zerowallrmcp<\/a>/)
+  assert.match(hero, language === 'zh-CN' ? /远程运行 R 脚本/ : /run R scripts remotely/)
+  for (const name of ['GEO', 'NHANES']) assert(hero.includes(name))
+  // Case URLs retain their original identifiers. Check the copy, including inactive tabs.
+  const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0] || ''
+  assert.doesNotMatch(main.replace(/<[^>]+>/g, ''), /Zotero|FigureYa/i)
+  assert.match(main, /FAERS/)
   assert.equal((html.match(/data-flow=/g)||[]).length,11)
   assert.equal((html.match(/class="legend"/g)||[]).length,33)
   const photos=[...html.matchAll(/data-photo="([^"]+)"/g)]

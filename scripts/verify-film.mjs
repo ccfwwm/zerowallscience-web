@@ -44,7 +44,7 @@ for (const engine of [chromium, webkit]) {
             .locator('[data-preview]')
             .evaluate((v) => v.loop && v.muted && !v.paused && v.playsInline),
         );
-        assert(media.length && media.every((url) => url.endsWith('tour.mp4')));
+        assert(media.length && media.every((url) => new URL(url).pathname.endsWith('/tour.mp4')));
         await page.screenshot({ path: out + '/' + id + '-preview.png' });
         assert(
           await page
@@ -161,11 +161,12 @@ for (const engine of [chromium, webkit]) {
     if (engine === chromium) {
       const page = await browser.newPage({ reducedMotion: 'reduce' });
       page.setDefaultTimeout(7000);
-      await page.route('**/science.mp4', (r) => r.abort());
+      const fullMovie = (url) => url.pathname.endsWith('/science.mp4');
+      await page.route(fullMovie, (r) => r.abort());
       await page.goto(base);
       await page.locator('[data-watch]').click();
       await page.locator('[data-replay]').waitFor();
-      await page.unroute('**/science.mp4');
+      await page.unroute(fullMovie);
       await page.locator('[data-replay]').click();
       await page.waitForFunction(() => document.querySelector('#feature').currentTime > 0);
       assert(await page.locator('[data-preview]').evaluate((v) => !v.src));

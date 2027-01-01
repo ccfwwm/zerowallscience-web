@@ -9,6 +9,8 @@ interface Props {
 const { lang, t } = Astro.props;
 const cn = lang === 'zh';
 const path = '/media/workbench-v3/';
+// The production server caches media for 30 days. Keep existing direct links valid.
+const filmAsset = (file: string) => path + file + '?v=rmcp1';
 ---
 
 <section id="hero" class="hero">
@@ -19,12 +21,8 @@ const path = '/media/workbench-v3/';
         <span>{t.hero.line2}</span>
       </h1>
       <p class="lead">
-        {cn
-          ? t.hero.sub
-              .split('。')
-              .filter(Boolean)
-              .map((sentence) => <span>{sentence}。</span>)
-          : t.hero.sub}
+        <span>{t.hero.toolIntro} <a href="#data" class="remote-link">zerowallrmcp</a> {t.hero.sub[0]}</span>
+        {t.hero.sub.slice(1).map((line) => <span>{cn ? '' : ' '}{line}</span>)}
       </p>
       <div class="actions">
         <a class="button primary" href="#download" data-download-trigger>
@@ -45,15 +43,15 @@ const path = '/media/workbench-v3/';
       loop
       playsinline
       preload="none"
-      poster={path + 'tour.jpg'}
-      data-file={path + 'tour.mp4'}
+      poster={filmAsset('tour.jpg')}
+      data-file={filmAsset('tour.mp4')}
       aria-hidden="true"
     ></video>
     <a
       class="start-film"
-      href={path + 'science.mp4'}
+      href={filmAsset('science.mp4')}
       data-watch
-      data-mobile={path + 'science-mobile.mp4'}
+      data-mobile={filmAsset('science-mobile.mp4')}
       aria-controls="feature"
       aria-label={cn ? '播放产品介绍' : 'Play product film'}
     >
@@ -90,6 +88,18 @@ const path = '/media/workbench-v3/';
 </script>
 
 <style>
+  .remote-link {
+    color: #194fbb;
+    font-weight: 620;
+    text-decoration: underline;
+    text-decoration-color: #2354d244;
+    text-underline-offset: 0.23em;
+    transition: text-decoration-color 0.2s;
+  }
+  .remote-link:hover,
+  .remote-link:focus-visible {
+    text-decoration-color: currentColor;
+  }
   #film {
     scroll-margin-top: -12px;
     background: #e9f4ff;

@@ -122,7 +122,7 @@ function library(t) {
   rise(t, 960, 252, () => center('向你的文献库提问', 0, 0, 82, ink, 650));
   rise(t + 0.05, 960, 557, () => {
     card(-684, -177, 1368, 354, 42);
-    ['Zotero', '本地 PDF', 'MinerU'].forEach((label, i) => {
+    ['文献库', '本地 PDF', '项目文件'].forEach((label, i) => {
       const x = -625 + i * 240;
       const k = t > 0.46 && i === 0;
       box(x, -125, 212, 68, k ? blue : '#eff5ff', 16);
@@ -205,36 +205,52 @@ function verify(t) {
 }
 function connect(t) {
   backdrop(t, true);
-  chapter('模型与工具', 2, true);
-  const choices = [
-    [-565, -191, '切换 AI 模型'],
-    [0, -208, '调用 Skills'],
-    [565, -191, '连接 MCP'],
-    [-565, 227, 'Python'],
-    [0, 241, 'R'],
-    [565, 227, 'SSH'],
-  ];
-  group(960, 480, 0.93 + 0.045 * t, 1, () => {
-    choices.forEach(([x, y, label], i) => {
-      const k = ease((t - 0.045 * i) / 0.62);
-      line(0, 0, x * k, y * k, '#8bd3ff99', 2);
-      const flow = (t * 0.84 + i * 0.14) % 1;
-      spot(x * k * flow, y * k * flow, 7, '#9efbff');
-      group(x * k, y * k, k, k, () => {
-        box(-190, -64, 380, 128, '#173c8b', 32, '#abd5ffad', 1.8);
-        center(label, 0, 0, 50, '#f1f7ff', 600);
+  chapter('数据库检索', 2, true);
+  // Move the signals along the same cubic curves as the database links.
+  const sources = [['GEO', '基因表达'], ['NHANES', '健康调查'], ['FAERS', '不良事件']];
+  const phase = t * 0.83;
+  group(960, 470, 0.96 + 0.025 * t, 1, () => {
+    sources.forEach(([name, detail], i) => {
+      const y = (i - 1) * 210;
+      const k = ease((t - 0.07 * i) / 0.45);
+      const start = -437, bend = -284, end = -238;
+      c.save();
+      c.globalAlpha = k;
+      c.beginPath();
+      c.moveTo(start, y);
+      c.bezierCurveTo(bend, y, bend, 0, end, 0);
+      c.lineWidth = 3;
+      c.strokeStyle = '#9ddfff99';
+      c.stroke();
+      const u = (phase + (2 - i) / 3) % 1, v = 1 - u;
+      spot(start * v ** 3 + 3 * bend * v * u + end * u ** 3, y * v * v * (1 + 2 * u), 9, '#8ef8ff');
+      c.restore();
+      rise(t - 0.07 * i, -640, y, () => {
+        box(-203, -80, 406, 160, '#11306e', 26, '#6eb9ff99', 2);
+        center(name, 0, -22, 52, paper, 650);
+        center(detail, 0, 36, 35, '#b2dcff');
       });
     });
-    spot(0, 0, 116, paper);
-    c.drawImage(icon, -86, -86, 172, 172);
+    line(238, 0, 416, 0, '#9ddfff99', 3);
+    spot(238 + 178 * ((phase * 3) % 1), 0, 10, '#8ef8ff');
+    rise(t - 0.1, 0, 0, () => {
+      box(-238, -150, 476, 300, paper, 40);
+      c.drawImage(icon, -71, -104, 142, 142);
+      center('zerowallrmcp', 0, 79, 57, ink, 650);
+    });
+    rise(t - 0.22, 632, 0, () => {
+      box(-216, -150, 432, 300, '#14439b', 40, '#99dfff', 2);
+      center('远程运行 R', 0, -29, 58, paper, 650);
+      center('统计分析与绘图', 0, 53, 37, '#bcecff');
+    });
   });
 }
 function analysis(t) {
   backdrop(t, true);
   chapter('专业计算', 3, true);
-  center('本地分析   /   远程计算', 960, 149, 49, paper, 600);
+  center('选择分析方法', 960, 149, 54, paper, 600);
   const names = [
-    ['R  /  Python', '统计与数据分析'],
+    ['远程 R', '统计与数据分析'],
     ['OmicVerse', '单细胞与空间组学'],
     ['CellGemma', '细胞状态预测'],
   ];
@@ -278,7 +294,7 @@ function analysis(t) {
 function gallery(t) {
   backdrop(t);
   chapter('科学绘图', 4);
-  rise(t, 960, 229, () => center('FigureYa   /   300+ 绘图案例', 0, 0, 74, ink, 650));
+  rise(t, 960, 229, () => center('从 300 多个案例中选择图表', 0, 0, 74, ink, 650));
   const scroll = ease(t / 1.9);
   for (let i = 0; i < 6; i++) {
     const x = 960 + (i - 0.25 - scroll * 2.75) * 555;

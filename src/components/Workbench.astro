@@ -38,8 +38,8 @@ const items: {
     tab: ['文献精读', 'Papers'],
     title: ['从论文原文找到证据', 'Go straight to the source'],
     body: [
-      '连接 Zotero 文献库或导入本地 PDF。用 MinerU 解析正文和表格，在会话里比较多篇论文的研究方法，对照原文核实引用。',
-      'Connect Zotero or add local PDFs. Parse text and tables with MinerU, compare methods across papers and check citations in context.',
+      '从文献库选择论文或导入本地 PDF。让 AI 对照多篇论文的正文和表格，比较研究方法与结论，再回到原文核实引用。',
+      'Choose papers from your library or add local PDFs. Ask AI to compare methods and findings across texts and tables, then verify citations in the original papers.',
     ],
     links: [
       ['files', '添加论文和附件', 'Add papers and files'],
@@ -65,16 +65,16 @@ const items: {
   {
     id: 'data',
     icon: 'cpu',
-    tab: ['科研计算', 'Compute'],
-    title: ['在本地或远程运行分析', 'Run locally or on a server'],
+    tab: ['远程 R 分析', 'Remote R'],
+    title: ['从数据库检索到远程 R 分析', 'From database search to remote R'],
     body: [
-      '配置本地 Python 或 SSH 计算资源，也能通过 ZeroWall MCP 连接科研平台。确认分析计划后，按任务查看进度、输出和运行日志。',
-      'Use local Python, SSH or ZeroWall MCP. Review the plan, follow the job and collect outputs and logs in the same project.',
+      '连接内置的 zerowallrmcp，在对话中查找 NHANES 调查变量。选定调查周期和分组后，远程运行 R 脚本比较各组结果。图表、参数和运行日志都能在原项目中查看。',
+      'Use the built-in zerowallrmcp connection to find NHANES variables in chat. Choose survey cycles and groups, then run an R script remotely to compare them. Review plots, parameters and run logs in your project.',
     ],
     links: [
-      ['zerowall-mcp', '连接科研平台', 'Connect MCP'],
-      ['#cap-omicverse', 'OmicVerse', 'OmicVerse'],
-      ['#cap-trace', '复核运行记录', 'Review logs'],
+      ['zerowall-mcp', '配置 zerowallrmcp', 'Setup guide (中文)'],
+      ['#cap-r', 'R 统计与生信', 'R analysis'],
+      ['#research', '浏览数据库', 'Explore databases'],
     ],
   },
   {
@@ -83,12 +83,12 @@ const items: {
     tab: ['科研绘图', 'Figures'],
     title: ['找到适合研究问题的图表', 'Explore the figures first'],
     body: [
-      '浏览 FigureYa 的 ' +
+      '想看样本如何聚类，可以从主成分分析图入手。想比较变量间的相关性，可以查看热图。从 ' +
         platformModules.length +
-        ' 个绘图案例。打开原图和图文报告，检查输入格式、所需软件包和分析参数，再将方法用于自己的项目。',
-      'Explore ' +
+        ' 个案例中选择图表，核对输入格式和绘图参数，再用自己的数据绘图。',
+      'Use a PCA plot to explore sample clusters or a heatmap to compare correlations. Browse ' +
         platformModules.length +
-        ' FigureYa examples. Check the figures, report, file formats and required packages before choosing a method for your project.',
+        ' examples, check the input format and plotting options, then use your own data.',
     ],
     links: [
       ['FigureYa101PCA', '主成分分析', 'Principal component analysis'],
@@ -112,12 +112,12 @@ const items: {
     ],
   },
 ];
-const href = (dest: string) =>
-  dest.startsWith('#')
-    ? home + 'platform/' + dest
-    : dest.startsWith('FigureYa')
-      ? home + 'showcase/' + dest + '/'
-      : '/docs/' + dest + '/';
+function href(dest: string) {
+  if (dest.startsWith('#cap-')) return home + 'platform/' + dest;
+  if (dest.startsWith('#')) return dest;
+  if (dest.startsWith('FigureYa')) return home + 'showcase/' + dest + '/';
+  return '/docs/' + dest + '/';
+}
 const art: Record<string, string> = {
   project: 'hero',
   literature: 'lab',
@@ -131,7 +131,7 @@ const photo: Record<string, [string, string, string]> = {
   project: ['/assets/docs/sidebars-02-9.1.14.png', '工作区与会话', 'Workspace and chats'],
   literature: ['/assets/v3/app/app-hspa1a-answer.webp', '文献问答', 'Research Q&A'],
   models: ['/assets/docs/skills-03-9.1.14.png', '调用技能', 'Skill menu'],
-  data: ['/assets/docs/zerowall-mcp-06-9.1.14.png', '查询计算工具', 'Available tools'],
+  data: ['/assets/docs/zerowall-mcp-06-9.1.14.png', '远程工具调用记录', 'Remote tool call'],
   figures: [
     platformModules.find((m) => m.module_id === 'FigureYa101PCA')!.preview_image!,
     '主成分分析图',
