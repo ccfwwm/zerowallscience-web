@@ -63,6 +63,8 @@ for (const engine of [chromium, webkit]) {
         );
         assert.equal((await watch.innerText()).trim(), '');
         assert(await watch.getAttribute('aria-label'));
+        assert.equal(await page.locator('#film a, #film [data-quick]').count(), 1);
+        assert.equal(await page.locator('#overview').count(), 0);
         const before = await page.locator('.player').boundingBox();
         await watch.click();
         await playing();
@@ -149,13 +151,13 @@ for (const engine of [chromium, webkit]) {
         });
         await watch.waitFor();
         assert(await film.evaluate((v) => v.hidden && v.ended));
-        await page.locator('[data-quick]').click();
-        await page.waitForFunction(() => document.getElementById('overview').currentTime > 0.1);
-        const short = page.locator('#overview');
-        assert(await short.evaluate((v) => Math.abs(v.duration - 23) < 0.1 && !v.muted && v.playsInline));
-        assert(await film.isHidden());
+        // Even the former quick-tour corner must now start the full, narrated film.
+        await watch.click({ position: { x: 55, y: Math.floor(before.height) - 36 } });
+        await playing();
+        assert(await film.evaluate((v) => v.duration === 120 && v.currentTime < 3 && v.playsInline));
+        assert(!media.some((url) => url.includes('overview.mp4')));
         await page.keyboard.press('Escape');
-        assert(await short.evaluate((v) => v.paused && v.hidden));
+        assert(await film.evaluate((v) => v.paused && v.hidden));
         await page.waitForFunction(() => !document.querySelector('[data-preview]').paused);
         await watch.click();
         await playing();

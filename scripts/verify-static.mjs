@@ -1,3 +1,4 @@
+import { filmPath, originalPath } from '../src/lib/film-assets.mjs';
 import { cues, seconds } from '../design/film/edition8/timeline.mjs';
 import { readFile, writeFile, access, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -17,6 +18,9 @@ for (const font of fontManifest.fonts) {
   await access(join(root, 'dist', font.licenseFile));
 }
 const pages = [];
+const backup = await readFile(join(root, 'dist', originalPath, 'overview.mp4'));
+assert(backup.equals(await readFile(join(root, 'dist', filmPath, 'science-mobile.mp4'))), 'Old preview link must play the current feature');
+assert.match(filmPath, /^\/media\/research-[a-f0-9]{16}\/$/);
 for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowallscience.org/'],['en','en/index.html','https://zerowallscience.org/en/']]) {
   const html = await readFile(join(root, 'dist', file), 'utf8');
   assert(html.includes(`<html lang="${language}">`));
@@ -30,10 +34,11 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert((html.match(/data-reveal/g)||[]).length>=6);
   assert.equal((html.match(/data-task=/g)||[]).length,6);
   assert(html.includes('data-watch') && html.includes('data-teaser') && html.includes('data-contact'))
-  for (const asset of ['tour.mp4','overview.mp4','tour.jpg','science.mp4','science-mobile.mp4','zh.vtt','en.vtt','mul.vtt']) {
-    const name='/media/workbench-v3/'+asset
-    assert(html.includes(name+'?v=mandarin9'),name)
+  for (const asset of ['tour.mp4','tour.webp','science.mp4','science-mobile.mp4','zh.vtt','en.vtt','mul.vtt']) {
+    const name=filmPath+asset
+    assert(html.includes(name), name)
     const media=await readFile(join(root,'dist',name))
+    assert(media.equals(await readFile(join(root,'public',originalPath,asset))), name)
     assert(media.length > (asset.endsWith(".mp4") ? 1000000 : 600))
     if(asset.endsWith('.vtt')){
       const vtt=media.toString()
@@ -73,7 +78,8 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert.match(hero, language === 'zh-CN' ? /同一个项目/ : /one project/)
   assert.match(hero, language === 'zh-CN' ? /分析结果/ : /compare results/)
   assert.doesNotMatch(html,/组会|lab meeting/i)
-  assert(film.includes('data-quick') && film.includes('id="overview"'))
+  assert.doesNotMatch(film, /data-quick|overview\.mp4|id="overview"|0:23|workbench-v3/)
+  assert.equal((film.match(/<a\s/g)||[]).length,1)
   assert.doesNotMatch(hero, /zerowallrmcp|GEO|NHANES|FAERS/i)
   const analysis = html.match(/<article id="data"[\s\S]*?<\/article>/)?.[0] || ''
   for (const name of ['Python','SSH','zerowallrmcp','GEO','NHANES']) assert(analysis.includes(name),name)

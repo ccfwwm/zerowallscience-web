@@ -29,17 +29,18 @@ master="$root/work/full.mp4"
 encode 0 "$master"
 echo 'encoding web preview'
 ffmpeg -y -v error -i "$master" -filter_complex "
- [0:v]trim=start=6.1:end=7.73,setpts=PTS-STARTPTS[a];
- [0:v]trim=start=20.22:end=21.36,setpts=PTS-STARTPTS[b];
- [0:v]trim=start=28.28:end=31.59,setpts=PTS-STARTPTS[c];
- [0:v]trim=start=56.18:end=58.68,setpts=PTS-STARTPTS[d];
- [0:v]trim=start=76.21:end=79.18,setpts=PTS-STARTPTS[e];
- [a][b][c][d][e]concat=n=5:v=1:a=0,scale=1600:900:flags=lanczos[o]" \
+ [0:v]trim=start=0:end=1.65,setpts=PTS-STARTPTS[a];
+ [0:v]trim=start=4.25:end=7.48,setpts=PTS-STARTPTS[b];
+ [0:v]trim=start=12.65:end=15.47,setpts=PTS-STARTPTS[c];
+ [0:v]trim=start=44.52:end=47.44,setpts=PTS-STARTPTS[d];
+ [0:v]trim=start=93.49:end=95.38,setpts=PTS-STARTPTS[e];
+ [a][b][c][d][e]concat=n=5:v=1:a=0,scale=1920:1080:flags=lanczos[o]" \
  -map "[o]" -an -c:v libx264 -crf 19 -preset fast -pix_fmt yuv420p -movflags +faststart "$out/tour.mp4"
 ffmpeg -y -v error -ss 0.65 -i "$out/tour.mp4" -frames:v 1 -q:v 2 "$out/tour.jpg"
+node "$dir/render.mjs" poster "$out/tour.webp"
 echo 'encoding adaptive sizes'
-ffmpeg -y -v error -i "$master" -c:v libx264 -preset fast -crf 19 -maxrate 1690k -bufsize 2400k -pix_fmt yuv420p -g 30 -movflags +faststart -c:a aac -metadata:s:a:0 language=zho -b:a 144k "$out/science.mp4"
-ffmpeg -y -v error -i "$master" -vf 'scale=1920:1080:flags=lanczos' -c:v libx264 -preset fast -crf 20 -maxrate 1160k -bufsize 1700k -pix_fmt yuv420p -g 30 -movflags +faststart -c:a aac -metadata:s:a:0 language=zho -b:a 128k "$out/science-mobile.mp4"
+ffmpeg -y -v error -i "$master" -i "$audio" -map 0:v -map 1:a -c:v libx264 -preset fast -crf 19 -maxrate 1690k -bufsize 2400k -pix_fmt yuv420p -g 30 -movflags +faststart -c:a aac -metadata:s:a:0 language=zho -b:a 144k "$out/science.mp4"
+ffmpeg -y -v error -i "$master" -i "$audio" -map 0:v -map 1:a -vf 'scale=1920:1080:flags=lanczos' -c:v libx264 -preset fast -crf 20 -maxrate 1160k -bufsize 1700k -pix_fmt yuv420p -g 30 -movflags +faststart -c:a aac -metadata:s:a:0 language=zho -b:a 128k "$out/science-mobile.mp4"
 echo 'web ready'
 ffmpeg -y -v error -i "$master" -i "$out/mul.vtt" -i "$out/zh.vtt" -i "$out/en.vtt" -map 0:v -map 0:a -map 1 -map 2 -map 3 -c copy -c:s mov_text -metadata:s:s:0 language=mul -metadata:s:s:0 handler_name=中英双语 -metadata:s:s:1 language=zho -metadata:s:s:1 handler_name=中文 -metadata:s:s:2 language=eng -metadata:s:s:2 handler_name=English -disposition:s:0 default -disposition:s:1 0 -disposition:s:2 0 -movflags +faststart "$root/delivery/ZeroWall-Science-120s-tracks.mp4"
 encode 1 "$root/delivery/ZeroWall-Science-120s-CN-EN.mp4"

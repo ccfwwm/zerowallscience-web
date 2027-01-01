@@ -1,6 +1,7 @@
 ---
 import ResearchPreview from './ResearchPreview.astro';
 import Icon from './Icon.astro';
+import { filmPath, originalPath } from '../lib/film-assets.mjs';
 import type { SiteCopy } from '../content/site';
 interface Props {
   lang: 'zh' | 'en';
@@ -8,9 +9,7 @@ interface Props {
 }
 const { lang, t } = Astro.props;
 const cn = lang === 'zh';
-const path = '/media/workbench-v3/';
-// The production server caches media for 30 days. Keep existing direct links valid.
-const filmAsset = (file: string) => path + file + '?v=mandarin9';
+const filmAsset = (file: string) => (import.meta.env.DEV ? originalPath : filmPath) + file;
 ---
 
 <section id="hero" class="hero">
@@ -52,7 +51,7 @@ const filmAsset = (file: string) => path + file + '?v=mandarin9';
         loop
         playsinline
         preload="none"
-        poster={filmAsset('tour.jpg')}
+        poster={filmAsset('tour.webp')}
         data-file={filmAsset('tour.mp4')}
         aria-hidden="true"
       ></video>
@@ -62,7 +61,9 @@ const filmAsset = (file: string) => path + file + '?v=mandarin9';
         data-watch
         data-mobile={filmAsset('science-mobile.mp4')}
         aria-controls="feature"
-        aria-label={cn ? '播放两分钟科研工作流演示，普通话旁白' : 'Play the two-minute research workflow with Mandarin narration'}
+        aria-label={
+          cn ? '播放两分钟科研工作流演示，普通话旁白' : 'Play the two-minute research workflow with Mandarin narration'
+        }
       >
         <span>
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
@@ -73,31 +74,6 @@ const filmAsset = (file: string) => path + file + '?v=mandarin9';
           </svg>
         </span>
       </a>
-      <a
-        class="quick-film"
-        href={filmAsset('overview.mp4')}
-        aria-controls="overview"
-        data-quick
-        aria-label={cn ? '播放 23 秒产品速览' : 'Play the 23-second narrated overview'}
-      >
-        <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true">
-          <path
-            d="M2 7v4m3.5-7v10M9 2v14m3.5-11v8M16 7v4"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-          />
-        </svg>
-        {cn ? '产品速览' : 'Overview'} <span>0:23</span>
-      </a>
-      <video
-        id="overview"
-        hidden
-        controls
-        playsinline
-        preload="none"
-        aria-label={cn ? 'ZeroWall Science 产品速览' : 'ZeroWall Science overview'}
-      ></video>
       <video
         id="feature"
         hidden
@@ -270,33 +246,6 @@ const filmAsset = (file: string) => path + file + '?v=mandarin9';
     width: 45%;
     height: 45%;
   }
-  .quick-film {
-    position: absolute;
-    left: clamp(8px, 2cqw, 22px);
-    bottom: clamp(8px, 2.6cqw, 28px);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 13px;
-    min-height: 42px;
-    font-weight: 580;
-    font-size: clamp(12px, 1.46cqw, 15px);
-    border-radius: 50px;
-    background: #ffffffde;
-    color: #28497f;
-    transition:
-      color 0.2s,
-      background 0.2s;
-  }
-  .quick-film span {
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-    font-size: 0.9em;
-  }
-  .quick-film:is(:hover, :focus-visible) {
-    background: white;
-    color: var(--accent);
-  }
   [data-replay] {
     position: absolute;
     top: 50%;
@@ -461,8 +410,7 @@ const filmAsset = (file: string) => path + file + '?v=mandarin9';
       min-height: 79px;
     }
   }
-  #feature,
-  #overview {
+  #feature {
     cursor: pointer;
   }
   video::cue {

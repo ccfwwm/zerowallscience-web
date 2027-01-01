@@ -146,22 +146,24 @@ function words(t, x, y, lines, small, size = 78) {
   if (small) rise(t - 0.14, x + 3, y + lines.length * 109 + 42, () => ui(small, 0, 0, 38, muted, 510), 0.38);
 }
 function product(t) {
-  const k = step(t, 1.43, 2.16);
-  group(0, -9 * k, 1, k < 0.5 ? 1 : 0, () => {
-    group(973 - 53 * t, -66 + 15 * t, 1.51 - 0.028 * t, 1, () => helix(c, 1.95 * t + 0.43, -0.075 * t));
-    const fg = c.createLinearGradient(0, 685, 0, 872);
-    fg.addColorStop(0, '#eaf4ff00');
-    fg.addColorStop(1, '#eaf4ff');
-    box(0, 680, 1920, 400, fg);
-    c.drawImage(icon, 110, 191, 118, 118);
-    ui('ZeroWall Science', 104, 419, 108, ink, 705);
-    rise(t - 0.04, 111, 578, () => ui('医学与生命科学 AI 科研工作台', 0, 0, 60, blue, 630));
-  });
-  group(0, 15 * (1 - k), 1, k >= 0.5 ? 1 : 0, () => {
-    const p = step(t, 1.75, 3.97);
-    layer('quiet', 1280, [398, 188, 758, 334], 960, 464, 1432, 0.94 + 0.115 * p);
-    pointer(1452 - 843 * p, 622 - 194 * p, t - 3.71);
-  });
+  const zoom = step(t, 0.12, 1.65);
+  const p = step(t, 1.6, 2.98);
+  const x = interp(960, 665, zoom);
+  const y = interp(470, 428, zoom);
+  const w = interp(1135, 2190, zoom);
+  const h = (art.quiet.height / art.quiet.width) * w;
+  const top = y - h / 2;
+  const left = x - w / 2;
+  const px = (u) => left + (u * w) / 1280;
+  const py = (v) => top + (v * w) / 1280;
+  c.save();
+  c.beginPath();
+  c.roundRect(70, 66, 1780, 751, 32);
+  c.clip();
+  layer('quiet', 1280, [0, 0, 1280, (1280 * h) / w], x, y, w);
+  outline(px(783), py(288), (349 * w) / 1280, (74 * w) / 1280, step(t, 2.82, 3.15));
+  pointer(px(717 + 232 * p), py(489 - 156 * p), t - 3.05);
+  c.restore();
 }
 function project(t) {
   const second = step(t, 0.96, 1.42);
@@ -436,23 +438,36 @@ function ending(t) {
   });
 }
 
-// The same percentages start the film and return when the transformation is identified.
+// Both plots use the same samples. The interpretation follows at 80 seconds.
 const pc1 = study.runs.map((r) => r.variance[0]);
 const fmt = (x) => x.toFixed(1) + '%';
 function question(t) {
-  const j = step(t, 1.58, 2.16);
-  words(t + 0.32, 105, 265, ['同一批样本', '两种结果？'], '第一主成分的方差解释率', 79);
-  ui(fmt(pc1[0]), 102, 669, 83, ink, 690);
-  group(0, 0, 1, step(t, 1.2, 1.62), () => {
-    ui('→', 419, 669, 63, muted);
-    ui(fmt(pc1[1]), 525, 669, 83, blue, 690);
+  const cut = step(t, 1.65, 2.08);
+  group(0, -40 * cut, 1, 1 - cut, () => {
+    group(1000 - 66 * t, -143 + 31 * t, 1.51, 1, () => helix(c, 2.8 * t + 0.6, -0.09 * t));
+    const fade = c.createLinearGradient(0, 640, 0, 870);
+    fade.addColorStop(0, '#edf5ff00');
+    fade.addColorStop(1, '#edf5ff');
+    box(0, 640, W, H - 600, fade);
+    c.drawImage(icon, 112, 156, 118, 118);
+    ui('ZeroWall Science', 107, 385, 113, ink, 710);
+    ui('医学与生命科学 AI 科研工作台', 113, 522, 58, blue, 630);
+    rise(t + 0.04, 115, 685, () => {
+      line(0, 0, 64, 0, accent, 5);
+      ui('GSE125184    /    29 个样本', 92, 0, 37, muted, 535);
+    });
   });
-  group(1321, 460, 1 + 0.012 * t, 1, () => {
-    card(-476, -302, 952, 604);
-    for (const i of [0, 1])
-      group(i ? 28 * (1 - j) : -28 * j, 0, 1, i ? j : 1 - j, () =>
-        scatter(i, t + 0.25, -389, -197, 782, 397),
-      );
+  group(0, 64 * (1 - cut), 1, cut, () => {
+    header('GSE125184', t);
+    center('同一批样本，为什么结果不同？', 960, 220, 72, ink, 660);
+    for (const i of [0, 1]) {
+      const k = ease((t - 1.72 - i * 0.24) / 0.64);
+      group(530 + i * 856, 552 + 40 * (1 - k), 0.96 + 0.04 * k, k, () => {
+        card(-401, -223, 802, 446, 30);
+        scatter(i, (t - 1.73 - i * 0.24) * 1.46, -330, -142, 660, 276);
+        ui('分析 ' + (i + 1), -332, 176, 32, ink, 620);
+      });
+    }
   });
 }
 function search(t) {
@@ -774,7 +789,7 @@ function frame(t, burn) {
   c.lineCap = 'round';
   c.imageSmoothingQuality = 'high';
   backdrop(t * 0.38);
-  if (chapter) header(chapter, t);
+  if (chapter && key !== 'question') header(chapter, t);
   const enter = i ? step(u, -0.068, 0.135) : 1;
   const exit = key === 'ending' ? 1 : 1 - step(t, end - 0.118, end + 0.039);
   group(0, 15 * (1 - enter) - 9 * (1 - exit), 1, enter * exit, () => directors[key](u));
@@ -785,7 +800,10 @@ function frame(t, burn) {
   }
   c.restore();
 }
-if (process.argv[2] === 'movie') {
+if (process.argv[2] === 'poster') {
+  frame(0.85, false);
+  writeFileSync(process.argv[3], canvas.toBuffer('image/webp', 94));
+} else if (process.argv[2] === 'movie') {
   for (let i = 0; i < seconds * 30; i++) {
     frame(i / 30, process.env.BURN === '1');
     if (i % 150 === 0) console.error(i / 30 + ' seconds');
