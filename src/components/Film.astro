@@ -10,7 +10,7 @@ const { lang, t } = Astro.props;
 const cn = lang === 'zh';
 const path = '/media/workbench-v3/';
 // The production server caches media for 30 days. Keep existing direct links valid.
-const filmAsset = (file: string) => path + file + '?v=voice4';
+const filmAsset = (file: string) => path + file + '?v=workspace5';
 ---
 
 <section id="hero" class="hero">
@@ -21,13 +21,15 @@ const filmAsset = (file: string) => path + file + '?v=voice4';
         <span>{t.hero.line2}</span>
       </h1>
       <p class="lead">
-        <span>{t.hero.toolIntro} <a href="#data" class="remote-link">zerowallrmcp</a> {t.hero.sub[0]}</span>
-        {t.hero.sub.slice(1).map((line) => <span>{cn ? '' : ' '}{line}</span>)}
+        {t.hero.sub.map((line, i) => <span>{cn || !i ? '' : ' '}{line}</span>)}
       </p>
       <div class="actions">
         <a class="button primary" href="#download" data-download-trigger>
           <Icon name="download" />
           <span data-download-trigger-label>{t.download}</span>
+        </a>
+        <a class="text-link workbench-link" href="#workflow">
+          {cn ? '探索工作台' : 'Explore'}<Icon name="down" size={16} />
         </a>
       </div>
       <p class="systems">{t.hero.platform}</p>
@@ -88,17 +90,9 @@ const filmAsset = (file: string) => path + file + '?v=voice4';
 </script>
 
 <style>
-  .remote-link {
-    color: #194fbb;
-    font-weight: 620;
-    text-decoration: underline;
-    text-decoration-color: #2354d244;
-    text-underline-offset: 0.23em;
-    transition: text-decoration-color 0.2s;
-  }
-  .remote-link:hover,
-  .remote-link:focus-visible {
-    text-decoration-color: currentColor;
+  .workbench-link {
+    margin-inline-start: clamp(0px, 0.6vw, 10px);
+    font-size: clamp(14px, 1.12vw, 17px);
   }
   #film {
     scroll-margin-top: -12px;

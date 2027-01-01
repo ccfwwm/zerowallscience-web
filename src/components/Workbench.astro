@@ -65,16 +65,16 @@ const items: {
   {
     id: 'data',
     icon: 'cpu',
-    tab: ['远程 R 分析', 'Remote R'],
-    title: ['从数据库检索到远程 R 分析', 'From database search to remote R'],
+    tab: ['数据分析', 'Analysis'],
+    title: ['在本地或远程分析数据', 'Run an analysis locally or remotely'],
     body: [
-      '连接内置的 zerowallrmcp，在对话中查找 NHANES 调查变量。选定调查周期和分组后，远程运行 R 脚本比较各组结果。图表、参数和运行日志都能在原项目中查看。',
-      'Use the built-in zerowallrmcp connection to find NHANES variables in chat. Choose survey cycles and groups, then run an R script remotely to compare them. Review plots, parameters and run logs in your project.',
+      '用本地 Python 处理表格，或通过 SSH 连接自己的服务器。需要公共数据时，可用 zerowallrmcp 检索 GEO、查询 NHANES 变量，远程运行 R 脚本。回到项目查看任务进度、日志和图表。',
+      'Work with tables in local Python or use your own server over SSH. For public data, use zerowallrmcp to search GEO, look up NHANES variables and run R remotely. Review job progress, logs and plots in the project.',
     ],
     links: [
       ['zerowall-mcp', '配置 zerowallrmcp', 'Setup guide (中文)'],
       ['#cap-r', 'R 统计与生信', 'R analysis'],
-      ['#research', '浏览数据库', 'Explore databases'],
+      ['#research', '研究场景', 'Use cases'],
     ],
   },
   {
@@ -102,8 +102,8 @@ const items: {
     tab: ['写作汇报', 'Writing'],
     title: ['把结果写进论文和汇报', 'Turn results into a draft'],
     body: [
-      '将项目里的图表、文件和历史会话拖入输入框。请 AI 起草方法和结果、整理图注，再逐一核对来源。做组会汇报时，也可以生成封面插图。',
-      'Drag charts, files and earlier conversations into a prompt. Draft methods, results and captions, then verify each source. Generate a cover illustration for a group meeting.',
+      '引用项目里的论文、图表和历史会话，让 AI 起草方法和结果、整理图注。核对出处后，将关键发现做成可编辑的组会演示文稿。',
+      'Drag charts, files and earlier conversations into a prompt. Draft methods, results and captions, then verify each source. Turn the key findings into editable slides for your next lab meeting.',
     ],
     links: [
       ['references', '引用项目材料', 'Bring in project files'],
@@ -144,7 +144,7 @@ const photo: Record<string, [string, string, string]> = {
 <section class="section-pad workflow" id="workflow">
   <div class="shell">
     <div class="section-row" data-reveal>
-      <h2>{cn ? '从文献到研究报告' : 'One workspace for your research'}</h2>
+      <h2>{cn ? '一个课题，一个工作区' : 'One workspace for your research'}</h2>
       <a
         data-zoom
         href={photo.project[0]}

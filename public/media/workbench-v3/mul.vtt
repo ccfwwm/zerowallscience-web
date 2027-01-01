@@ -1,41 +1,45 @@
 WEBVTT
 
-00:00:00.260 --> 00:00:03.510
-论文里的这张图，是怎么画出来的？
-How did the authors make this plot?
+00:00:00.260 --> 00:00:03.560
+做一个课题，要用多少种工具？
+How many tools does one study take?
 
-00:00:03.740 --> 00:00:07.360
-打开 ZeroWall Science，查阅相关文献。
-Open ZeroWall Science to review the literature.
+00:00:03.790 --> 00:00:05.790
+在 ZeroWall Science，
+In ZeroWall Science,
 
-00:00:07.530 --> 00:00:11.270
-对照原文，看看作者用了什么分析方法。
-Check which method the authors used.
+00:00:05.830 --> 00:00:09.100
+你可以从上次的记录接着做。
+pick up where you left off.
 
-00:00:11.470 --> 00:00:14.530
-通过 zerowallrmcp，
-With zerowallrmcp,
+00:00:09.360 --> 00:00:11.700
+选模型，查找论文，
+Choose a model and find papers.
 
-00:00:14.540 --> 00:00:16.470
-可以查阅健康调查
-you can search health survey data
+00:00:11.920 --> 00:00:15.100
+对照原文，比较不同研究的方法。
+Compare methods in the original papers.
 
-00:00:16.480 --> 00:00:19.450
-和药物不良事件等数据库。
-and databases of adverse drug event reports.
+00:00:15.610 --> 00:00:17.810
+导入自己的数据。
+Bring in your own data.
 
-00:00:19.820 --> 00:00:21.820
-先核对样本分组，
-First, check the sample groups.
+00:00:18.110 --> 00:00:20.360
+分析可以在本地，
+Run your analysis locally
 
-00:00:21.930 --> 00:00:24.980
-再远程用 R 画出散点图。
-Then run R remotely to draw the scatter plot.
+00:00:20.650 --> 00:00:22.610
+也可以连接远程工具，
+or connect to remote tools
 
-00:00:25.080 --> 00:00:29.380
-哪些样本彼此接近，从图上就能看出来。
-The plot shows which samples are close together.
+00:00:22.780 --> 00:00:25.820
+查找数据，用 R 来画图。
+to find data and plot it in R.
 
-00:00:29.550 --> 00:00:34.000
-最后，把图表和分析方法写进研究报告。
-Include the plot and methods in your report.
+00:00:26.020 --> 00:00:29.520
+把方法和结果写进报告。
+Write up your methods and findings.
+
+00:00:29.860 --> 00:00:33.480
+开组会，还能做成演示文稿。
+Turn them into slides for a lab meeting.

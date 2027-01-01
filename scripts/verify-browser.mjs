@@ -47,7 +47,11 @@ try {
       await pause.click()
     }
     if(reduced) assert.equal(await page.locator('[data-teaser]').getAttribute('src'),null)
-    await page.locator('#hero a[href="#data"]').click()
+    assert.doesNotMatch(await page.locator('#hero').innerText(),/zerowallrmcp|GEO|NHANES/i)
+    await page.locator('#hero a[href="#workflow"]').click()
+    await page.waitForURL('**/#workflow')
+    assert.equal(await page.locator('[data-task=project]').getAttribute('aria-selected'),'true')
+    await page.locator('[data-task=data]').click()
     await page.locator('#data').waitFor({state:'visible'})
     assert.equal(await page.locator('[data-task=data]').getAttribute('aria-selected'),'true')
     assert.match(await page.locator('#data').innerText(),/NHANES/)

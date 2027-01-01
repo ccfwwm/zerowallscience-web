@@ -1,4 +1,4 @@
-import { cues, seconds } from '../design/film/edition4/timeline.mjs';
+import { cues, seconds } from '../design/film/edition5/timeline.mjs';
 import { readFile, writeFile, access, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve, join } from 'node:path';
@@ -32,7 +32,7 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert(html.includes('data-watch') && html.includes('data-teaser') && html.includes('data-contact'))
   for (const asset of ['tour.mp4','tour.jpg','science.mp4','science-mobile.mp4','zh.vtt','en.vtt','mul.vtt']) {
     const name='/media/workbench-v3/'+asset
-    assert(html.includes(name+'?v=voice4'),name)
+    assert(html.includes(name+'?v=workspace5'),name)
     const media=await readFile(join(root,'dist',name))
     assert(media.length > (asset.endsWith(".mp4") ? 1000000 : 600))
     if(asset.endsWith('.vtt')){
@@ -41,8 +41,10 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
       const lang = asset.slice(0,-4)
       const blocks = vtt.trim().split(/\n\n/).slice(1)
       assert.equal(blocks.length, cues.length)
-      assert.match(vtt,/zerowallrmcp/)
-      assert.match(vtt,/远程用 R|run R remotely/)
+      assert.match(vtt,/记录|left off/)
+      assert.match(vtt,/文献|论文|papers/)
+      assert.match(vtt,/用 R|in R/)
+      assert.match(vtt,/演示文稿|slides/)
       const stamp = t => new Date(Math.round(t*1000)).toISOString().slice(11,23)
       for (const [i, cue] of cues.entries()) {
         assert(cue.a >= (cues[i-1]?.b ?? 0) && cue.b > cue.a && cue.b <= seconds)
@@ -64,9 +66,12 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert.equal((html.match(/data-scene=/g)||[]).length,11)
   assert(/<h1[^>]*>\s*ZeroWall Science/.test(html))
   const hero = html.match(/<section id="hero"[\s\S]*?<\/section>/)?.[0] || ''
-  assert.match(hero, /href="#data"[^>]*>zerowallrmcp<\/a>/)
-  assert.match(hero, language === 'zh-CN' ? /远程运行 R 脚本/ : /run R scripts remotely/)
-  for (const name of ['GEO', 'NHANES']) assert(hero.includes(name))
+  assert.match(hero, /href="#workflow"/)
+  assert.match(hero, language === 'zh-CN' ? /同一个项目/ : /one project/)
+  assert.match(hero, language === 'zh-CN' ? /演示文稿/ : /slides/)
+  assert.doesNotMatch(hero, /zerowallrmcp|GEO|NHANES|FAERS/i)
+  const analysis = html.match(/<article id="data"[\s\S]*?<\/article>/)?.[0] || ''
+  for (const name of ['Python','SSH','zerowallrmcp','GEO','NHANES']) assert(analysis.includes(name),name)
   // Case URLs retain their original identifiers. Check the copy, including inactive tabs.
   const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0] || ''
   assert.doesNotMatch(main.replace(/<[^>]+>/g, ''), /Zotero|FigureYa/i)

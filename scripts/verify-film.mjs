@@ -73,9 +73,9 @@ for (const engine of [chromium, webkit]) {
           ),
         );
         assert.deepEqual(await tracks(), ['mul']);
-        await film.evaluate((v) => (v.currentTime = 12.25));
+        await film.evaluate((v) => (v.currentTime = 6.62));
         await page.waitForFunction(() =>
-          [...document.querySelector('#feature').textTracks].some((t) => t.activeCues?.[0]?.text.includes('zerowallrmcp')),
+          [...document.querySelector('#feature').textTracks].some((t) => t.activeCues?.[0]?.text.includes('left off')),
         );
         assert(
           await film.evaluate((v) =>
@@ -90,7 +90,7 @@ for (const engine of [chromium, webkit]) {
         );
         assert.match(
           await film.evaluate((v) => [...v.textTracks].find((t) => t.mode === 'showing').activeCues[0].text),
-          /通过 zerowallrmcp，\nWith zerowallrmcp,/,
+          /你可以从上次的记录接着做。\npick up where you left off\./,
         );
         assert.equal(await film.evaluate((v) => v.playbackRate), 1);
         assert.equal(await film.evaluate((v) => v.clientWidth), width);

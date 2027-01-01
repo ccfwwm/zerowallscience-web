@@ -2,8 +2,8 @@
 type Stages = readonly [string, string, string];
 export const flows = {
   helix: [
-    ['科研数据库', 'ZeroWall Science', '图表与报告'],
-    ['Databases', 'ZeroWall Science', 'Figures & reports'],
+    ['研究问题', 'ZeroWall Science', '研究成果'],
+    ['Question', 'ZeroWall Science', 'Findings'],
   ],
   project: [
     ['项目文件', '@ 引用', '当前会话'],
@@ -46,8 +46,8 @@ export const flows = {
     ['Reference', 'CellGemma', 'Prediction'],
   ],
   platform: [
-    ['工作台', 'zerowallrmcp', '结果文件'],
-    ['Workbench', 'zerowallrmcp', 'Outputs'],
+    ['研究项目', '本地与远程计算', '结果文件'],
+    ['Project', 'Local & remote', 'Outputs'],
   ],
 } as const satisfies Record<string, readonly [Stages, Stages]>;
 

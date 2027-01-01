@@ -1,9 +1,9 @@
 export const zh = {
   meta: {
     title: 'ZeroWall Science · 医学与生命科学 AI 科研工作台',
-    description: 'ZeroWall Science 是面向医学与生命科学的 AI 科研工作台。通过内置的 zerowallrmcp 远程运行 R 脚本，查询 GEO、NHANES、FAERS 等数据库，在同一项目中研读文献、绘图并撰写报告。',
+    description: 'ZeroWall Science 是面向医学与生命科学的 AI 科研工作台。在同一个项目里管理论文、数据和对话，切换模型与技能，在本地或远程分析数据，制作科研图表、报告和可编辑演示文稿。',
   },
-  nav: ['工作台', '科研数据库', 'CellGemma', '科研平台', '绘图案例'],
+  nav: ['工作台', '研究场景', 'CellGemma', '科研平台', '绘图案例'],
   download: '下载桌面版',
   menu: '打开导航',
   close: '关闭',
@@ -11,11 +11,10 @@ export const zh = {
     eyebrow: '医学与生命科学 · AI 科研工作台',
     line1: 'ZeroWall Science',
     line2: '医学与生命科学 AI 科研工作台',
-    toolIntro: '通过',
     sub: [
-      '远程运行 R 脚本，',
-      '查询 GEO、NHANES 等科研数据库。',
-      '与 AI 一起研读文献、绘图并撰写报告。',
+      '把论文、数据和讨论放进同一个项目。',
+      '与 AI 一起读文献、写代码、分析数据，',
+      '把结果整理成图表、报告和演示文稿。',
     ],
     platform: 'Windows · macOS · Linux',
     version: '当前稳定版',
@@ -23,12 +22,12 @@ export const zh = {
   },
   storyLabel: '一个工作台，连接研究的每一步',
   research: {
-    title: '在对话中查询科研数据库',
-    sub: '连接 zerowallrmcp 后，告诉 AI 你要找的数据和筛选条件。核对样本或变量后，即可在远程 R 环境中分析数据。',
+    title: '医学与生命科学研究场景',
+    sub: '从一个具体问题出发，选择数据来源和分析方法，再对照原始记录解读结果。',
     directions: [
-      {scene:'omics',art:'single-cell',title:'GEO 基因表达数据',desc:'按关键词或登录号查找公开研究，核对样本分组，再用表达矩阵比较不同样本的基因表达。',links:[['data','数据检索'],['omicverse','单细胞与空间分析']]},
-      {scene:'surface',art:'clinical',title:'NHANES 健康调查',desc:'按调查周期查找变量，核对抽样权重，用 R 比较不同人群的调查结果，生成统计图表。',links:[['data','调查数据'],['r','R 统计分析']]},
-      {scene:'molecule',art:'resources',title:'FAERS 不良事件报告',desc:'按药物和不良事件筛选自发报告，查看不同人群的报告信号。报告信号不能直接说明发生率或因果关系。',links:[['faerskit','药物警戒分析'],['tooluniverse','更多资源']]},
+      {scene:'omics',art:'single-cell',title:'基因表达与单细胞分析',desc:'不同样本的表达模式有何差异？从 GEO 获取公开研究或导入自己的表达矩阵，核对样本分组，查看聚类图和差异分析结果。',links:[['data','数据检索'],['omicverse','单细胞与空间分析']]},
+      {scene:'surface',art:'clinical',title:'人群健康研究',desc:'不同人群的调查结果如何比较？从 NHANES 选择调查周期和变量，核对抽样权重，用 R 汇总分组结果并绘图。',links:[['data','调查数据'],['r','R 统计分析']]},
+      {scene:'molecule',art:'resources',title:'药物安全研究',desc:'哪些药物与事件常被一同报告？筛选 FAERS 自发报告，比较不同人群的报告信号。信号不能直接说明发生率或因果关系。',links:[['faerskit','药物警戒分析'],['tooluniverse','更多资源']]},
     ],
   },
   workflow: {
@@ -60,10 +59,10 @@ export const zh = {
   platform: {
     kicker: 'PLATFORM ARCHITECTURE',
     title: '科研平台架构',
-    sub: '桌面工作台通过内置的 zerowallrmcp 连接科研数据库和远程 R 环境。在原项目中可以查看任务进度、图表和运行日志。',
+    sub: '在桌面项目里选模型、调用技能，按任务选择本地 Python、自己的 SSH 服务器或远程科研工具。分析结束后，回到项目核对参数、日志和结果。',
     layers: [
       { title: '研究项目', detail: '问题、论文、数据、文件和研究意图' },
-      { title: 'AI 与 zerowallrmcp', detail: '查找工具、核对分析计划、跟踪远程任务' },
+      { title: '模型与工具', detail: '查找工具、核对分析计划、跟踪远程任务' },
       { title: '科研运行时', detail: 'R、OmicVerse、FigureYa、CellGemma、Biomni 与 ToolUniverse' },
       { title: '可核验产物', detail: '图表、结构化结果、Manifest、SHA-256 和复现记录' },
     ],
@@ -79,9 +78,9 @@ export const zh = {
 export const en = {
   meta: {
     title: 'ZeroWall Science · AI workbench for medicine and life sciences',
-    description: 'ZeroWall Science is an AI workbench for medicine and the life sciences. Use zerowallrmcp to run R remotely and query GEO, NHANES and FAERS. Review papers, plot results and write reports in one project.',
+    description: 'ZeroWall Science is an AI research workspace for medicine and life sciences. Keep papers, data and conversations in one project. Choose models and tools, run local or remote analyses and create figures, reports and editable slides.',
   },
-  nav: ['Workbench', 'Databases', 'CellGemma', 'Platform', 'Showcase'],
+  nav: ['Workbench', 'Use cases', 'CellGemma', 'Platform', 'Showcase'],
   download: 'Download',
   menu: 'Open navigation',
   close: 'Close',
@@ -89,22 +88,21 @@ export const en = {
     eyebrow: 'MEDICINE & LIFE SCIENCES',
     line1: 'ZeroWall Science',
     line2: 'AI workbench for life sciences',
-    toolIntro: 'Use',
     sub: [
-      'to run R scripts remotely and query databases such as GEO and NHANES.',
-      'Work with AI to review papers, plot results and write reports.',
+      'Keep your papers, data and conversations in one project.',
+      'Work with AI to review evidence, write code and turn your analysis into figures, reports and slides.',
     ],
     platform: 'Windows · macOS · Linux',
     version: 'Current stable',
     tags: ['Research Agent', 'Single-cell & spatial omics', 'CellGemma', 'Reproducible analysis', 'Result traceability'],
   },
   research: {
-    title: 'Search research databases in chat',
-    sub: 'Connect zerowallrmcp and describe the data and filters you need. Check the samples or variables, then run your analysis in a remote R session.',
+    title: 'Research in medicine and life sciences',
+    sub: 'Start with a research question. Choose the data and methods, then check the findings against the source records.',
     directions:[
-      {scene:'omics',art:'single-cell',title:'GEO gene expression data',desc:'Find public studies by keyword or accession number. Check sample groups and compare gene expression across samples.',links:[['data','Data search'],['omicverse','Single-cell & spatial analysis']]},
-      {scene:'surface',art:'clinical',title:'NHANES health surveys',desc:'Look up variables by survey cycle, check sampling weights and use R to compare groups and plot the results.',links:[['data','Survey data'],['r','Statistics in R']]},
-      {scene:'molecule',art:'resources',title:'FAERS adverse event reports',desc:'Filter reports by drug and event. Compare reporting signals across groups. These signals cannot establish incidence or causality.',links:[['faerskit','Drug safety'],['tooluniverse','More resources']]},
+      {scene:'omics',art:'single-cell',title:'Gene expression and single cells',desc:'How do samples differ? Find a study in GEO or import your own matrix, check the groups and compare expression patterns and clusters.',links:[['data','Data search'],['omicverse','Single-cell & spatial analysis']]},
+      {scene:'surface',art:'clinical',title:'Population health',desc:'How do groups compare? Select NHANES survey cycles and variables, check sampling weights, then summarise and plot the results in R.',links:[['data','Survey data'],['r','Statistics in R']]},
+      {scene:'molecule',art:'resources',title:'Drug safety',desc:'Which drugs and events are reported together? Filter FAERS reports and compare reporting signals across groups. These signals cannot establish incidence or causality.',links:[['faerskit','Drug safety'],['tooluniverse','More resources']]},
     ],
   },
   workflow: {
@@ -136,10 +134,10 @@ export const en = {
   platform: {
     kicker: 'PLATFORM ARCHITECTURE',
     title: 'Platform architecture',
-    sub: 'The built-in zerowallrmcp connection links your desktop project to research databases and a remote R environment. Track jobs, review figures and check logs in the same project.',
+    sub: 'Choose models and skills in your project. Run Python locally, connect your own server over SSH or use remote research tools. Review parameters, logs and results together.',
     layers: [
       { title: 'Research project', detail: 'Questions, papers, data, files and intent' },
-      { title: 'AI & zerowallrmcp', detail: 'Find tools, review plans and track remote jobs' },
+      { title: 'Models & tools', detail: 'Find tools, review plans and track remote jobs' },
       { title: 'Research runtimes', detail: 'R, OmicVerse, FigureYa, CellGemma, Biomni and ToolUniverse' },
       { title: 'Reviewable artifacts', detail: 'Figures, structured results, manifests, SHA-256 and reproduction records' },
     ],
