@@ -133,7 +133,7 @@ const heroNotes = ['Zotero · PDF', 'AI · Python · R', 'FigureYa'];
     stroke-width: 2.4;
     stroke-dasharray: 6 94;
     stroke-dashoffset: 6;
-    --trail: 6;
+    --trail: 6px;
   }
   .packet {
     stroke: #10b9de;
@@ -143,7 +143,7 @@ const heroNotes = ['Zotero · PDF', 'AI · Python · R', 'FigureYa'];
   }
   @keyframes transport {
     to {
-      stroke-dashoffset: calc(var(--trail, 0) - 100);
+      stroke-dashoffset: calc(var(--trail, 0px) - 100px);
     }
   }
   .point {
