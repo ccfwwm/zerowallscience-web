@@ -12,9 +12,9 @@ export const zh = {
     line1: 'ZeroWall Science',
     line2: '医学与生命科学 AI 科研工作台',
     sub: [
-      '把论文、数据和讨论放进同一个项目。',
-      '与 AI 一起读文献、写代码、分析数据，',
-      '把结果整理成图表、报告和演示文稿。',
+      '在同一个项目里检索文献、核对证据，',
+      '用 AI 编写代码、比较分析结果，',
+      '从论文图表回查数据、参数与原始记录。',
     ],
     platform: 'Windows · macOS · Linux',
     version: '当前稳定版',
@@ -26,7 +26,7 @@ export const zh = {
     sub: '从一个具体问题出发，选择数据来源和分析方法，再对照原始记录解读结果。',
     directions: [
       {scene:'omics',art:'single-cell',title:'基因表达与单细胞分析',desc:'不同样本的表达模式有何差异？从 GEO 获取公开研究或导入自己的表达矩阵，核对样本分组，查看聚类图和差异分析结果。',links:[['data','数据检索'],['omicverse','单细胞与空间分析']]},
-      {scene:'surface',art:'clinical',title:'人群健康研究',desc:'不同人群的调查结果如何比较？从 NHANES 选择调查周期和变量，核对抽样权重，用 R 汇总分组结果并绘图。',links:[['data','调查数据'],['r','R 统计分析']]},
+      {scene:'surface',art:'clinical',title:'人群健康研究',desc:'跨周期分析 NHANES 数据时，先查变量字典，核对单位和缺失编码。按研究人群指定权重、分层和抽样单元，再开展加权回归。',links:[['data','调查数据'],['r','R 统计分析']]},
       {scene:'molecule',art:'resources',title:'药物安全研究',desc:'哪些药物与事件常被一同报告？筛选 FAERS 自发报告，比较不同人群的报告信号。信号不能直接说明发生率或因果关系。',links:[['faerskit','药物警戒分析'],['tooluniverse','更多资源']]},
     ],
   },
@@ -89,8 +89,8 @@ export const en = {
     line1: 'ZeroWall Science',
     line2: 'AI workbench for life sciences',
     sub: [
-      'Keep your papers, data and conversations in one project.',
-      'Work with AI to review evidence, write code and turn your analysis into figures, reports and slides.',
+      'Review the evidence and analyze data in one project.',
+      'Use AI to draft code, compare results and trace published figures back to their data and methods.',
     ],
     platform: 'Windows · macOS · Linux',
     version: 'Current stable',
@@ -101,7 +101,7 @@ export const en = {
     sub: 'Start with a research question. Choose the data and methods, then check the findings against the source records.',
     directions:[
       {scene:'omics',art:'single-cell',title:'Gene expression and single cells',desc:'How do samples differ? Find a study in GEO or import your own matrix, check the groups and compare expression patterns and clusters.',links:[['data','Data search'],['omicverse','Single-cell & spatial analysis']]},
-      {scene:'surface',art:'clinical',title:'Population health',desc:'How do groups compare? Select NHANES survey cycles and variables, check sampling weights, then summarise and plot the results in R.',links:[['data','Survey data'],['r','Statistics in R']]},
+      {scene:'surface',art:'clinical',title:'Population health',desc:'Check units and missing-value codes across NHANES survey cycles. Specify weights, strata and sampling units for the study population before fitting a survey-weighted regression.',links:[['data','Survey data'],['r','Statistics in R']]},
       {scene:'molecule',art:'resources',title:'Drug safety',desc:'Which drugs and events are reported together? Filter FAERS reports and compare reporting signals across groups. These signals cannot establish incidence or causality.',links:[['faerskit','Drug safety'],['tooluniverse','More resources']]},
     ],
   },

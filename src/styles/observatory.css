@@ -62,9 +62,6 @@ h3 {
   border-bottom: 1px solid #e4eaf1;
   transition: transform 0.25s var(--ease);
 }
-.site-header[data-film-edge]:not(:focus-within) {
-  transform: translateY(-100%);
-}
 .site-nav {
   gap: 30px;
 }

@@ -1,45 +1,117 @@
 WEBVTT
 
-00:00:00.080 --> 00:00:01.590
-在 ZeroWall Science，
-In ZeroWall Science,
+00:00:00.080 --> 00:00:03.920
+同一批样本，为什么两次分析的结果不同？
+Same samples. Why did the results change?
 
-00:00:01.610 --> 00:00:04.080
-你可以从上次的记录接着做。
-pick up where you left off.
+00:00:04.080 --> 00:00:07.920
+用 ZeroWall Science，从图表追到原始数据。
+Trace a figure to its data in ZeroWall Science.
 
-00:00:04.180 --> 00:00:06.070
-选模型，查找论文，
-Choose a model and find papers.
+00:00:08.080 --> 00:00:11.920
+把文献、数据和历次讨论放进同一个课题。
+Keep papers, data and discussions in one project.
 
-00:00:06.170 --> 00:00:08.770
-对照原文，比较不同研究的方法。
-Compare methods in the original papers.
+00:00:12.080 --> 00:00:15.920
+从一篇关键论文出发，追溯前期工作和后续研究。
+Trace earlier studies and follow-up work.
 
-00:00:08.940 --> 00:00:10.520
-导入自己的数据。
-Import your own data.
+00:00:16.080 --> 00:00:19.920
+检索支持和反对的证据，找出研究分歧。
+Search for evidence both for and against a claim.
 
-00:00:10.670 --> 00:00:12.490
-分析可以在本地，
-Run your analysis locally
+00:00:20.080 --> 00:00:23.920
+用论文编号锁定文献，对照原图和实验方法。
+Use the DOI to check the figure against the methods.
 
-00:00:12.610 --> 00:00:14.280
-也可以连接远程工具，
-or connect to remote tools
+00:00:24.080 --> 00:00:27.920
+这篇论文用颜色区分时间点，用形状标记重复。
+Color marks time points and shape marks replicates.
 
-00:00:14.430 --> 00:00:16.910
-查找数据，用 R 来画图。
-to find data and plot it in R.
+00:00:28.080 --> 00:00:31.920
+换一个研究问题，数据来源和分析方法也会变。
+Match the data source to the research question.
 
-00:00:17.090 --> 00:00:18.280
-选好图表，
-Choose your figures.
+00:00:32.080 --> 00:00:35.920
+分析健康调查数据，先核对各周期的变量定义。
+Compare variable definitions across survey cycles.
 
-00:00:18.370 --> 00:00:21.150
-把方法和结果写进报告。
-Write up your methods and findings.
+00:00:36.080 --> 00:00:39.920
+按抽样设计指定权重、分层和抽样单元，再做回归。
+Set weights, strata and sampling units for regression.
 
-00:00:21.290 --> 00:00:24.290
-开组会，还能做成演示文稿。
-Turn them into slides for a lab meeting.
+00:00:40.080 --> 00:00:43.920
+比较不同筛选条件下的报告信号，不能据此推断因果。
+Compare reporting signals. They cannot prove causality.
+
+00:00:44.080 --> 00:00:47.920
+用细胞状态预测提出假设，留待独立验证。
+Use predicted cell states to form testable hypotheses.
+
+00:00:48.080 --> 00:00:51.920
+连接远程 R 服务，检索公开数据和可用的绘图工具。
+Connect to remote R for public data and plotting tools.
+
+00:00:52.080 --> 00:00:55.920
+回到开头的公开数据，二十九个样本分为九组。
+Back to our dataset with 29 samples in nine groups.
+
+00:00:56.080 --> 00:00:59.920
+分组大小并不一致，先核对编号和重复数。
+Group sizes vary. Check sample IDs and replicates.
+
+00:01:00.080 --> 00:01:03.920
+指定分析方法，让 AI 起草代码，保留两种设置。
+Ask AI to draft code for both analysis settings.
+
+00:01:04.080 --> 00:01:07.920
+代码可以在本地运行，也可以通过 SSH 连接服务器。
+Run locally or connect to your own server over SSH.
+
+00:01:08.080 --> 00:01:11.920
+用主成分分析观察样本分布，每个点代表一个样本。
+Use PCA to explore the data. Each dot is one sample.
+
+00:01:12.080 --> 00:01:15.920
+保持样本不变，第二次把每个特征除以它的标准差。
+Keep the samples fixed. Scale each centered feature.
+
+00:01:16.080 --> 00:01:19.920
+把两次结果并排，比较第一主成分的方差解释率。
+Compare the variance explained by the first component.
+
+00:01:20.080 --> 00:01:23.920
+从百分之三十二降到百分之二十八点六，差在哪儿？
+Why did the share drop from 32.0% to 28.6%?
+
+00:01:24.080 --> 00:01:27.920
+标准化改变了特征的相对权重，样本一个也没少。
+Scaling changed feature weights. No samples were lost.
+
+00:01:28.080 --> 00:01:31.920
+保留输入、参数和输出表，逐项检查两次运行。
+Compare inputs, settings and output tables side by side.
+
+00:01:32.080 --> 00:01:35.920
+引用项目文件，起草方法、结果和图注，注明数据来源。
+Draft methods, results and captions with data sources.
+
+00:01:36.080 --> 00:01:39.920
+审稿时，从正文中的百分比回查对应的计算结果。
+Trace a percentage in the draft back to its calculation.
+
+00:01:40.080 --> 00:01:43.920
+逐条核对正文引文和文末条目，找出漏引和错引。
+Match citations to references and flag missing entries.
+
+00:01:44.080 --> 00:01:47.920
+检查跨图复用的区域，对照原图，人工判断原因。
+Inspect matching regions against the original figures.
+
+00:01:48.080 --> 00:01:51.920
+将数据、脚本、环境和报告一起归档，方便同行复核。
+Archive data, code, environment and report for review.
+
+00:01:52.080 --> 00:01:56.920
+让每个研究结论都能回到证据和方法。
+Keep the evidence and methods behind each finding.

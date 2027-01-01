@@ -1,4 +1,4 @@
-import { cues, seconds } from '../design/film/edition6/timeline.mjs';
+import { cues, seconds } from '../design/film/edition8/timeline.mjs';
 import { readFile, writeFile, access, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve, join } from 'node:path';
@@ -30,9 +30,9 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert((html.match(/data-reveal/g)||[]).length>=6);
   assert.equal((html.match(/data-task=/g)||[]).length,6);
   assert(html.includes('data-watch') && html.includes('data-teaser') && html.includes('data-contact'))
-  for (const asset of ['tour.mp4','tour.jpg','science.mp4','science-mobile.mp4','zh.vtt','en.vtt','mul.vtt']) {
+  for (const asset of ['tour.mp4','overview.mp4','tour.jpg','science.mp4','science-mobile.mp4','zh.vtt','en.vtt','mul.vtt']) {
     const name='/media/workbench-v3/'+asset
-    assert(html.includes(name+'?v=clean6b'),name)
+    assert(html.includes(name+'?v=research8'),name)
     const media=await readFile(join(root,'dist',name))
     assert(media.length > (asset.endsWith(".mp4") ? 1000000 : 600))
     if(asset.endsWith('.vtt')){
@@ -41,10 +41,13 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
       const lang = asset.slice(0,-4)
       const blocks = vtt.trim().split(/\n\n/).slice(1)
       assert.equal(blocks.length, cues.length)
-      assert.match(vtt,/记录|left off/)
-      assert.match(vtt,/文献|论文|papers/)
-      assert.match(vtt,/用 R|in R/)
-      assert.match(vtt,/演示文稿|slides/)
+      assert.doesNotMatch(vtt,/组会|lab meeting/i)
+      assert.match(vtt,/论文|paper/i)
+      assert.match(vtt,/标准化|scaling/i)
+      assert.match(vtt,/远程 R|remote R/i)
+      assert.match(vtt,/抽样|sampling units/i)
+      assert.match(vtt,/引文|citations/i)
+      assert.equal(seconds,120)
       const stamp = t => new Date(Math.round(t*1000)).toISOString().slice(11,23)
       for (const [i, cue] of cues.entries()) {
         assert(cue.a >= (cues[i-1]?.b ?? 0) && cue.b > cue.a && cue.b <= seconds)
@@ -68,7 +71,9 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   const hero = html.match(/<section id="hero"[\s\S]*?<\/section>/)?.[0] || ''
   assert.match(hero, /href="#workflow"/)
   assert.match(hero, language === 'zh-CN' ? /同一个项目/ : /one project/)
-  assert.match(hero, language === 'zh-CN' ? /演示文稿/ : /slides/)
+  assert.match(hero, language === 'zh-CN' ? /分析结果/ : /compare results/)
+  assert.doesNotMatch(html,/组会|lab meeting/i)
+  assert(film.includes('data-quick') && film.includes('id="overview"'))
   assert.doesNotMatch(hero, /zerowallrmcp|GEO|NHANES|FAERS/i)
   const analysis = html.match(/<article id="data"[\s\S]*?<\/article>/)?.[0] || ''
   for (const name of ['Python','SSH','zerowallrmcp','GEO','NHANES']) assert(analysis.includes(name),name)

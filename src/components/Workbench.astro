@@ -21,10 +21,10 @@ const items: {
     id: 'project',
     icon: 'message',
     tab: ['项目会话', 'Projects'],
-    title: ['从上次的讨论继续研究', 'Pick up where you left off'],
+    title: ['让课题材料留在同一个项目', 'Keep the study together'],
     body: [
-      '在项目里新建会话，右侧就能预览文件。把上次的讨论和这次的附件拖进输入框，或用 @ 引用它们，让 AI 对照材料继续回答。',
-      'Start a chat in your project and preview files alongside it. Drag in a previous conversation and new attachments, or use @ to bring both into your next question.',
+      '用 @ 引用前一次讨论、研究方案和最新的样本表，让 AI 对照纳入标准，列出需要复核的样本。右侧可直接预览文件，逐条核对。',
+      'Use @ to reference your protocol, earlier discussions and sample sheet. Ask AI to flag records to review against the inclusion criteria, then check the files side by side.',
     ],
     links: [
       ['chat', '新建会话', 'Start a chat'],
@@ -36,10 +36,10 @@ const items: {
     id: 'literature',
     icon: 'file',
     tab: ['文献精读', 'Papers'],
-    title: ['从论文原文找到证据', 'Go straight to the source'],
+    title: ['对照支持和质疑假设的证据', 'Weigh the evidence on both sides'],
     body: [
-      '从文献库选择论文或导入本地 PDF。让 AI 对照多篇论文的正文和表格，比较研究方法与结论，再回到原文核实引用。',
-      'Choose papers from your library or add local PDFs. Ask AI to compare methods and findings across texts and tables, then verify citations in the original papers.',
+      '从关键论文追溯前期研究，再检索持不同结论的文献。对照全文和表格，比较研究人群、观察时间与结局定义，回到原文核对引文。',
+      'Follow a key paper back to earlier work and look for conflicting findings. Compare populations, follow-up periods and outcome definitions in the full text, then check citations against their sources.',
     ],
     links: [
       ['files', '添加论文和附件', 'Add papers and files'],
@@ -99,11 +99,11 @@ const items: {
   {
     id: 'writing',
     icon: 'file',
-    tab: ['写作汇报', 'Writing'],
-    title: ['把结果写进论文和汇报', 'Turn results into a draft'],
+    tab: ['写作与复核', 'Writing'],
+    title: ['从论文中的数字回查分析结果', 'Trace a result back to the analysis'],
     body: [
-      '引用项目里的论文、图表和历史会话，让 AI 起草方法和结果、整理图注。核对出处后，将关键发现做成可编辑的组会演示文稿。',
-      'Drag charts, files and earlier conversations into a prompt. Draft methods, results and captions, then verify each source. Turn the key findings into editable slides for your next lab meeting.',
+      '引用项目文件起草方法、结果和图注。投稿前，核对参考文献，检查图像中疑似重复的区域，并把正文中的关键数字与输出表逐项比对。',
+      'Draft methods, results and captions from project files. Before submission, check references, inspect possible image reuse and compare reported numbers with the original output tables.',
     ],
     links: [
       ['references', '引用项目材料', 'Bring in project files'],

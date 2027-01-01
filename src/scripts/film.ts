@@ -1,57 +1,21 @@
 import { canAnimate } from './navigation';
 
-// On ultrawide screens, extend only the edge colours under the unused space.
-// The video itself remains the original aspect ratio, including the captions.
-function fillSides(film: HTMLVideoElement, canvas: HTMLCanvasElement) {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  ctx.imageSmoothingQuality = 'high';
-  let raf = 0;
-  let prev = -1;
-  const draw = () => {
-    raf = 0;
-    if (canvas.hidden) return;
-    const { videoWidth: w, videoHeight: h } = film;
-    if (w && h && film.readyState >= 2 && Math.abs(film.currentTime - prev) > 0.064) {
-      const band = Math.floor(w * 0.045);
-      ctx.drawImage(film, 0, 0, band, h, 0, 0, 8, canvas.height);
-      ctx.drawImage(film, w - band, 0, band, h, 8, 0, 8, canvas.height);
-      prev = film.currentTime;
-    }
-    if (!film.paused && !film.ended) raf = requestAnimationFrame(draw);
-  };
-  const sync = () => {
-    canvas.hidden = film.hidden || film.clientWidth <= (film.clientHeight * 16) / 9 + 1;
-    cancelAnimationFrame(raf);
-    draw();
-  };
-  new ResizeObserver(sync).observe(film);
-  for (const event of ['playing', 'seeked', 'loadeddata']) film.addEventListener(event, sync);
-}
-
 export function initFilm() {
-  const box = document.querySelector<HTMLElement>('#film .player')!;
+  const box = document.querySelector<HTMLElement>('#film .screen')!;
   const preview = box.querySelector<HTMLVideoElement>('[data-preview]')!;
   const start = box.querySelector<HTMLAnchorElement>('[data-watch]')!;
-  const film = box.querySelector<HTMLVideoElement>('#feature')!;
-  fillSides(film, box.querySelector<HTMLCanvasElement>('.edge-colors')!);
+  const quick = box.querySelector<HTMLAnchorElement>('[data-quick]')!;
   const retry = box.querySelector<HTMLButtonElement>('[data-replay]')!;
-  const tracks = [...film.querySelectorAll('track')];
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   const header = document.querySelector<HTMLElement>('.site-header')!;
-  let visible = false,
-    inFrame = false;
-  const usesHeaderSpace = () => box.clientHeight + header.offsetHeight > window.innerHeight;
-  function updateHeader() {
-    header.toggleAttribute('data-film-edge', inFrame && !film.hidden && retry.hidden && usesHeaderSpace());
-  }
-  new ResizeObserver(updateHeader).observe(box);
+  let visible = false;
+  let active: HTMLVideoElement | undefined;
+  let trigger = start;
 
   function sync() {
-    const active = visible && !document.hidden && !document.querySelector('dialog[open]');
-    if (!active && !film.paused && !document.fullscreenElement && !document.pictureInPictureElement)
-      film.pause();
-    if (!active || start.hidden || !canAnimate() || connection?.saveData) {
+    const showing = visible && !document.hidden && !document.querySelector('dialog[open]');
+    if (!showing && !document.fullscreenElement && !document.pictureInPictureElement) active?.pause();
+    if (!showing || active || !canAnimate() || connection?.saveData) {
       preview.pause();
       return;
     }
@@ -62,15 +26,10 @@ export function initFilm() {
         /* Keep the poster on autoplay restrictions. */
       });
   }
-  new IntersectionObserver(
-    ([entry]) => {
-      visible = entry.isIntersecting;
-      inFrame = entry.intersectionRatio >= 0.65;
-      updateHeader();
-      sync();
-    },
-    { threshold: [0, 0.65] },
-  ).observe(box);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(box);
   new MutationObserver(sync).observe(document.body, {
     subtree: true,
     attributes: true,
@@ -80,55 +39,183 @@ export function initFilm() {
   document.addEventListener('motionchange', sync);
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', sync);
 
-  function fail() {
-    if (!start.hidden) return;
+  const ui = box.querySelector<HTMLElement>('[data-controls]')!;
+  const caption = ui.querySelector<HTMLElement>('[data-subtitles]')!;
+  const language = ui.querySelector<HTMLSelectElement>('[data-track]')!;
+  const seek = ui.querySelector<HTMLInputElement>('input')!;
+  const toggle = ui.querySelector<HTMLButtonElement>('[data-toggle]')!;
+  const mute = ui.querySelector<HTMLButtonElement>('[data-volume]')!;
+  const expand = ui.querySelector<HTMLButtonElement>('[data-expand]')!;
+  const clock = ui.querySelector<HTMLElement>('[data-clock]')!;
+  const total = ui.querySelector<HTMLElement>('[data-end]')!;
+  const zh = document.documentElement.lang.startsWith('zh');
+  const time = (v: number) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0');
+  const feature = box.querySelector<HTMLVideoElement>('#feature')!;
+  const tracks = [...feature.textTracks];
+  function showCue() {
+    const track = tracks.find((t) => t.mode === 'hidden');
+    const cue = track?.activeCues?.[0] as VTTCue | undefined;
+    const lines = cue?.text.split('\n') ?? [];
+    caption.children[0].textContent = track?.language === 'en' ? '' : (lines[0] ?? '');
+    caption.children[1].textContent = track?.language === 'en' ? (lines[0] ?? '') : (lines[1] ?? '');
+  }
+  function selectCaptions(native = false) {
+    for (const track of tracks)
+      track.mode = track.language === language.value ? (native ? 'showing' : 'hidden') : 'disabled';
+    caption.hidden = language.value === 'off';
+    language.parentElement!.classList.toggle('off', language.value === 'off');
+    showCue();
+  }
+  for (const track of tracks) track.addEventListener('cuechange', showCue);
+  language.addEventListener('change', () => selectCaptions());
+  function update() {
+    if (!active) return;
+    const { duration, currentTime, paused, muted } = active;
+    clock.textContent = time(currentTime);
+    total.textContent = Number.isFinite(duration) ? ' / ' + time(duration) : '';
+    seek.max = String(Number.isFinite(duration) ? duration : 0);
+    seek.value = String(currentTime);
+    seek.style.setProperty('--played', (duration ? (100 * currentTime) / duration : 0) + '%');
+    seek.setAttribute('aria-valuetext', clock.textContent + total.textContent);
+    toggle.classList.toggle('paused', paused);
+    toggle.setAttribute('aria-label', paused ? (zh ? '播放' : 'Play') : zh ? '暂停' : 'Pause');
+    mute.classList.toggle('muted', muted);
+    mute.setAttribute('aria-label', muted ? (zh ? '开启声音' : 'Unmute') : zh ? '静音' : 'Mute');
+  }
+  function togglePlay() {
+    const movie = active;
+    if (!movie || movie.controls) return;
+    if (movie.paused)
+      void movie.play().catch((e) => {
+        if (e.name !== 'AbortError') fail(movie);
+      });
+    else movie.pause();
+  }
+  toggle.addEventListener('click', togglePlay);
+  ui.querySelector('[data-return]')!.addEventListener('click', restore);
+  mute.addEventListener('click', () => {
+    if (active) active.muted = !active.muted;
+  });
+  seek.addEventListener('input', () => {
+    if (active && Number.isFinite(active.duration)) active.currentTime = seek.valueAsNumber;
+  });
+  type IOSMovie = HTMLVideoElement & {
+    webkitEnterFullscreen?: () => void;
+  };
+  function leaveNative() {
+    if (!active || !active.controls || document.fullscreenElement) return;
+    active.controls = false;
+    if (active === feature) {
+      language.value = tracks.find((t) => t.mode === 'showing')?.language ?? 'off';
+      selectCaptions();
+    }
+    if (active.ended) restore();
+  }
+  expand.addEventListener('click', async () => {
+    const movie = active as IOSMovie | undefined;
+    if (!movie) return;
+    movie.controls = true;
+    if (movie === feature) selectCaptions(true);
+    try {
+      if (document.fullscreenEnabled && movie.requestFullscreen) await movie.requestFullscreen();
+      else if (movie.webkitEnterFullscreen) movie.webkitEnterFullscreen();
+      else leaveNative();
+    } catch {
+      leaveNative();
+    }
+  });
+  document.addEventListener('fullscreenchange', leaveNative);
+  function fail(video: HTMLVideoElement) {
+    if (video !== active) return;
+    box.removeAttribute('aria-busy');
     retry.hidden = false;
-    updateHeader();
     retry.focus({ preventScroll: true });
   }
-  function play() {
+  function play(link: HTMLAnchorElement) {
+    const video = box.querySelector<HTMLVideoElement>('#' + link.getAttribute('aria-controls'))!;
+    trigger = link;
+    active = video;
+    box.setAttribute('aria-busy', 'true');
     preview.pause();
-    start.hidden = preview.hidden = retry.hidden = true;
-    box.classList.add('playing');
-    film.hidden = false;
+    start.hidden = quick.hidden = preview.hidden = retry.hidden = true;
+    video.hidden = false;
+    video.controls = false;
+    ui.hidden = false;
+    caption.hidden = language.parentElement!.hidden = video !== feature;
+    expand.hidden = !(document.fullscreenEnabled || (video as IOSMovie).webkitEnterFullscreen);
+    update();
     const rect = box.getBoundingClientRect();
-    const top = usesHeaderSpace() ? 0 : header.offsetHeight;
-    updateHeader();
-    if (rect.top < top || rect.bottom > innerHeight)
+    const top = header.offsetHeight;
+    if (rect.top < top + 12 || rect.bottom > innerHeight - 12)
       window.scrollBy({
         top: rect.top + (rect.height - innerHeight - top) / 2,
         behavior: canAnimate() ? 'smooth' : 'instant',
       });
-    const compact = matchMedia('(max-width: 700px)').matches || connection?.saveData;
-    if (!film.src || film.error) {
+
+    if (!video.src || video.error) {
+      const compact = matchMedia('(max-width: 700px)').matches || connection?.saveData;
+      const tracks = [...video.querySelectorAll('track')];
       for (const el of tracks) if (!el.hasAttribute('src')) el.src = el.dataset.file!;
-      film.src = compact && start.dataset.mobile ? start.dataset.mobile : start.href;
-      for (const el of tracks) el.track.mode = el.srclang === 'mul' ? 'showing' : 'disabled';
-    } else film.currentTime = 0;
-    film.muted = false;
-    film.focus({ preventScroll: true });
-    void film.play().catch((error) => {
-      if (error.name !== 'AbortError') fail();
+      video.src = compact && link.dataset.mobile ? link.dataset.mobile : link.href;
+    } else video.currentTime = 0;
+
+    if (video === feature) selectCaptions();
+    toggle.focus({ preventScroll: true });
+    void video.play().catch((error) => {
+      if (error.name !== 'AbortError') fail(video);
     });
   }
-  start.addEventListener('click', (event) => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    event.preventDefault();
-    play();
-  });
-  retry.addEventListener('click', play);
-  film.addEventListener('error', fail);
-  film.addEventListener('playing', () => {
-    retry.hidden = true;
-  });
-  film.addEventListener('ended', () => {
-    if (document.fullscreenElement || document.pictureInPictureElement) return;
-    const focused = document.activeElement === film;
-    box.classList.remove('playing');
-    start.hidden = preview.hidden = false;
-    film.hidden = true;
-    updateHeader();
-    if (focused) start.focus({ preventScroll: true });
+  function restore() {
+    if (!active || document.fullscreenElement || document.pictureInPictureElement) return;
+    const focused = box.contains(document.activeElement);
+    ui.hidden = true;
+    box.removeAttribute('aria-busy');
+    active.pause();
+    active.hidden = retry.hidden = true;
+    active = undefined;
+    start.hidden = quick.hidden = preview.hidden = false;
+    if (focused) trigger.focus({ preventScroll: true });
     sync();
+  }
+  retry.addEventListener('click', () => play(trigger));
+  box.addEventListener('keydown', (event) => {
+    if (!active || active.controls) return;
+    if (event.key === 'Escape') restore();
+    if (event.target instanceof HTMLSelectElement || event.target instanceof HTMLInputElement) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      if (Number.isFinite(active.duration))
+        active.currentTime = Math.max(
+          0,
+          Math.min(active.duration, active.currentTime + (event.key === 'ArrowRight' ? 5 : -5)),
+        );
+    }
   });
+  for (const link of [start, quick]) {
+    const video = box.querySelector<HTMLVideoElement>('#' + link.getAttribute('aria-controls'))!;
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      play(link);
+    });
+    for (const name of ['loadedmetadata', 'timeupdate', 'play', 'pause', 'volumechange', 'durationchange'])
+      video.addEventListener(name, update);
+    video.addEventListener('webkitendfullscreen', leaveNative);
+    video.addEventListener('click', togglePlay);
+    video.addEventListener('error', () => fail(video));
+    video.addEventListener('waiting', () => {
+      if (active === video && !video.paused) box.setAttribute('aria-busy', 'true');
+    });
+    video.addEventListener('canplay', () => {
+      if (active === video) box.removeAttribute('aria-busy');
+    });
+    video.addEventListener('playing', () => {
+      box.removeAttribute('aria-busy');
+      retry.hidden = true;
+    });
+    video.addEventListener('ended', restore);
+    video.addEventListener('leavepictureinpicture', () => {
+      if (video.ended && active === video) restore();
+    });
+  }
 }

@@ -10,7 +10,7 @@ const { lang, t } = Astro.props;
 const cn = lang === 'zh';
 const path = '/media/workbench-v3/';
 // The production server caches media for 30 days. Keep existing direct links valid.
-const filmAsset = (file: string) => path + file + '?v=clean6b';
+const filmAsset = (file: string) => path + file + '?v=research8';
 ---
 
 <section id="hero" class="hero">
@@ -21,7 +21,12 @@ const filmAsset = (file: string) => path + file + '?v=clean6b';
         <span>{t.hero.line2}</span>
       </h1>
       <p class="lead">
-        {t.hero.sub.map((line, i) => <span>{cn || !i ? '' : ' '}{line}</span>)}
+        {t.hero.sub.map((line, i) => (
+          <span>
+            {cn || !i ? '' : ' '}
+            {line}
+          </span>
+        ))}
       </p>
       <div class="actions">
         <a class="button primary" href="#download" data-download-trigger>
@@ -29,7 +34,8 @@ const filmAsset = (file: string) => path + file + '?v=clean6b';
           <span data-download-trigger-label>{t.download}</span>
         </a>
         <a class="text-link workbench-link" href="#workflow">
-          {cn ? '探索工作台' : 'Explore'}<Icon name="down" size={16} />
+          {cn ? '探索工作台' : 'Explore'}
+          <Icon name="down" size={16} />
         </a>
       </div>
       <p class="systems">{t.hero.platform}</p>
@@ -38,50 +44,157 @@ const filmAsset = (file: string) => path + file + '?v=clean6b';
   </div>
 </section>
 <section id="film" aria-label={cn ? '工作台演示' : 'Workbench tour'}>
-  <div class="player">
-    <video
-      data-preview
-      muted
-      loop
-      playsinline
-      preload="none"
-      poster={filmAsset('tour.jpg')}
-      data-file={filmAsset('tour.mp4')}
-      aria-hidden="true"
-    ></video>
-    <a
-      class="start-film"
-      href={filmAsset('science.mp4')}
-      data-watch
-      data-mobile={filmAsset('science-mobile.mp4')}
-      aria-controls="feature"
-      aria-label={cn ? '播放产品介绍' : 'Play product film'}
-    >
-      <span>
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+  <div class="screen">
+    <div class="player">
+      <video
+        data-preview
+        muted
+        loop
+        playsinline
+        preload="none"
+        poster={filmAsset('tour.jpg')}
+        data-file={filmAsset('tour.mp4')}
+        aria-hidden="true"
+      ></video>
+      <a
+        class="start-film"
+        href={filmAsset('science.mp4')}
+        data-watch
+        data-mobile={filmAsset('science-mobile.mp4')}
+        aria-controls="feature"
+        aria-label={cn ? '播放两分钟科研工作流演示' : 'Play the two-minute research workflow'}
+      >
+        <span>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M7 5.3a1.4 1.4 0 0 1 2.15-1.18l11 6.7a1.4 1.4 0 0 1 0 2.36l-11 6.7A1.4 1.4 0 0 1 7 18.7Z"
+            />
+          </svg>
+        </span>
+      </a>
+      <a
+        class="quick-film"
+        href={filmAsset('overview.mp4')}
+        aria-controls="overview"
+        data-quick
+        aria-label={cn ? '播放 23 秒配音速览' : 'Play the 23-second narrated overview'}
+      >
+        <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true">
           <path
-            fill="currentColor"
-            d="M7 5.3a1.4 1.4 0 0 1 2.15-1.18l11 6.7a1.4 1.4 0 0 1 0 2.36l-11 6.7A1.4 1.4 0 0 1 7 18.7Z"
+            d="M2 7v4m3.5-7v10M9 2v14m3.5-11v8M16 7v4"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
           />
         </svg>
-      </span>
-    </a>
-    <canvas class="edge-colors" width="16" height="6" hidden aria-hidden="true"></canvas>
-    <video
-      id="feature"
-      hidden
-      controls
-      playsinline
-      preload="none"
-      aria-label={cn ? 'ZeroWall Science 产品演示，中英双语字幕' : 'ZeroWall Science product tour, Chinese and English subtitles'}
-    >
-      <track label="中英双语" kind="subtitles" srclang="mul" data-file={filmAsset('mul.vtt')} default />
-      <track label="中文" kind="subtitles" srclang="zh" data-file={filmAsset('zh.vtt')} />
-      <track label="English" kind="subtitles" srclang="en" data-file={filmAsset('en.vtt')} />
-    </video>
-    <button type="button" data-replay hidden>
-      {cn ? '加载失败，点击重试' : 'Could not load video. Retry'}
-    </button>
+        {cn ? '配音速览' : 'Overview'} <span>0:23</span>
+      </a>
+      <video
+        id="overview"
+        hidden
+        controls
+        playsinline
+        preload="none"
+        aria-label={cn ? 'ZeroWall Science 产品速览' : 'ZeroWall Science overview'}
+      ></video>
+      <video
+        id="feature"
+        hidden
+        controls
+        playsinline
+        preload="none"
+        aria-label={
+          cn
+            ? 'ZeroWall Science 产品演示，中英双语字幕'
+            : 'ZeroWall Science product tour, Chinese and English subtitles'
+        }
+      >
+        <track label="中英双语" kind="subtitles" srclang="mul" data-file={filmAsset('mul.vtt')} />
+        <track label="中文" kind="subtitles" srclang="zh" data-file={filmAsset('zh.vtt')} />
+        <track label="English" kind="subtitles" srclang="en" data-file={filmAsset('en.vtt')} />
+      </video>
+      <button type="button" data-replay hidden>
+        {cn ? '加载失败，点击重试' : 'Could not load video. Retry'}
+      </button>
+    </div>
+    <div class="film-controls" data-controls hidden>
+      <div class="captions" data-subtitles aria-hidden="true">
+        <div lang="zh-CN"></div>
+        <div lang="en"></div>
+      </div>
+      <div class="transport">
+        <button type="button" data-toggle aria-label={cn ? '暂停' : 'Pause'}>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path data-pause d="M5 4h5v16H5zm9 0h5v16h-5z" />
+            <path data-play d="M6 3v18l15-9z" />
+          </svg>
+        </button>
+        <span class="time">
+          <span data-clock>0:00</span>
+          <span data-end></span>
+        </span>
+        <input type="range" min="0" step="0.1" value="0" aria-label={cn ? '播放进度' : 'Seek'} />
+        <button type="button" data-volume aria-label={cn ? '静音' : 'Mute'}>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 9h4l5-5v16l-5-5H3z" />
+            <path data-sound d="M16 8q4 4 0 8m3-11q7 7 0 14" />
+            <path data-silent d="m16 9 6 6m0-6-6 6" />
+          </svg>
+        </button>
+        <label data-language>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <path d="M10 9H7q-1 0-1 1v4q0 1 1 1h3m8-6h-3q-1 0-1 1v4q0 1 1 1h3" />
+          </svg>
+          <select data-track aria-label={cn ? '字幕' : 'Subtitles'}>
+            <option value="mul">{cn ? '中英双语' : 'Chinese & English'}</option>
+            <option value="zh">中文</option>
+            <option value="en">English</option>
+            <option value="off">{cn ? '关闭字幕' : 'Off'}</option>
+          </select>
+        </label>
+        <button type="button" data-expand aria-label={cn ? '全屏播放' : 'Full screen'}>
+          <svg
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            fill="none"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" />
+          </svg>
+        </button>
+        <button type="button" data-return aria-label={cn ? '返回预览' : 'Back to preview'}>
+          <svg
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            fill="none"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="m6 6 12 12M6 18 18 6" />
+          </svg>
+        </button>
+      </div>
+    </div>
   </div>
 </section>
 <script>
@@ -95,32 +208,26 @@ const filmAsset = (file: string) => path + file + '?v=clean6b';
     font-size: clamp(14px, 1.12vw, 17px);
   }
   #film {
-    scroll-margin-top: -12px;
-    background: #e9f4ff;
+    padding-block: clamp(30px, 5vw, 78px) clamp(18px, 2.5vw, 38px);
+    background: linear-gradient(180deg, #f7faff, white 82%);
+  }
+  .screen {
+    position: relative;
+    /* Fit the entire frame and playback controls beneath the sticky navigation. */
+    width: min(88%, 1024px, calc((100svh - var(--nav) - 100px) * 16 / 9));
+
+    margin: 0 auto;
+    overflow: hidden;
     isolation: isolate;
+    background: #eff6ff;
+    border-radius: clamp(12px, 1.45vw, 20px);
+    outline: 1px solid rgb(60 108 167 / 13%);
+    box-shadow: 0 18px 54px -24px rgb(43 81 134 / 24%);
+    container-type: inline-size;
   }
   .player {
     position: relative;
-    width: 100%;
     aspect-ratio: 16/9;
-    overflow: hidden;
-    background: #edf6ff;
-  }
-  .player.playing {
-    max-height: 100svh;
-    background: #eff7ff;
-  }
-  .edge-colors {
-    position: absolute;
-    inset: -36px;
-    width: calc(100% + 72px);
-    height: calc(100% + 72px);
-    max-width: none;
-    pointer-events: none;
-    filter: blur(12px);
-  }
-  #feature {
-    background: transparent;
   }
   .player video,
   .start-film {
@@ -131,36 +238,64 @@ const filmAsset = (file: string) => path + file + '?v=clean6b';
     display: block;
     object-fit: contain;
   }
+  .player video:focus-visible,
+  .start-film:focus-visible {
+    outline-offset: -5px;
+  }
   .start-film {
     display: grid;
     place-items: end;
-    padding: clamp(10px, 2.5vw, 32px);
+    padding: clamp(10px, 2.1cqw, 24px);
   }
   .start-film span {
     display: grid;
     place-items: center;
-    width: clamp(46px, 4.5vw, 74px);
+    width: clamp(44px, 6.6cqw, 68px);
     aspect-ratio: 1;
     border-radius: 50%;
-    border: 1px solid #ffffffb0;
     color: white;
-    background: #113d9cbb;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 8px 38px #00246130;
+    background: #2155d7;
+    box-shadow:
+      0 6px 20px #163d922e,
+      inset 0 0 0 1px #ffffff4d;
     transition:
-      transform 0.34s var(--ease),
+      transform 0.28s var(--ease),
       background 0.25s;
   }
   .start-film:is(:hover, :focus-visible) span {
-    transform: scale(1.09);
-    background: #1b54ea;
-  }
-  .start-film:focus-visible {
-    outline-offset: -5px;
+    transform: scale(1.07);
+    background: #143fae;
   }
   .start-film svg {
-    width: 43%;
-    height: 43%;
+    width: 45%;
+    height: 45%;
+  }
+  .quick-film {
+    position: absolute;
+    left: clamp(8px, 2cqw, 22px);
+    bottom: clamp(8px, 2.6cqw, 28px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 13px;
+    min-height: 42px;
+    font-weight: 580;
+    font-size: clamp(12px, 1.46cqw, 15px);
+    border-radius: 50px;
+    background: #ffffffde;
+    color: #28497f;
+    transition:
+      color 0.2s,
+      background 0.2s;
+  }
+  .quick-film span {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9em;
+  }
+  .quick-film:is(:hover, :focus-visible) {
+    background: white;
+    color: var(--accent);
   }
   [data-replay] {
     position: absolute;
@@ -173,29 +308,180 @@ const filmAsset = (file: string) => path + file + '?v=clean6b';
     border-radius: 10px;
     white-space: nowrap;
   }
+  .film-controls {
+    position: relative;
+    background: white;
+    z-index: 1;
+  }
+  /* The bottom 19% of the 16:9 master is reserved for titles. At phone widths
+     the two lines may extend below the frame without masking the figures. */
+  .captions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-top: -10.5cqw;
+    min-height: max(10.5cqw, 70px);
+    padding: 4px 10px;
+    background:
+      linear-gradient(to bottom, transparent, #ecf4ff 10.45cqw), linear-gradient(110deg, #f6faff, #e5f1ff);
+    text-align: center;
+    text-wrap: balance;
+    line-height: 1.45;
+    font-size: clamp(13px, 2.45cqw, 25px);
+    font-weight: 600;
+    color: #102342;
+    pointer-events: none;
+  }
+  .captions [lang='en'] {
+    font-size: clamp(11.5px, 1.97cqw, 20px);
+    font-weight: 500;
+    color: #364e6d;
+  }
+  .transport {
+    display: flex;
+    align-items: center;
+    padding: 3px clamp(5px, 1.2cqw, 14px);
+    color: #243955;
+    border-top: 1px solid #d5e1ee;
+  }
+  .time {
+    font-size: clamp(11px, 1.64cqw, 14px);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  [data-end] {
+    color: #59708e;
+  }
+  .transport :is(button, label) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: clamp(36px, 6.8cqw, 46px);
+    height: 42px;
+    position: relative;
+    border-radius: 9px;
+    color: inherit;
+    background: transparent;
+    padding: 0;
+  }
+  .transport :is(button, label):hover,
+  .transport [data-language]:not(.off) {
+    color: #2054ca;
+  }
+  .transport :is(button, label):hover {
+    background: #f0f5fe;
+  }
+  .transport label:focus-within {
+    outline: 2px solid #578aea;
+  }
+  .transport svg {
+    width: 20px;
+    height: 20px;
+  }
+  .transport select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .transport input {
+    min-width: 44px;
+    flex: 1;
+    width: 0;
+    height: 40px;
+    margin: 0 1.6cqw;
+    cursor: pointer;
+    appearance: none;
+    background: linear-gradient(to right, #2457de var(--played, 0%), #d6e2f3 var(--played, 0%)) center / 100%
+      4px no-repeat;
+  }
+  .transport input::-webkit-slider-thumb {
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .transport input::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: none;
+  }
+  .transport button:focus-visible {
+    outline-offset: -3px;
+    outline-width: 2px;
+  }
+  .screen[aria-busy] .player::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 16px);
+    left: calc(50% - 16px);
+    width: 32px;
+    height: 32px;
+    pointer-events: none;
+    border-radius: 50%;
+    border: 3px solid #bfd8ff;
+    border-top-color: #2457de;
+    opacity: 0;
+    animation: buffering 0.9s 0.32s linear infinite;
+  }
+  @keyframes buffering {
+    0% {
+      transform: rotate(0);
+      opacity: 1;
+    }
+    100% {
+      transform: rotate(360deg);
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .screen[aria-busy] .player::after {
+      animation: none;
+      opacity: 1;
+    }
+  }
+  [data-toggle]:not(.paused) [data-play],
+  .paused [data-pause],
+  [data-volume]:not(.muted) [data-silent],
+  .muted [data-sound] {
+    display: none;
+  }
+  @container (max-width:410px) {
+    .transport [data-end] {
+      display: none;
+    }
+    .captions {
+      min-height: 79px;
+    }
+  }
+  #feature,
+  #overview {
+    cursor: pointer;
+  }
   video::cue {
     font-family: Inter, 'PingFang SC', sans-serif;
-    font-size: clamp(14px, 1.8vw, 32px);
-    /* Chromium can impose its own dark caption background. */
-    font-weight: 550;
+    font-size: clamp(14px, 2.2vw, 48px);
     color: white;
-    background-color: rgb(23 56 97 / 90%);
-    text-shadow: 0 1px 2px #132135;
+    background-color: rgb(19 42 82 / 92%);
   }
-  @media (max-width: 800px) {
-    video::cue {
-      font-size: clamp(12px, 3.45vw, 20px);
+  @media (max-width: 700px) {
+    .screen {
+      width: calc(100% - 28px);
     }
   }
-  /* Keep the frame full width and leave space for both subtitle lines above native controls. */
-  @media (max-width: 800px) and (orientation: portrait) {
-    .player.playing {
-      max-height: none;
-      height: calc(56.25vw + 144px);
-      aspect-ratio: auto;
+  @media (orientation: landscape) and (max-height: 520px) {
+    #film {
+      padding-block: 12px;
     }
-    #feature {
-      object-position: 50% 38%;
+    .screen {
+      width: min(94%, max(260px, calc((100svh - var(--nav) - 109px) * 16 / 9)));
     }
   }
 </style>

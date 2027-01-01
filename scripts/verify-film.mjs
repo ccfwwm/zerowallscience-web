@@ -1,4 +1,4 @@
-import { cues, seconds } from '../design/film/edition6/timeline.mjs';
+import { cues, seconds } from '../design/film/edition8/timeline.mjs';
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -30,7 +30,7 @@ for (const engine of [chromium, webkit]) {
         const film = page.locator('#feature');
         const watch = page.locator('[data-watch]');
         const tracks = () =>
-          film.evaluate((v) => [...v.textTracks].filter((t) => t.mode === 'showing').map((t) => t.language));
+          film.evaluate((v) => [...v.textTracks].filter((t) => t.mode === 'hidden').map((t) => t.language));
         const playing = () =>
           page.waitForFunction(() => {
             const v = document.querySelector('#feature');
@@ -52,18 +52,23 @@ for (const engine of [chromium, webkit]) {
             .locator('.player')
             .evaluate(
               (e) =>
-                e.clientWidth === document.documentElement.clientWidth &&
-                getComputedStyle(e).borderRadius === '0px' &&
-                getComputedStyle(e).boxShadow === 'none',
+                e.clientWidth < document.documentElement.clientWidth &&
+                e.clientWidth <= 1024 &&
+                e.clientWidth >= Math.min(850, document.documentElement.clientWidth * 0.83) &&
+                Math.abs(e.clientHeight - (e.clientWidth * 9) / 16) < 1 &&
+                Math.abs(
+                  e.getBoundingClientRect().left * 2 + e.clientWidth - document.documentElement.clientWidth,
+                ) <= 1,
             ),
         );
         assert.equal((await watch.innerText()).trim(), '');
         assert(await watch.getAttribute('aria-label'));
+        const before = await page.locator('.player').boundingBox();
         await watch.click();
         await playing();
         assert.equal(await page.locator('dialog[open]').count(), 0);
         assert(await page.locator('[data-preview]').evaluate((v) => v.paused && v.hidden));
-        assert(await film.evaluate((v) => v.controls && v.playsInline && v.currentTime < 3));
+        assert(await film.evaluate((v) => !v.controls && v.playsInline && v.currentTime < 3));
         assert(
           await film.evaluate(
             (v, duration) =>
@@ -77,30 +82,29 @@ for (const engine of [chromium, webkit]) {
         assert.deepEqual(await tracks(), ['mul']);
         await film.evaluate((v, time) => (v.currentTime = time), cues[1].a + 0.4);
         await page.waitForFunction(() =>
-          [...document.querySelector('#feature').textTracks].some((t) => t.activeCues?.[0]?.text.includes('left off')),
+          [...document.querySelector('#feature').textTracks].some((t) =>
+            t.activeCues?.[0]?.text.includes('Trace a figure'),
+          ),
         );
         assert(
           await film.evaluate((v) =>
-            [...v.textTracks].find((t) => t.mode === 'showing').activeCues[0].text.includes('\n'),
+            [...v.textTracks].find((t) => t.mode === 'hidden').activeCues[0].text.includes('\n'),
           ),
         );
         assert.equal(
-          await page
-            .locator('#film header,#film footer,#film [data-dialogue],#film select,#film a:visible')
-            .count(),
+          await page.locator('#film header,#film footer,#film [data-dialogue],#film a:visible').count(),
           0,
         );
         assert.match(
-          await film.evaluate((v) => [...v.textTracks].find((t) => t.mode === 'showing').activeCues[0].text),
-          /你可以从上次的记录接着做。\npick up where you left off\./,
+          await film.evaluate((v) => [...v.textTracks].find((t) => t.mode === 'hidden').activeCues[0].text),
+          /用 ZeroWall Science，从图表追到原始数据。\nTrace a figure to its data in ZeroWall Science\./,
         );
         assert.equal(await film.evaluate((v) => v.playbackRate), 1);
-        assert.equal(await film.evaluate((v) => v.clientWidth), width);
-        if (width <= 768) {
-          const layout = await film.evaluate((v) => [v.clientWidth, v.clientHeight]);
-          assert.equal(layout[0], width);
-          assert(layout[1] >= Math.floor((width * 9) / 16) + 140);
-        }
+        const after = await film.boundingBox();
+        assert.equal(after.width, before.width);
+        assert.equal(after.height, before.height);
+        assert(after.y + after.height <= 845);
+        assert(after.y >= 60);
         await page.screenshot({ path: out + '/' + id + '.png' });
         assert(
           await page
@@ -111,17 +115,30 @@ for (const engine of [chromium, webkit]) {
                 d.querySelector('#feature').clientHeight === d.clientHeight,
             ),
         );
-        await film.evaluate(
-          (v, lang) => {
-            for (const t of v.textTracks) t.mode = t.language === lang ? 'showing' : 'disabled';
-          },
-          en ? 'zh' : 'en',
+        const controls = page.locator('[data-controls]');
+        assert(await controls.isVisible());
+        assert.match(await controls.locator('[data-subtitles]').innerText(), /Trace a figure/);
+        assert(
+          await controls.evaluate(
+            (el) =>
+              el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().bottom <= innerHeight + 1,
+          ),
         );
-        assert.deepEqual(await tracks(), [en ? 'zh' : 'en']);
-        await film.evaluate((v) => {
-          for (const t of v.textTracks) t.mode = 'disabled';
-        });
+        await controls.locator('[data-toggle]').click();
+        assert(await film.evaluate((v) => v.paused));
+        await controls.locator('[data-volume]').click();
+        assert(await film.evaluate((v) => v.muted));
+        const lang = en ? 'zh' : 'en';
+        await controls.locator('select').selectOption(lang);
+        assert.deepEqual(await tracks(), [lang]);
+        await page.waitForFunction(
+          (l) => document.querySelector('[data-subtitles] [lang^=' + l + ']').textContent.length > 1,
+          lang,
+        );
+        await controls.locator('select').selectOption('off');
         assert.deepEqual(await tracks(), []);
+        await controls.locator('[data-toggle]').click();
+        await playing();
         await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
         await page.waitForFunction(() => document.querySelector('#feature').paused);
         await film.scrollIntoViewIfNeeded();
@@ -132,6 +149,13 @@ for (const engine of [chromium, webkit]) {
         });
         await watch.waitFor();
         assert(await film.evaluate((v) => v.hidden && v.ended));
+        await page.locator('[data-quick]').click();
+        await page.waitForFunction(() => document.getElementById('overview').currentTime > 0.1);
+        const short = page.locator('#overview');
+        assert(await short.evaluate((v) => Math.abs(v.duration - 23) < 0.1 && !v.muted && v.playsInline));
+        assert(await film.isHidden());
+        await page.keyboard.press('Escape');
+        assert(await short.evaluate((v) => v.paused && v.hidden));
         await page.waitForFunction(() => !document.querySelector('[data-preview]').paused);
         await watch.click();
         await playing();
