@@ -99,7 +99,7 @@ for (const engine of [chromium, webkit]) {
         );
         assert.match(
           await film.evaluate((v) => [...v.textTracks].find((t) => t.mode === 'hidden').activeCues[0].text),
-          /用 ZeroWall Science，从图表追到原始数据。\nTrace a figure to its data in ZeroWall Science\./,
+          /从图表，追到原始数据。\nTrace a figure back to its source data\./,
         );
         assert.equal(await film.evaluate((v) => v.playbackRate), 1);
         const after = await film.boundingBox();

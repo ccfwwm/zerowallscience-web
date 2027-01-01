@@ -10,12 +10,16 @@ audio="$root/work/mix.wav"
 if [[ -n "${STUDIO_WAV:-}" ]]; then
   ffmpeg -y -v error -i "$STUDIO_WAV" -i "$root/recording/score.wav" -filter_complex '[0:a]loudnorm=I=-16:LRA=8:TP=-2,apad,atrim=0:120[v];[1:a]volume=-14dB[m];[v][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.9' -ar 48000 -ac 2 "$audio"
 else
-  voice=artifacts/voice9/delivery/ZeroWall-Science-Mandarin.wav
+  voice=artifacts/voice11/delivery/ZeroWall-Science-Mandarin.wav
   if [[ ! -s "$voice" ]]; then python3 "$dir/narrate.py"; fi
-  ffmpeg -nostdin -v error -y -i "$voice" -i "$root/recording/score.wav" -filter_complex "
+  ffmpeg -nostdin -y -v error -i "$voice" -i "$root/recording/score.wav" -filter_complex "
     [0:a]pan=stereo|c0=c0|c1=c0[v];
-    [1:a]acompressor=threshold=0.06:ratio=2.5:attack=45:release=400:makeup=1.8,
-      volume='0.18+0.25*clip((t-115.8)/1.3,0,1)':eval=frame[bg];
+    [1:a]asplit[lead][tail];
+    [lead]atrim=8.45:16.45,asetpts=PTS-STARTPTS,afade=in:d=0.24[intro];
+    [tail]atrim=6,asetpts=PTS-STARTPTS[score];
+    [intro][score]acrossfade=d=2:c1=qsin:c2=qsin,
+      acompressor=threshold=0.06:ratio=2.5:attack=45:release=400:makeup=1.8,
+      volume='0.19+0.18*clip((7-t)/3,0,1)+0.26*clip((t-115.6)/1.45,0,1)':eval=frame[bg];
     [v][bg]amix=inputs=2:normalize=0:duration=first,
       alimiter=limit=0.86:level=false:attack=4:release=90,atrim=duration=120[m]" \
     -map "[m]" -ar 48000 -ac 2 "$audio"
