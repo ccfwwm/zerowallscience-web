@@ -1046,3 +1046,21 @@ h3 {
     left: calc(50% - 160px);
   }
 }
+
+/* Keep the picture at full width on portrait phones. Use the existing
+   letterboxing for native controls so captions clear the product UI. */
+@media (max-width: 920px) and (orientation: portrait) {
+  .cinema {
+    width: 100vw;
+    height: min(100dvh, calc(56.25vw + 144px));
+    background: #030713;
+    border-radius: 0;
+  }
+  .cinema video {
+    background: transparent;
+  }
+  .cinema [data-close] {
+    top: 24px;
+    right: 10px;
+  }
+}

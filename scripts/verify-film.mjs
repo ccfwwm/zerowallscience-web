@@ -72,6 +72,11 @@ for (const engine of [chromium, webkit]) {
           /找到适合你的图表/,
         );
         assert.equal(await film.evaluate((v) => v.playbackRate), 1);
+        if (width <= 768) {
+          const layout = await film.evaluate((v) => [v.clientWidth, v.clientHeight]);
+          assert.equal(layout[0], width);
+          assert(layout[1] >= Math.floor((width * 9) / 16) + 140);
+        }
         await page.screenshot({ path: out + '/' + id + '.png' });
         assert(
           await page
