@@ -65,6 +65,12 @@ for (const engine of [chromium, webkit]) {
         assert(await watch.getAttribute('aria-label'));
         assert.equal(await page.locator('#film a, #film [data-quick]').count(), 1);
         assert.equal(await page.locator('#overview').count(), 0);
+        // Simulate a late native cuechange. Inline captions should still follow
+        // the video clock on first play, across gaps and after seeking.
+        if (width === 390)
+          await film.evaluate((v) =>
+            v.textTracks[0].addEventListener('cuechange', (e) => e.stopImmediatePropagation(), true),
+          );
         const before = await page.locator('.player').boundingBox();
         await watch.click();
         await playing();
@@ -88,6 +94,14 @@ for (const engine of [chromium, webkit]) {
           cues[0].zh,
         );
         assert.deepEqual(await subtitles.locator('div').allTextContents(), [cues[0].zh, cues[0].en]);
+        if (width === 390) {
+          await film.evaluate((v, time) => (v.currentTime = time), cues[0].b - 0.24);
+          await page.waitForFunction(() => {
+            const v = document.querySelector('#feature');
+            return !v.seeking && !document.querySelector('[data-subtitles]').textContent.trim();
+          });
+          assert((await film.evaluate((v) => v.currentTime)) < cues[1].a);
+        }
         // The second line ends well before the next shot. Seeking into the
         // pause must clear both lines, including any previous active cue.
         await film.evaluate((v, time) => (v.currentTime = time), cues[1].b + 0.2);

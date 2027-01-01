@@ -50,9 +50,22 @@ export function initFilm() {
   const time = (v: number) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0');
   const feature = box.querySelector<HTMLVideoElement>('#feature')!;
   const tracks = [...feature.textTracks];
+  let cueTimer: number | undefined;
+  let displayed: VTTCue | undefined;
   function showCue() {
+    window.clearTimeout(cueTimer);
     const track = tracks.find((t) => t.mode === 'hidden');
-    const cue = track?.activeCues?.[0] as VTTCue | undefined;
+    const now = feature.currentTime;
+    // WebKit can deliver cuechange late. Schedule just the next boundary,
+    // always checking media time again after a seek, stall or speed change.
+    const next = Array.from(track?.cues ?? []).find((q) => q.endTime > now) as VTTCue | undefined;
+    const cue = next && next.startTime <= now ? next : undefined;
+    if (next && !feature.paused && !feature.seeking && feature.readyState >= 3 && feature.playbackRate > 0) {
+      const boundary = cue ? cue.endTime : next.startTime;
+      cueTimer = window.setTimeout(showCue, Math.max(8, ((boundary - now) * 1000) / feature.playbackRate));
+    }
+    if (cue === displayed) return;
+    displayed = cue;
     const lines = cue?.text.split('\n') ?? [];
     caption.children[0].textContent = track?.language === 'en' ? '' : (lines[0] ?? '');
     caption.children[1].textContent = track?.language === 'en' ? (lines[0] ?? '') : (lines[1] ?? '');
@@ -65,6 +78,9 @@ export function initFilm() {
     showCue();
   }
   for (const track of tracks) track.addEventListener('cuechange', showCue);
+  for (const el of feature.querySelectorAll('track')) el.addEventListener('load', showCue);
+  for (const event of ['playing', 'waiting', 'pause', 'seeking', 'seeked', 'ratechange'])
+    feature.addEventListener(event, showCue);
   language.addEventListener('change', () => selectCaptions());
   function update() {
     if (!active) return;
