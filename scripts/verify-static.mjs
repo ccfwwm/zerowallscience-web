@@ -1,4 +1,4 @@
-import { cues, seconds } from '../design/film/edition5/timeline.mjs';
+import { cues, seconds } from '../design/film/edition6/timeline.mjs';
 import { readFile, writeFile, access, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve, join } from 'node:path';
@@ -32,7 +32,7 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert(html.includes('data-watch') && html.includes('data-teaser') && html.includes('data-contact'))
   for (const asset of ['tour.mp4','tour.jpg','science.mp4','science-mobile.mp4','zh.vtt','en.vtt','mul.vtt']) {
     const name='/media/workbench-v3/'+asset
-    assert(html.includes(name+'?v=workspace5'),name)
+    assert(html.includes(name+'?v=bright6'),name)
     const media=await readFile(join(root,'dist',name))
     assert(media.length > (asset.endsWith(".mp4") ? 1000000 : 600))
     if(asset.endsWith('.vtt')){

@@ -1,3 +1,4 @@
+import { cues, seconds } from '../design/film/edition6/timeline.mjs';
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -65,15 +66,16 @@ for (const engine of [chromium, webkit]) {
         assert(await film.evaluate((v) => v.controls && v.playsInline && v.currentTime < 3));
         assert(
           await film.evaluate(
-            (v) =>
+            (v, duration) =>
               !v.muted &&
               v.volume > 0 &&
-              Math.abs(v.duration - 36) < 0.1 &&
+              Math.abs(v.duration - duration) < 0.1 &&
               v.videoWidth === (innerWidth <= 700 ? 1920 : 2560),
+            seconds,
           ),
         );
         assert.deepEqual(await tracks(), ['mul']);
-        await film.evaluate((v) => (v.currentTime = 6.62));
+        await film.evaluate((v, time) => (v.currentTime = time), cues[1].a + 0.4);
         await page.waitForFunction(() =>
           [...document.querySelector('#feature').textTracks].some((t) => t.activeCues?.[0]?.text.includes('left off')),
         );

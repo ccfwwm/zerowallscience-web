@@ -10,7 +10,7 @@ const { lang, t } = Astro.props;
 const cn = lang === 'zh';
 const path = '/media/workbench-v3/';
 // The production server caches media for 30 days. Keep existing direct links valid.
-const filmAsset = (file: string) => path + file + '?v=workspace5';
+const filmAsset = (file: string) => path + file + '?v=bright6';
 ---
 
 <section id="hero" class="hero">
@@ -104,11 +104,11 @@ const filmAsset = (file: string) => path + file + '?v=workspace5';
     width: 100%;
     aspect-ratio: 16/9;
     overflow: hidden;
-    background: #08152b;
+    background: #edf6ff;
   }
   .player.playing {
     max-height: 100svh;
-    background: #060f22;
+    background: #eff7ff;
   }
   .edge-colors {
     position: absolute;
@@ -176,8 +176,11 @@ const filmAsset = (file: string) => path + file + '?v=workspace5';
   video::cue {
     font-family: Inter, 'PingFang SC', sans-serif;
     font-size: clamp(14px, 1.8vw, 32px);
-    background-color: #071020df;
+    /* Chromium can impose its own dark caption background. */
+    font-weight: 550;
     color: white;
+    background-color: rgb(23 56 97 / 90%);
+    text-shadow: 0 1px 2px #132135;
   }
   @media (max-width: 800px) {
     video::cue {
@@ -190,6 +193,9 @@ const filmAsset = (file: string) => path + file + '?v=workspace5';
       max-height: none;
       height: calc(56.25vw + 144px);
       aspect-ratio: auto;
+    }
+    #feature {
+      object-position: 50% 38%;
     }
   }
 </style>
