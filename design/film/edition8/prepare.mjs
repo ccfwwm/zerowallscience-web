@@ -28,7 +28,7 @@ writeFileSync(
   root + 'recording/普通话录音稿.txt',
   [
     'ZeroWall Science     研究工作流     02:00',
-    '由一位普通话男声以专业、自然的语气连贯录制。品牌读 Zero Wall Science，SSH 逐字母读。末尾留三秒配乐。',
+    '由一位普通话男声以专业、自然的语气连贯录制。品牌读 Zero Wall Science，AI 逐字母读，R 读英文字母 R。末尾留三秒配乐。',
     '请使用获准用于宣传片及网站的独立人声录音。建议 WAV 48 kHz。',
     '',
     ...cues.map(({ a, zh }) => stamp(a).slice(3, 8) + '    ' + zh),

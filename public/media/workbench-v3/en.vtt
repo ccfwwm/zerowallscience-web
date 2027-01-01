@@ -46,16 +46,16 @@ Back to our dataset with 29 samples in nine groups.
 Group sizes vary. Check sample IDs and replicates.
 
 00:01:00.080 --> 00:01:03.920
-Ask AI to draft code for both analysis settings.
+Choose a method and ask AI to draft a script.
 
 00:01:04.080 --> 00:01:07.920
-Run locally or connect to your own server over SSH.
+Run locally or connect to remote tools.
 
 00:01:08.080 --> 00:01:11.920
-Use PCA to explore the data. Each dot is one sample.
+The plot shows which samples cluster together.
 
 00:01:12.080 --> 00:01:15.920
-Keep the samples fixed. Scale each centered feature.
+Next, scale each feature by its standard deviation.
 
 00:01:16.080 --> 00:01:19.920
 Compare the variance explained by the first component.

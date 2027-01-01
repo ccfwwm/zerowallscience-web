@@ -61,23 +61,23 @@ Back to our dataset with 29 samples in nine groups.
 Group sizes vary. Check sample IDs and replicates.
 
 00:01:00.080 --> 00:01:03.920
-指定分析方法，让 AI 起草代码，保留两种设置。
-Ask AI to draft code for both analysis settings.
+指定分析方法，让 AI 起草脚本。
+Choose a method and ask AI to draft a script.
 
 00:01:04.080 --> 00:01:07.920
-代码可以在本地运行，也可以通过 SSH 连接服务器。
-Run locally or connect to your own server over SSH.
+分析可以在本地，也可以连接远程工具。
+Run locally or connect to remote tools.
 
 00:01:08.080 --> 00:01:11.920
-用主成分分析观察样本分布，每个点代表一个样本。
-Use PCA to explore the data. Each dot is one sample.
+哪些样本彼此接近，从图上就能看出来。
+The plot shows which samples cluster together.
 
 00:01:12.080 --> 00:01:15.920
-保持样本不变，第二次把每个特征除以它的标准差。
-Keep the samples fixed. Scale each centered feature.
+第二次，把每个特征除以它的标准差。
+Next, scale each feature by its standard deviation.
 
 00:01:16.080 --> 00:01:19.920
-把两次结果并排，比较第一主成分的方差解释率。
+比较第一主成分的方差解释率。
 Compare the variance explained by the first component.
 
 00:01:20.080 --> 00:01:23.920

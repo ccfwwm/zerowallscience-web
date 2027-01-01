@@ -10,7 +10,7 @@ const { lang, t } = Astro.props;
 const cn = lang === 'zh';
 const path = '/media/workbench-v3/';
 // The production server caches media for 30 days. Keep existing direct links valid.
-const filmAsset = (file: string) => path + file + '?v=research8';
+const filmAsset = (file: string) => path + file + '?v=mandarin9';
 ---
 
 <section id="hero" class="hero">
@@ -62,7 +62,7 @@ const filmAsset = (file: string) => path + file + '?v=research8';
         data-watch
         data-mobile={filmAsset('science-mobile.mp4')}
         aria-controls="feature"
-        aria-label={cn ? '播放两分钟科研工作流演示' : 'Play the two-minute research workflow'}
+        aria-label={cn ? '播放两分钟科研工作流演示，普通话旁白' : 'Play the two-minute research workflow with Mandarin narration'}
       >
         <span>
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
@@ -78,7 +78,7 @@ const filmAsset = (file: string) => path + file + '?v=research8';
         href={filmAsset('overview.mp4')}
         aria-controls="overview"
         data-quick
-        aria-label={cn ? '播放 23 秒配音速览' : 'Play the 23-second narrated overview'}
+        aria-label={cn ? '播放 23 秒产品速览' : 'Play the 23-second narrated overview'}
       >
         <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true">
           <path
@@ -88,7 +88,7 @@ const filmAsset = (file: string) => path + file + '?v=research8';
             stroke-linecap="round"
           />
         </svg>
-        {cn ? '配音速览' : 'Overview'} <span>0:23</span>
+        {cn ? '产品速览' : 'Overview'} <span>0:23</span>
       </a>
       <video
         id="overview"
