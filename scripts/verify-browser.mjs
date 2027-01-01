@@ -36,7 +36,8 @@ try {
     assert.equal(await pause.isVisible(), !reduced)
     if(width===1440){
       assert.equal(await page.locator('[data-watch] svg').count(),1)
-      assert.equal(await page.locator('[data-trace]').count(),1)
+      assert.equal(await page.locator('[data-teaser] canvas').count(),1)
+      assert.equal(await page.locator('nav [data-motion-toggle],nav [data-watch]').count(),0)
       await pause.click()
       assert.equal(await pause.getAttribute('aria-pressed'),'true')
       assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length),0)
@@ -44,15 +45,15 @@ try {
     }
     if(reduced) assert.equal(await page.locator('[data-teaser]').getAttribute('src'),null)
     await page.locator('[data-task=data]').click()
-    await page.locator('[data-sample="1"]').click()
-    assert.match(await page.locator('.plot p:visible').innerText(),/M02 · 8\/9/)
+    assert.match(await page.locator('#data').innerText(),/OmicVerse/)
+    assert.equal(await page.locator('[data-task]').count(),5)
     await page.locator('[data-task=data]').focus()
     await page.keyboard.press('End')
     assert(await page.locator('#writing').isVisible())
     await page.keyboard.press('Home')
     assert(await page.locator('#literature').isVisible())
     if([1440,390,768].includes(width)){
-      for(const key of ['research','platform','capabilities','community']) {
+      for(const key of ['research','platform','capabilities','download']) {
         await page.locator('#'+key).evaluate(el=>el.scrollIntoView())
         await page.waitForTimeout(550)
         await page.screenshot({path:join(out,lang+'-'+key+'-section-'+width+'.png')})
@@ -110,7 +111,11 @@ try {
       assert(await link.evaluate(a=>a===document.activeElement))
     }
     await checkDialog(page.locator('[data-module-detail]').first())
-    await checkDialog(page.locator('.community-code'))
+    await page.locator('[data-contact]').click()
+    await page.locator('#community[open] img').evaluate(i=>i.decode())
+    assert(await page.locator('#community [download]').isVisible())
+    await page.keyboard.press('Escape')
+    await page.locator('#community').waitFor({state:'hidden'})
     await checkDialog(page.locator('#workflow [data-zoom]'))
     await visit('platform/','platform')
     assert.equal(await page.locator('.capabilities article').count(),10)

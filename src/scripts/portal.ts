@@ -11,7 +11,8 @@ function motionControl() {
     document.documentElement.classList.toggle('motion-paused', stop);
     control.hidden = reduced.matches;
     const cn = document.documentElement.lang === 'zh-CN';
-    control.title = stop ? (cn ? '恢复动效' : 'Resume animations') : cn ? '暂停动效' : 'Pause animations';
+    control.textContent = stop ? (cn ? '恢复动效' : 'Enable motion') : cn ? '减少动效' : 'Reduce motion';
+    control.title = control.textContent;
     control.setAttribute('aria-label', control.title);
     if (stop)
       document.getAnimations().forEach((a) => {
@@ -235,6 +236,29 @@ export function initPortal() {
       a.hash = location.hash;
     });
   });
+  const contact = document.querySelector<HTMLDialogElement>('#community')!;
+  const contactLink = document.querySelector<HTMLAnchorElement>('[data-contact]')!;
+  const showContact = () => {
+    if (!contact.open) contact.showModal();
+  };
+  contactLink.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !contact.showModal) return;
+    e.preventDefault();
+    showContact();
+  });
+  contact.addEventListener('click', (e) => {
+    if (e.target === contact) contact.close();
+  });
+  contact.addEventListener('close', () => {
+    if (location.hash === '#community')
+      history.replaceState(history.state, '', location.pathname + location.search);
+  });
+  const handleContact = () => {
+    if (location.hash === '#community' && typeof contact.showModal === 'function') showContact();
+    else if (contact.open) contact.close();
+  };
+  window.addEventListener('hashchange', handleContact);
+  handleContact();
   motionControl();
   initWorkbench();
   initCases();
@@ -244,7 +268,15 @@ export function initPortal() {
     (el) => {
       el.classList.add('revealed');
       if (canAnimate())
-        animate(el, { opacity: [0, 1], y: [10, 0] }, { duration: 0.4, ease: [0.22, 1, 0.36, 1] });
+        animate(
+          el,
+          { opacity: [0.25, 1], y: [24, 0] },
+          {
+            delay: Math.min(3, Number(el.getAttribute('data-order')) || 0) * 0.065,
+            duration: 0.61,
+            ease: [0.22, 1, 0.36, 1],
+          },
+        );
     },
     { amount: 0.04 },
   );

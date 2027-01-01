@@ -72,7 +72,7 @@ try {
   const noJs = await browser.newPage({ javaScriptEnabled: false });
   await noJs.goto(base);
   assert.equal(await noJs.locator('[data-download-card][download]').count(), 4);
-  assert.equal(await noJs.locator('.task:visible').count(), 3);
+  assert.equal(await noJs.locator('.task:visible').count(), 5);
   assert.match(await noJs.locator('[data-watch]').getAttribute('href'), /science.mp4/);
   console.log('Mobile, save data and script-free fallbacks passed');
 } finally {

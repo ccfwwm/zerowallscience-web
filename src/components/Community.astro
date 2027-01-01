@@ -1,66 +1,91 @@
 ---
 import Icon from './Icon.astro';
 import type { SiteCopy } from '../content/site';
-interface Props { t: SiteCopy; }
-const { t } = Astro.props;
-const copy = t.community;
-const qrSrc = '/assets/v2/wechat-personal.jpg';
+interface Props {
+  t: SiteCopy;
+  cn: boolean;
+}
+const { t, cn } = Astro.props;
+const qr = '/assets/v2/wechat-personal.jpg';
 ---
-<section class="community-section" id="community" aria-labelledby="community-heading">
-  <div class="shell">
-    <div class="community-card">
-      <div class="community-copy">
 
-        <h2 id="community-heading">{copy.title.split('\n').map(line => <span>{line}</span>)}</h2>
-        <p class="community-description">{copy.description}</p>
-
-        <p class="community-instructions">{copy.instructions}</p>
-      </div>
-      <figure class="community-qr">
-        <a class="community-code" href={qrSrc} data-zoom data-zoom-kind="qr" data-zoom-label={copy.preview} aria-label={copy.enlarge} aria-haspopup="dialog"><img src={qrSrc} alt={copy.alt} width="320" height="320" loading="lazy" /></a>
-        <figcaption><strong>{copy.scan}</strong><span>{copy.group}</span></figcaption>
-        <div class="community-actions">
-          <a class="community-btn" href={qrSrc} data-zoom data-zoom-kind="qr" data-zoom-label={copy.preview} aria-haspopup="dialog"><Icon name="plus" size={16} />{copy.enlarge}</a>
-          <a class="community-btn" href={qrSrc} download="ZeroWallScience-WeChat.jpg"><Icon name="download" size={16} />{copy.save}</a>
-        </div>
-      </figure>
-    </div>
+<dialog class="contact-modal" id="community" aria-labelledby="contact-title">
+  <div>
+    <form method="dialog">
+      <button autofocus aria-label={t.close}>
+        <Icon name="close" />
+      </button>
+    </form>
+    <h2 id="contact-title">{cn ? '微信联系程迅科技' : 'Contact us on WeChat'}</h2>
+    <img src={qr} alt={t.community.alt} width="290" height="290" loading="lazy" />
+    <p>
+      {cn
+        ? '微信扫码添加，或保存到相册后在微信中识别。'
+        : 'Scan with WeChat or save the code to your photos and open it in WeChat.'}
+    </p>
+    <a href={qr} download="ZeroWallScience-WeChat.jpg" class="button primary">
+      <Icon name="download" size={18} />
+      {cn ? '保存二维码' : 'Save QR code'}
+    </a>
   </div>
-</section>
-
+</dialog>
 <style>
-  .community-section { padding-block: clamp(56px, 8vh, 88px); border-top: 1px solid var(--line); scroll-margin-top: var(--nav); background:#f6f9fd; }
-  .community-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 262px; gap: clamp(36px, 6vw, 88px); align-items: center; padding: clamp(28px, 4vw, 52px); border: 1px solid var(--line2); border-radius: 24px; background:white; overflow: hidden; }
-
-  .community-copy h2 { margin: 18px 0 20px; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.22; letter-spacing: -.015em; }
-  .community-copy h2 span { display: block; }
-  .community-description { max-width: 34em; margin: 0; font-size: 16.5px; line-height: 1.8; color: var(--muted); }
-  .community-instructions { display: none; max-width: 36em; margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.8; }
-  @media (min-width: 768px) {
-    .community-instructions { display: block !important; }
+  .contact-modal {
+    margin: auto;
+    max-width: 92vw;
+    width: 374px;
+    max-height: 92dvh;
+    border: none;
+    border-radius: 22px;
+    padding: 0;
+    background: white;
+    color: var(--fg);
+    box-shadow: 0 24px 100px #091d4338;
   }
-  .community-qr { margin: 0; display: grid; gap: 16px; justify-items: center; text-align: center; }
-  .community-code { display: block; width: 100%; padding: 14px; border-radius: 18px; background: #fff; border:1px solid var(--line); transition: transform .2s; }
-  .community-code:hover { transform: translateY(-2px); }
-  .community-code img { display: block; width: 100%; height: auto; border-radius: 8px; }
-  .community-qr figcaption strong { display: block; font-size: 16px; font-weight: 600; color: var(--fg); }
-  .community-qr figcaption span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
-  .community-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
-  .community-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--fg); white-space: nowrap; transition: background-color .2s, border-color .2s; }
-  .community-btn:hover { background: rgba(255, 255, 255, .05); border-color: #3A5072; }
-  @media (max-width: 900px) {
-    .community-card { grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; }
+  .contact-modal[open] {
+    animation: rise 0.23s ease-out;
   }
-  @media (max-width: 767px) {
-    .community-card { grid-template-columns: 1fr; gap: 28px; padding: 20px 18px; }
-    .community-copy h2 { margin-top: 12px; margin-bottom: 14px; font-size: 28px; line-height: 1.25; }
-    .community-description { font-size: 15px; line-height: 1.7; }
-        .community-qr { width: min(280px, 100%); justify-self: center; gap: 14px; }
-    .community-code { padding: 12px; }
-    .community-code img { border-radius: 6px; }
-    .community-qr figcaption strong { font-size: 15px; }
-    .community-qr figcaption span { font-size: 12px; }
-    .community-actions { gap: 8px; }
-    .community-btn { min-height: 40px; padding: 0 10px; font-size: 13px; }
+  .contact-modal::backdrop {
+    background: #08193199;
+  }
+  .contact-modal div {
+    padding: 34px 28px 26px;
+    text-align: center;
+  }
+  .contact-modal form {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+  }
+  .contact-modal button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    color: var(--muted);
+  }
+  .contact-modal button:hover {
+    background: var(--surface2);
+  }
+  .contact-modal h2 {
+    font-size: 20px;
+    padding-inline: 12px;
+  }
+  .contact-modal img {
+    margin: 16px auto 8px;
+    width: min(100%, 34dvh, 265px);
+    height: auto;
+  }
+  .contact-modal p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 auto 19px;
+    max-width: 18em;
+  }
+  .contact-modal a {
+    font-size: 15px;
+    min-height: 44px;
   }
 </style>

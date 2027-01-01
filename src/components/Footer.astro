@@ -1,21 +1,74 @@
 ---
-import {zh,en} from '../content/site';
-interface Props {lang:'zh'|'en'}
-const cn=Astro.props.lang==='zh';
-const home=cn?'/':'/en/';
-const t=cn?zh:en;
+import Community from './Community.astro';
+import { zh, en } from '../content/site';
+interface Props {
+  lang: 'zh' | 'en';
+}
+const cn = Astro.props.lang === 'zh';
+const home = cn ? '/' : '/en/';
+const t = cn ? zh : en;
 ---
+
 <footer class="site-footer shell">
-  <div><a class="brand" href={home}><img src="/assets/v2/zerowall-icon.png" width="28" height="28" alt="" />ZeroWall Science</a><p>© {new Date().getFullYear()} · {t.footer}</p></div>
+  <div>
+    <a class="brand" href={home}>
+      <img src="/assets/v2/zerowall-icon.png" width="28" height="28" alt="" />
+      ZeroWall Science
+    </a>
+    <p>
+      © {new Date().getFullYear()} · {t.footer}
+    </p>
+  </div>
   <div class="footer-links">
-    <a href={home+'#workflow'}>{t.nav[0]}</a><a href={home+'#cellgemma'}>CellGemma</a><a href={home+'platform/'}>{t.nav[3]}</a><a href={home+'showcase/'}>{t.nav[4]}</a>
-    <a href="/docs/">{cn?'使用文档':'Docs (中文)'}</a><a href={home+'#community'}>{t.community.footer}</a>
-    <a href="https://github.com/ccfwwm/zerowallscience">GitHub</a><a href="https://github.com/ccfwwm/zerowallscience/blob/main/LICENSE">{t.license}</a>
-    <a href={home+'#download'}>{t.download}</a>
-    <a href="#main" aria-label={t.back}>↑</a>
+    <a href={home + '#workflow'}>{t.nav[0]}</a>
+    <a href={home + '#cellgemma'}>CellGemma</a>
+    <a href={home + 'platform/'}>{t.nav[3]}</a>
+    <a href={home + 'showcase/'}>{t.nav[4]}</a>
+    <a href="/docs/">{cn ? '使用文档' : 'Docs (中文)'}</a>
+    <a
+      class="contact-link"
+      data-contact
+      href="/assets/v2/wechat-personal.jpg"
+      aria-haspopup="dialog"
+      aria-controls="community"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="19"
+        height="19"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        aria-hidden="true"
+      >
+        <path d="M21 11a9 8 0 1 1-17 4l-1 5 5-2a9 8 0 0 0 13-7Z" />
+        <path d="M7 11h2m2 0h2m2 0h2" />
+      </svg>
+      {t.community.footer}
+    </a>
+    <a href="https://github.com/ccfwwm/zerowallscience">GitHub</a>
+    <a href="https://github.com/ccfwwm/zerowallscience/blob/main/LICENSE">{t.license}</a>
+    <a href={home + '#download'}>{t.download}</a>
+    <button type="button" data-motion-toggle hidden aria-pressed="false">
+      {cn ? '减少动效' : 'Reduce motion'}
+    </button>
+    <a href="#main" aria-label={t.back}>
+      ↑
+    </a>
   </div>
 </footer>
+<Community {t} {cn} />
 <dialog class="viewer" aria-labelledby="viewer-title">
-  <header><strong id="viewer-title"></strong><div class="viewer-tools"><button type="button" data-native-toggle aria-pressed="false">{cn?'原始像素':'Actual size'}</button><button data-viewer-close type="button" class="icon-button" aria-label={t.close}>×</button></div></header>
+  <header>
+    <strong id="viewer-title"></strong>
+    <div class="viewer-tools">
+      <button type="button" data-native-toggle aria-pressed="false">
+        {cn ? '原始像素' : 'Actual size'}
+      </button>
+      <button data-viewer-close type="button" class="icon-button" aria-label={t.close}>
+        ×
+      </button>
+    </div>
+  </header>
   <div class="viewer-body"></div>
 </dialog>

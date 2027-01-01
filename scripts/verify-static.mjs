@@ -27,18 +27,27 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert(!html.includes('brand.svg'), 'The substitute brand must not be referenced');
   assert.equal((html.match(/data-cellgemma-tab/g)||[]).length,4);
   assert((html.match(/data-reveal/g)||[]).length>=6);
-  assert.equal((html.match(/data-task=/g)||[]).length,3);
-  assert(html.includes('data-watch') && html.includes('data-teaser') && html.includes('data-cc'))
-  for (const asset of ['science.mp4','zh.vtt','en.vtt','mul.vtt']) {
-    const name='/media/fieldnotes-v2/'+asset
+  assert.equal((html.match(/data-task=/g)||[]).length,5);
+  assert(html.includes('data-watch') && html.includes('data-teaser') && html.includes('data-contact'))
+  for (const asset of ['science.mp4','science-mobile.mp4','zh.vtt','en.vtt','mul.vtt']) {
+    const name='/media/workbench-v3/'+asset
     assert(html.includes(name),name)
     const media=await readFile(join(root,'dist',name))
-    assert(media.length > (asset.endsWith(".mp4") ? 1000000 : 900))
-    if(asset.endsWith('.vtt'))assert(media.toString().startsWith('WEBVTT'))
+    assert(media.length > (asset.endsWith(".mp4") ? 1000000 : 600))
+    if(asset.endsWith('.vtt')){
+      const vtt=media.toString()
+      assert(vtt.startsWith('WEBVTT'))
+      assert.equal((vtt.match(/-->/g)||[]).length,11)
+      assert(!/模拟数据|sample data|M01|体温/i.test(vtt))
+    }
     if(asset.endsWith('.mp4'))assert(media.indexOf('moov')>0 && media.indexOf('moov')<media.indexOf('mdat'))
   }
   assert(!html.includes('观看宣传片') && !html.includes('Watch film') && !html.includes('01:30'))
-  assert(html.includes('data-trace') && html.includes('srclang="mul"'))
+  assert(html.includes('class="helix"') && html.includes('srclang="mul"'))
+  assert(!/模拟数据|体温|M01|example_cohort|data-dialogue|community-section|sample data|data-cc/i.test(html))
+  assert(!/data-watch|data-motion-toggle/.test(html.match(/<nav [\s\S]*?<\/nav>/)?.[0] || ''))
+  assert(!/<header|<footer|<select|<a\b/.test(html.match(/<dialog class="cinema"[\s\S]*?<\/dialog>/)?.[0] || ''))
+  assert(/<dialog[^>]*id="community"/.test(html))
   let previous = -1;
   for (const id of ['hero','workflow','research','cellgemma','platform','download','community']) { const index = html.indexOf(`id="${id}"`); assert(index > previous, `${file}: ${id} order`); previous = index; }
   const imageTags = [...html.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);

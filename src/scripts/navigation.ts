@@ -38,18 +38,6 @@ export function initWorkbench() {
       tabs[keys[e.key]].focus({ preventScroll: true });
     });
   });
-  const samples = document.querySelectorAll<HTMLButtonElement>('[data-sample]');
-  const lines = document.querySelectorAll('.plot-line');
-  const notes = document.querySelectorAll<HTMLElement>('.plot p');
-  samples.forEach((button, i) =>
-    button.addEventListener('click', () => {
-      samples.forEach((option, j) => {
-        option.setAttribute('aria-pressed', String(i === j));
-        lines[j].classList.toggle('active', i === j);
-        notes[j].hidden = i !== j;
-      });
-    }),
-  );
 }
 
 export function initReading() {

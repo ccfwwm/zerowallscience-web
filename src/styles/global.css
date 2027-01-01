@@ -55,9 +55,6 @@ svg{flex-shrink:0}
 .footer-links{gap:20px;flex-wrap:wrap}
 .section-pad{padding-block:clamp(64px,7vw,108px)}
 a,button,input,select{-webkit-tap-highlight-color:transparent}
-.motion-toggle{display:grid;place-items:center;border-radius:50%;width:32px;height:32px;color:var(--muted);border:1px solid var(--line2)}
-.motion-toggle:hover{color:var(--accent);border-color:currentColor}
-.motion-toggle[aria-pressed=false] path:last-child,.motion-toggle[aria-pressed=true] path:first-child{display:none}
 .motion-paused :is(.steps small,.layers li,.stack>g,.pulse-edge),.motion-paused *::before,.motion-paused *::after{animation-play-state:paused!important}
 @media(max-width:370px){.nav-actions{gap:8px!important}.site-nav{gap:6px}.site-nav .brand{font-size:16px}}
 .eyebrow{font:500 13px/1.6 var(--mono);letter-spacing:.13em;display:flex;align-items:center;gap:12px;color:var(--accent);margin-bottom:16px}

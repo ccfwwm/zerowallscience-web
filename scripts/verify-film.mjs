@@ -29,13 +29,13 @@ for (const engine of [chromium, webkit]) {
         const film = page.locator('.cinema video');
         const watch = page.locator('[data-watch]');
         const tracks = () =>
-          film.evaluate((v) => [...v.textTracks].filter((t) => t.mode === 'hidden').map((t) => t.language));
+          film.evaluate((v) => [...v.textTracks].filter((t) => t.mode === 'showing').map((t) => t.language));
         const playing = () =>
           page.waitForFunction(() => {
             const v = document.querySelector('.cinema video');
             return v.currentTime > 0 && !v.paused && v.readyState >= 2;
           });
-        assert(!media.some((url) => url.includes('science.mp4')));
+        assert(!media.some((url) => /science(-mobile)?\.mp4/.test(url)));
         assert.equal(media.length, 0);
         assert.equal((await watch.innerText()).trim(), '');
         assert(await watch.getAttribute('aria-label'));
@@ -44,29 +44,54 @@ for (const engine of [chromium, webkit]) {
         assert(await page.locator('[data-teaser]').evaluate((v) => v.classList.contains('at-rest')));
         assert(
           await film.evaluate(
-            (v) => !v.muted && v.volume > 0 && Math.abs(v.duration - 43) < 0.1 && v.videoWidth === 2560,
+            (v) =>
+              !v.muted &&
+              v.volume > 0 &&
+              Math.abs(v.duration - 25) < 0.1 &&
+              v.videoWidth === (innerWidth <= 700 ? 1920 : 2560),
           ),
         );
         assert.deepEqual(await tracks(), ['mul']);
-        await film.evaluate((v) => (v.currentTime = 23.72));
+        await film.evaluate((v) => (v.currentTime = 15.58));
         await page.waitForFunction(() =>
           [...document.querySelector('.cinema video').textTracks].some((t) => t.activeCues?.length),
         );
         assert(
           await film.evaluate((v) =>
-            [...v.textTracks].find((t) => t.mode === 'hidden').activeCues[0].text.includes('\n'),
+            [...v.textTracks].find((t) => t.mode === 'showing').activeCues[0].text.includes('\n'),
           ),
         );
-        await page.locator('[data-dialogue] span').last().waitFor();
-        assert.match(await page.locator('[data-dialogue]').innerText(), /七次测量/);
-        assert.match(await page.locator('[data-dialogue]').innerText(), /seven readings/i);
-        await page.waitForTimeout(150);
+        assert.equal(
+          await page
+            .locator('.cinema header,.cinema footer,.cinema [data-dialogue],.cinema select,.cinema a')
+            .count(),
+          0,
+        );
+        assert.match(
+          await film.evaluate((v) => [...v.textTracks].find((t) => t.mode === 'showing').activeCues[0].text),
+          /找到适合你的图表/,
+        );
+        assert.equal(await film.evaluate((v) => v.playbackRate), 1);
         await page.screenshot({ path: out + '/' + id + '.png' });
-        assert(await page.locator('.cinema').evaluate((d) => d.scrollWidth <= d.clientWidth + 1));
-        await page.locator('[data-cc]').selectOption(en ? 'zh' : 'en');
+        assert(
+          await page
+            .locator('.cinema')
+            .evaluate(
+              (d) =>
+                d.scrollWidth <= d.clientWidth + 1 &&
+                d.querySelector('video').clientHeight === d.clientHeight,
+            ),
+        );
+        await film.evaluate(
+          (v, lang) => {
+            for (const t of v.textTracks) t.mode = t.language === lang ? 'showing' : 'disabled';
+          },
+          en ? 'zh' : 'en',
+        );
         assert.deepEqual(await tracks(), [en ? 'zh' : 'en']);
-        assert(await film.evaluate((v) => v.currentTime >= 23));
-        await page.locator('[data-cc]').selectOption('off');
+        await film.evaluate((v) => {
+          for (const t of v.textTracks) t.mode = 'disabled';
+        });
         assert.deepEqual(await tracks(), []);
         await page.keyboard.press('Escape');
         await page.waitForFunction(() => !document.querySelector('.cinema').open);
@@ -74,12 +99,14 @@ for (const engine of [chromium, webkit]) {
         if (engine === chromium) assert(await watch.evaluate((a) => document.activeElement === a));
         await watch.click();
         await playing();
-        await film.evaluate((v) => (v.currentTime = 42.73));
-        await page.locator('[data-replay]').waitFor();
-        await page.locator('[data-replay]').click();
+        await film.evaluate((v) => (v.currentTime = 24.8));
+        await page.waitForFunction(() => document.querySelector('.cinema video').ended);
+        await film.evaluate((v) => v.play());
         await playing();
         assert(await film.evaluate((v) => v.currentTime < 4));
-        await page.locator('.cinema [data-download-trigger]').click();
+        await page.locator('[data-close]').click();
+        await page.locator('.cinema').waitFor({ state: 'hidden' });
+        await page.locator('.hero [data-download-trigger]').click();
         await page.waitForURL('**/#download');
         assert(await film.evaluate((v) => v.paused));
         await page.locator('[data-platform-choice="mac-x64"]').click();
