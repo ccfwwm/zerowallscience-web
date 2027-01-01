@@ -11,8 +11,7 @@ function motionControl() {
     document.documentElement.classList.toggle('motion-paused', stop);
     control.hidden = reduced.matches;
     const cn = document.documentElement.lang === 'zh-CN';
-    control.textContent = stop ? (cn ? '恢复动效' : 'Enable motion') : cn ? '减少动效' : 'Reduce motion';
-    control.title = control.textContent;
+    control.title = stop ? (cn ? '恢复动效' : 'Enable motion') : cn ? '减少动效' : 'Reduce motion';
     control.setAttribute('aria-label', control.title);
     if (stop)
       document.getAnimations().forEach((a) => {
@@ -286,6 +285,7 @@ export function initPortal() {
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-cellgemma-tab]')];
   const panels = [...document.querySelectorAll<HTMLElement>('[data-cellgemma-panel]')];
   const select = (index: number) => {
+    document.querySelector<HTMLElement>('.cg-visual')!.dataset.step = String(index);
     meter.forEach((el, i) => el.classList.toggle('lit', i <= index));
     tabs.forEach((tab, i) => {
       tab.setAttribute('aria-selected', String(index === i));

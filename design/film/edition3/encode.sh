@@ -12,6 +12,15 @@ encode() {
  ffmpeg -v error -xerror -i "$2" -map 0:v -map 0:a -f null -
 }
 encode 0 "$out/science.mp4"
+# A separate silent tour keeps playback opt-in and avoids downloading the full movie on page load.
+ffmpeg -v error -y -i "$out/science.mp4" -filter_complex "
+  [0:v]trim=start=2.15:end=4.32,setpts=PTS-STARTPTS[v0];
+  [0:v]trim=start=6.61:end=8.53,setpts=PTS-STARTPTS[v1];
+  [0:v]trim=start=8.66:end=11.01,setpts=PTS-STARTPTS[v2];
+  [0:v]trim=start=14.02:end=16.89,setpts=PTS-STARTPTS[v3];
+  [v0][v1][v2][v3]concat=n=4:v=1:a=0,scale=1600:900:flags=lanczos[out]" \
+  -map "[out]" -an -c:v libx264 -crf 19 -preset medium -pix_fmt yuv420p -movflags +faststart "$out/tour.mp4"
+ffmpeg -v error -y -ss 1.64 -i "$out/tour.mp4" -frames:v 1 -q:v 2 "$out/tour.jpg"
 ffmpeg -v error -y -i "$out/science.mp4" -vf 'scale=1920:1080:flags=lanczos' -c:v libx264 -crf 18 -preset fast -maxrate 4400k -bufsize 6000k -pix_fmt yuv420p -g 45 -movflags +faststart -c:a copy "$out/science-mobile.mp4"
 ffmpeg -y -v error -i "$out/science.mp4" -i "$out/mul.vtt" -i "$out/zh.vtt" -i "$out/en.vtt" -map 0:v -map 0:a -map 1 -map 2 -map 3 -c copy -c:s mov_text -metadata:s:s:0 language=mul -metadata:s:s:1 language=zho -metadata:s:s:2 language=eng -metadata:s:s:0 handler_name=中英双语 -metadata:s:s:1 handler_name=中文 -metadata:s:s:2 handler_name=English -disposition:s:0 default -disposition:s:1 0 -disposition:s:2 0 -movflags +faststart "$delivery/ZeroWall-Science-1440p.mp4"
 encode 1 "$delivery/ZeroWall-Science-1440p-CN-EN.mp4"

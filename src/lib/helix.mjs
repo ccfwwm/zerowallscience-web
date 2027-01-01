@@ -1,6 +1,6 @@
 // Orthographic camera and a flexible double helix, shared by the hero and the film.
 // Depth is sorted in world space. Every bead has a cached specular and diffuse layer.
-export function makeHelix(makeCanvas) {
+export function makeMaterials(makeCanvas) {
   const palette = ['#0b39c4', '#1769ff', '#00accd', '#67dcfc', '#514ee5', '#78a1fd'];
   const materials = palette.map((color, i) => {
     const sprite = makeCanvas(96, 96),
@@ -17,6 +17,10 @@ export function makeHelix(makeCanvas) {
     g.fill();
     return sprite;
   });
+  return {palette, materials};
+}
+
+export function makeHelix(makeCanvas, {palette, materials} = makeMaterials(makeCanvas)) {
   const TAU = Math.PI * 2;
   return (g, t = 0, tilt = 0, alpha = 1) => {
     const parts = [];

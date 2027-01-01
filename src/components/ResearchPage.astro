@@ -1,4 +1,5 @@
 ---
+import ResearchPreview from './ResearchPreview.astro';
 import Workbench from './Workbench.astro';
 import Film from './Film.astro';
 import { moduleCopy } from '../lib/module-copy';
@@ -23,59 +24,43 @@ const preferred = ['dimension', 'heatmap', 'enrichment'].flatMap((category) =>
   previews.filter((m) => m.category === category).slice(0, 1),
 );
 const examples = [...new Set([...preferred, ...previews])].slice(0, 3);
-const tools = ['omicverse', 'cellgemma', 'data', 'faerskit', 'figureya', 'tooluniverse'];
 ---
 
 <Base title={t.meta.title} description={t.meta.description} lang={lang}>
   <Nav lang={lang} t={t} />
   <main id="main">
     <Film {lang} {t} />
-    <Workbench {lang} {t} />
+    <Workbench {lang} />
     <section class="section-pad fields" id="research">
-      <div class="shell">
-        <h2 data-reveal>{t.research.title}</h2>
+      <div class="shell" id="platform">
+        <div class="section-row" data-reveal>
+          <h2>{t.research.title}</h2>
+          <a href={home + 'platform/'} class="text-link">
+            {cn ? '全部平台能力' : 'Explore the platform'}
+            <Icon name="arrow" />
+          </a>
+        </div>
         <p class="lead">{t.research.sub}</p>
-        <div class="grid-cards directions">
+        <div class="tool-gallery" id="capabilities">
           {t.research.directions.map((d, i) => (
-            <article data-reveal data-order={i % 2}>
-              <div class="direction-image">
-                <img
-                  src={'/assets/portal/' + d.id + '.webp'}
-                  alt={d.title + (cn ? '概念图' : ' illustration')}
-                  width="900"
-                  height="600"
-                  loading="lazy"
-                />
-              </div>
-              <h3>
-                <a href={home + 'platform/#cap-' + tools[i]}>
-                  {d.title}
-                  <Icon name="arrow" size={20} />
-                </a>
-              </h3>
+            <article data-reveal data-order={i}>
+              <ResearchPreview scene={d.scene} fallback={d.art} />
+              <h3>{d.title}</h3>
               <p>{d.desc}</p>
+              <div>
+                {d.links.map(([id, label]) => (
+                  <a class="text-link" href={home + 'platform/#cap-' + id}>
+                    {label}
+                    <Icon name="arrow" size={16} />
+                  </a>
+                ))}
+              </div>
             </article>
           ))}
         </div>
       </div>
     </section>
     <CellGemma lang={lang} />
-    <section data-reveal class="platform-path" id="platform">
-      <div class="shell" id="capabilities">
-        <div>
-          <h2>{cn ? '连接专业科研工具' : 'Connect your research tools'}</h2>
-          <p class="lead">
-            {cn
-              ? '通过 RMCP 调用 R、OmicVerse 和 FigureYa，在项目中查看计算结果与日志。'
-              : 'Use R, OmicVerse and FigureYa through RMCP. Review outputs and logs in your project.'}
-          </p>
-        </div>
-        <a href={home + 'platform/'} class="text-link">
-          {cn ? '探索科研平台' : 'Explore the platform'}
-          <Icon name="arrow" />
-        </a>
-      </div>
-    </section>
     <section class="section-pad examples">
       <div class="shell">
         <div class="section-row" data-reveal>
@@ -109,3 +94,74 @@ const tools = ['omicverse', 'cellgemma', 'data', 'faerskit', 'figureya', 'toolun
   </main>
   <Footer lang={lang} />
 </Base>
+
+<style>
+  .fields .lead {
+    max-width: 56em;
+  }
+  .tool-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(22px, 2.4vw, 40px);
+    margin-top: 38px;
+  }
+  .tool-gallery article {
+    display: flex;
+    flex-direction: column;
+  }
+  .tool-gallery :global(.illustration) {
+    border-radius: 18px;
+  }
+  .tool-gallery h3 {
+    margin-top: 23px;
+    font-size: clamp(20px, 1.65vw, 25px);
+  }
+  .tool-gallery p {
+    margin: 12px 0;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .tool-gallery article > div:last-child {
+    margin-top: auto;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .tool-gallery a {
+    font-size: 15px;
+    min-height: 36px;
+  }
+  @media (max-width: 960px) and (min-width: 701px) {
+    .tool-gallery {
+      grid-template-columns: 1fr;
+    }
+    .tool-gallery article {
+      display: grid;
+      grid-template-columns: 38% 1fr;
+      gap: 0 26px;
+      align-items: center;
+    }
+    .tool-gallery :global(.illustration) {
+      grid-row: span 3;
+    }
+    .tool-gallery h3 {
+      margin: 0;
+    }
+    .tool-gallery article > div:last-child {
+      margin-top: 0;
+    }
+  }
+  @media (max-width: 700px) {
+    .tool-gallery {
+      grid-template-columns: 1fr;
+      gap: 36px;
+      margin-top: 24px;
+    }
+    .tool-gallery h3 {
+      margin-top: 16px;
+    }
+    .tool-gallery p {
+      margin: 8px 0;
+    }
+  }
+</style>

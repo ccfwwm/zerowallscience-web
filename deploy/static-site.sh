@@ -33,14 +33,14 @@ for page in /platform/ /en/platform/ /showcase/ /en/showcase/ /docs/ /docs/insta
 done
 test -s "$target/assets/v2/wechat-personal.jpg"
 test -s "$target/assets/portal/hero.webp"
-for file in science.mp4 science-mobile.mp4 zh.vtt en.vtt mul.vtt; do
+for file in tour.jpg tour.mp4 science.mp4 science-mobile.mp4 zh.vtt en.vtt mul.vtt; do
   test -s "$target/media/workbench-v3/$file"
 done
 (cd "$target" && sha256sum --check --status SHA256SUMS)
 for page in "$target/index.html" "$target/en/index.html"; do
   body="$(cat "$page")"
   [[ "$body" == *'id="community"'* && "$body" == *'data-contact'* && "$body" == *'workbench-v3/science.mp4'* && "$body" == *'/assets/v2/wechat-personal.jpg'* ]]
-  [[ "$body" == *'id="cellgemma"'* && "$body" == *'id="research"'* ]]
+  [[ "$body" == *'id="cellgemma"'* && "$body" == *'id="research"'* && "$body" == *'id="film"'* && "$body" == *'data-preview'* ]]
 done
 grep -Fq '<html lang="en">' "$target/en/index.html"
 # Keep content-addressed assets usable for visitors with an already open old page.
@@ -91,7 +91,7 @@ for scope in origin public; do
     [[ "$(curl -sS --max-time 20 "${resolve_args[@]}" -o /dev/null -w '%{http_code}' "https://zerowallscience.org$missing")" == 404 ]]
   done
   film=https://zerowallscience.org/media/workbench-v3
-  for cut in science science-mobile; do
+  for cut in tour science science-mobile; do
     [[ "$(curl -fsS --max-time 20 "${resolve_args[@]}" --range 0-31 -o /dev/null -w '%{http_code} %{content_type}' "$film/$cut.mp4")" == '206 video/mp4'* ]]
   done
   for captions in zh en mul; do

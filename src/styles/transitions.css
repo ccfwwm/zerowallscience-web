@@ -213,21 +213,6 @@ html.motion-paused *::after {
   }
 }
 
-.site-footer {
-  flex-wrap: wrap;
-}
-.footer-links {
-  row-gap: 10px;
-}
-.footer-links a:last-child {
-  display: grid;
-  place-items: center;
-  min-width: 32px;
-  height: 32px;
-  border: 1px solid var(--line2);
-  border-radius: 50%;
-  color: var(--accent);
-}
 @media (forced-colors: active) {
   .hero h1 span {
     color: CanvasText;

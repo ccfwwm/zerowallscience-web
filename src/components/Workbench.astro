@@ -1,65 +1,79 @@
 ---
+import ResearchPreview from './ResearchPreview.astro';
 import Icon from './Icon.astro';
 import { platformModules } from '../data/platform-catalog';
-import type { SiteCopy } from '../content/site';
 interface Props {
   lang: 'zh' | 'en';
-  t: SiteCopy;
 }
-const { lang, t } = Astro.props;
+const { lang } = Astro.props;
 const cn = lang === 'zh',
   home = cn ? '/' : '/en/';
 const items = [
   {
+    id: 'project',
+    icon: 'message',
+    tab: ['项目会话', 'Projects'],
+    title: ['从上次的讨论继续研究', 'Pick up where you left off'],
+    body: [
+      '在项目里新建会话，右侧就能预览文件。把上次的讨论和这次的附件拖进输入框，或用 @ 引用它们，让 AI 对照材料继续回答。',
+      'Start a chat in your project and preview files alongside it. Drag in a previous conversation and new attachments, or use @ to bring both into your next question.',
+    ],
+    links: [
+      ['chat', '新建会话', 'Start a chat'],
+      ['sidebars', '浏览项目文件', 'Preview files'],
+      ['references', '引用历史会话', 'Reference a chat'],
+    ],
+  },
+  {
     id: 'literature',
     icon: 'file',
-    tab: ['文献', 'Papers'],
+    tab: ['文献精读', 'Papers'],
     title: ['从论文原文找到证据', 'Go straight to the source'],
     body: [
       '连接 Zotero 文献库或导入本地 PDF。用 MinerU 解析正文和表格，在会话里比较多篇论文的研究方法，对照原文核实引用。',
       'Connect Zotero or add local PDFs. Parse text and tables with MinerU, compare methods across papers and check citations in context.',
     ],
     links: [
-      ['files', '添加论文和附件', 'Add papers and files', 'PDF'],
-      ['references', '引用已有文件与会话', 'Cite files and chats', '@'],
-      ['prompting', '对照文献提问', 'Ask about the evidence', 'AI'],
+      ['files', '添加论文和附件', 'Add papers and files'],
+      ['references', '引用已有文件与会话', 'Cite files and chats'],
+      ['prompting', '对照文献提问', 'Ask about papers'],
     ],
   },
   {
     id: 'models',
     icon: 'network',
-    tab: ['模型', 'Models'],
-    title: ['给不同任务选模型和工具', 'Choose how your assistant works'],
+    tab: ['模型与技能', 'Models & skills'],
+    title: ['为当前项目配置 AI 助手', 'Choose how your assistant works'],
     body: [
-      '按任务切换模型，或连接自定义模型服务。在对话中用斜杠调用已安装的技能，通过 MCP 让助手使用你配置的专业工具。',
+      '切换模型或接入自定义服务。用 / 调用已安装的 Skills，复用整理文献、生成插图等工作流程。通过 MCP 接入专业工具。',
       'Switch models or connect a custom provider. Use slash commands for installed skills and connect specialist tools through MCP.',
     ],
     links: [
-      ['models', '选择与切换模型', 'Switch models', 'AI'],
-      ['skills', '查找并调用技能', 'Find and run skills', 'Skills'],
-      ['mcp', '连接外部工具', 'Connect tools', 'MCP'],
+      ['models', '选择与切换模型', 'Switch models'],
+      ['skills', '查找并调用技能', 'Find and run skills'],
+      ['mcp', '连接外部工具', 'Connect tools'],
     ],
   },
   {
     id: 'data',
     icon: 'cpu',
-    tab: ['计算', 'Compute'],
-    title: ['让分析在合适的环境里运行', 'Run locally or on a server'],
+    tab: ['科研计算', 'Compute'],
+    title: ['在本地或远程运行分析', 'Run locally or on a server'],
     body: [
       '配置本地 Python 或 SSH 计算资源，也能通过 ZeroWall MCP 连接科研平台。确认分析计划后，按任务查看进度、输出和运行日志。',
       'Use local Python, SSH or ZeroWall MCP. Review the plan, follow the job and collect outputs and logs in the same project.',
     ],
     links: [
-      ['#cap-r', '统计分析与绘图', 'Statistical analysis', 'R'],
-      ['#cap-omicverse', '单细胞与空间组学', 'Single-cell and spatial analysis', 'OmicVerse'],
-      ['#cap-cellgemma', '细胞状态预测', 'Cell state prediction', 'CellGemma'],
+      ['zerowall-mcp', '连接科研平台', 'Connect MCP'],
+      ['#cap-omicverse', 'OmicVerse', 'OmicVerse'],
+      ['#cap-trace', '复核运行记录', 'Review logs'],
     ],
   },
   {
     id: 'figures',
     icon: 'graph',
-    tab: ['绘图', 'Figures'],
-    title: ['先看图，再选分析方法', 'Explore the figures first'],
+    tab: ['科研绘图', 'Figures'],
+    title: ['找到适合研究问题的图表', 'Explore the figures first'],
     body: [
       '浏览 FigureYa 的 ' +
         platformModules.length +
@@ -69,24 +83,24 @@ const items = [
         ' FigureYa examples. Check the figures, report, file formats and required packages before choosing a method for your project.',
     ],
     links: [
-      ['FigureYa101PCA', '主成分分析', 'Principal component analysis', 'PCA'],
-      ['FigureYa102multipanelROC', '多面板 ROC 曲线', 'Multi-panel ROC curves', 'ROC'],
-      ['FigureYa103coAbundant', '相关性与热图', 'Correlation heatmap', 'Heatmap'],
+      ['FigureYa101PCA', '主成分分析', 'Principal component analysis'],
+      ['FigureYa102multipanelROC', '多面板 ROC 曲线', 'Multi-panel ROC curves'],
+      ['FigureYa103coAbundant', '相关性与热图', 'Correlation heatmap'],
     ],
   },
   {
     id: 'writing',
-    icon: 'message',
-    tab: ['写作', 'Writing'],
+    icon: 'file',
+    tab: ['写作汇报', 'Writing'],
     title: ['把结果写进论文和汇报', 'Turn results into a draft'],
     body: [
-      '将项目里的图表、文件和历史会话拖入输入框。让 AI 根据分析记录起草方法与结果段落，整理图注和汇报提纲，再逐一核对来源。',
-      'Drag charts, files and earlier conversations into a prompt. Draft methods, results, captions and a presentation outline, then verify each source.',
+      '将项目里的图表、文件和历史会话拖入输入框。请 AI 起草方法和结果、整理图注，再逐一核对来源。做组会汇报时，也可以生成封面插图。',
+      'Drag charts, files and earlier conversations into a prompt. Draft methods, results and captions, then verify each source. Generate a cover illustration for a group meeting.',
     ],
     links: [
-      ['references', '引用项目材料', 'Bring in project files', '@'],
-      ['image-generation', '生成与编辑插图', 'Create and edit illustrations', 'AI'],
-      ['prompting', '组织写作要求', 'Structure a writing brief', 'Prompt'],
+      ['references', '引用项目材料', 'Bring in project files'],
+      ['image-generation', '生成与编辑插图', 'Create and edit illustrations'],
+      ['prompting', '组织写作要求', 'Structure a writing brief'],
     ],
   },
 ];
@@ -96,143 +110,112 @@ const href = (dest: string) =>
     : dest.startsWith('FigureYa')
       ? home + 'showcase/' + dest + '/'
       : '/docs/' + dest + '/';
+const art: Record<string, string> = {
+  project: 'hero',
+  literature: 'lab',
+  models: 'resources',
+  data: 'clinical',
+  figures: 'flow',
+  writing: 'reproducibility',
+};
 const l = cn ? 0 : 1;
+const photo: Record<string, [string, string, string]> = {
+  project: ['/assets/docs/sidebars-02-9.1.14.png', '工作区与会话', 'Workspace and chats'],
+  literature: ['/assets/v3/app/app-hspa1a-answer.webp', '文献问答', 'Research Q&A'],
+  models: ['/assets/docs/skills-03-9.1.14.png', '调用技能', 'Skill menu'],
+  data: ['/assets/docs/zerowall-mcp-06-9.1.14.png', '查询计算工具', 'Available tools'],
+  figures: [
+    platformModules.find((m) => m.module_id === 'FigureYa101PCA')!.preview_image!,
+    '主成分分析图',
+    'PCA figure',
+  ],
+  writing: ['/assets/docs/image-generation-04-9.1.14.png', '为汇报制作封面', 'Report cover'],
+};
 ---
 
 <section class="section-pad workflow" id="workflow">
   <div class="shell">
     <div class="section-row" data-reveal>
-      <h2>{cn ? '从文献检索到科研写作' : 'From research to writing'}</h2>
+      <h2>{cn ? '在同一个项目里开展研究' : 'One workspace for your research'}</h2>
       <a
         data-zoom
-        href="/assets/v3/app/app-hspa1a-answer.webp"
-        data-zoom-label={t.realUI}
+        href={photo.project[0]}
+        data-zoom-label={photo.project[l + 1]}
         aria-haspopup="dialog"
         class="text-link"
       >
-        {t.realUI}
+        <span data-zoom-title>{photo.project[l + 1]}</span>
         <Icon name="plus" size={16} />
       </a>
     </div>
     <div class="task-tabs" role="tablist" aria-label={cn ? '科研任务' : 'Research tasks'}>
       {items.map(({ id, icon, tab }, i) => (
-        <button data-task={id} role="tab" id={'tab-' + id} aria-controls={id} aria-selected={String(i === 0)}>
+        <button
+          data-task={id}
+          data-photo={photo[id][0]}
+          data-photo-label={photo[id][l + 1]}
+          role="tab"
+          id={'tab-' + id}
+          aria-controls={id}
+          aria-selected={String(i === 0)}
+        >
           <Icon name={icon} />
           {tab[l]}
         </button>
       ))}
     </div>
-    {items.map(({ id, title, body, links, icon }) => (
+    {items.map(({ id, title, body, links }) => (
       <article id={id} class="task" role="tabpanel" aria-labelledby={'tab-' + id} tabindex="0">
         <div>
           <h3>{title[l]}</h3>
           <p>{body[l]}</p>
-          <a
-            class="text-link"
-            href={id === 'figures' ? home + 'showcase/' : id === 'data' ? '/docs/zerowall-mcp/' : '/docs/'}
-          >
-            {id === 'figures'
-              ? cn
-                ? '全部绘图案例'
-                : 'All figures'
-              : id === 'data'
-                ? cn
-                  ? '连接计算平台'
-                  : 'Connection guide (中文)'
-                : cn
-                  ? '查看使用手册'
-                  : 'Read the guide (中文)'}
-            <Icon name="arrow" />
-          </a>
+
+          <div class="resources">
+            {links.map(([dest, zh, en]) => (
+              <a href={href(dest)}>
+                {cn ? zh : en}
+                <Icon name="arrow" size={16} />
+              </a>
+            ))}
+          </div>
         </div>
-        <div class="resources">
-          {links.map(([dest, zh, en, tag], index) => (
-            <a href={href(dest)} style={'--delay:' + index * 70 + 'ms'}>
-              <span>{tag}</span>
-              <strong>{cn ? zh : en}</strong>
-              <Icon name="arrow" />
-            </a>
-          ))}
-        </div>
+        <ResearchPreview scene={id} fallback={art[id]} />
       </article>
     ))}
   </div>
 </section>
 <style>
   .resources {
-    background: radial-gradient(at 95% 10%, #dceaff, transparent 72%), #f4f8ff;
-    border: 1px solid #e1eafa;
-    padding: clamp(24px, 4.1vw, 56px);
-    border-radius: 23px;
-    display: grid;
-    gap: 12px;
+    display: flex;
+    gap: 8px 20px;
+    flex-wrap: wrap;
   }
   .resources a {
-    border-radius: 13px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    padding: 16px 19px;
-    gap: 18px;
-    background: white;
-    border: 1px solid #dbe6f8;
-    box-shadow: 0 5px 10px #3560a307;
-    animation: entry 0.52s var(--delay) cubic-bezier(0.2, 0.8, 0.17, 1) backwards;
-    transition:
-      transform 0.22s,
-      border-color 0.22s;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 550;
+    gap: 4px;
+    min-height: 36px;
   }
   .resources a:hover {
-    transform: translateX(4px);
-    border-color: #789feb;
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
-  .resources strong {
-    font-size: 16px;
-    font-weight: 520;
-    line-height: 1.5;
+  .task :global(.illustration) {
+    border-radius: 24px;
   }
-  .resources span {
-    font-size: 15px;
-    min-width: 100px;
-    font-weight: 650;
-    color: var(--accent);
-  }
-  .resources svg {
-    margin-left: auto;
-    flex-shrink: 0;
-    color: var(--accent);
-  }
-  @keyframes entry {
-    from {
-      opacity: 0;
-      transform: translateX(18px);
+  @media (max-width: 760px) {
+    .task :global(.illustration) {
+      grid-row: 1;
+      border-radius: 16px;
     }
-  }
-  @media (max-width: 1024px) {
     .resources {
-      padding: 16px;
+      gap: 4px 16px;
     }
     .resources a {
-      padding: 15px 10px;
-      gap: 10px;
-    }
-    .resources strong {
       font-size: 14px;
-    }
-    .resources span {
-      font-size: 13px;
-      min-width: 85px;
-    }
-  }
-  @media (max-width: 380px) {
-    .resources {
-      padding: 10px;
-    }
-    .resources a {
-      gap: 6px;
-    }
-    .resources span {
-      min-width: 66px;
-      font-size: 11px;
     }
   }
 </style>

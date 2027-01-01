@@ -1,83 +1,37 @@
 ---
+interface Props {
+  scene?: string;
+  fallback?: string;
+}
+const { scene = 'helix', fallback = 'perturbation' } = Astro.props;
+const hero = scene === 'helix';
 ---
 
-<div class="helix" data-teaser aria-hidden="true">
-  <canvas width="880" height="740"></canvas>
+<div class={hero ? 'helix' : 'illustration'} data-teaser={hero ? true : undefined} aria-hidden="true">
+  <canvas data-scene={scene} width={hero ? 880 : 640} height={hero ? 740 : 400}></canvas>
   <noscript>
-    <img src="/assets/portal/perturbation.webp" alt="" />
+    <img src={'/assets/portal/' + fallback + '.webp'} loading="lazy" alt="" />
   </noscript>
 </div>
 <script>
-  import { makeHelix } from '../lib/helix.mjs';
-  const scene = document.querySelector<HTMLElement>('.helix')!;
-  const canvas = scene.querySelector('canvas')!;
-  const ctx = canvas.getContext('2d')!;
-  const create = (w: number, h: number) => {
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    return c;
-  };
-  const draw = makeHelix(create);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let active = false,
-    frame = 0,
-    prev = 0,
-    elapsed = 0,
-    angle = 0,
-    target = 0;
-  function paint() {
-    ctx.clearRect(0, 0, 880, 740);
-    draw(ctx, elapsed, angle);
-  }
-  function render(now: number) {
-    frame = requestAnimationFrame(render);
-    if (now - prev < 32) return;
-    elapsed += Math.min(0.055, (now - prev) / 1000);
-    prev = now;
-    angle += (target - angle) * 0.065;
-    paint();
-  }
-  function sync() {
-    const run =
-      active &&
-      !document.hidden &&
-      !reduced.matches &&
-      !document.documentElement.classList.contains('motion-paused') &&
-      !document.querySelector('dialog[open]');
-    if (run && !frame) frame = requestAnimationFrame(render);
-    if (!run && frame) {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    }
-    scene.classList.toggle('at-rest', !run);
-  }
-  const resize = () => {
-    const d = Math.min(2.5, window.devicePixelRatio || 1);
-    canvas.width = Math.round(scene.clientWidth * d);
-    canvas.height = Math.round((canvas.width * 740) / 880);
-    ctx.setTransform(canvas.width / 880, 0, 0, canvas.height / 740, 0, 0);
-    paint();
-  };
-  resize();
-  new ResizeObserver(resize).observe(scene);
-  new IntersectionObserver(([e]) => {
-    active = e.isIntersecting;
-    sync();
-  }).observe(scene);
-  new MutationObserver(sync).observe(document.body, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['open'],
-  });
-  document.addEventListener('motionchange', sync);
-  document.addEventListener('visibilitychange', sync);
-  reduced.addEventListener('change', sync);
-  const hero = scene.closest('section')!;
-  hero.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') target = (e.clientX / window.innerWidth - 0.55) * 0.135;
-  });
-  hero.addEventListener('pointerleave', () => {
-    target = 0;
-  });
+  import '../scripts/scenes';
 </script>
+<style>
+  .illustration {
+    position: relative;
+    aspect-ratio: 8/5;
+    width: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 57% 62%, #cceaff 0, transparent 62%),
+      linear-gradient(142deg, #f2f7ff, #e8ebff 52%, #e0f6ff);
+  }
+  .illustration canvas,
+  .illustration img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

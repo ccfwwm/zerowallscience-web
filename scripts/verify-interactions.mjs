@@ -69,10 +69,23 @@ try {
   await mobile.waitForTimeout(500);
   assert.equal(await mobile.locator('[data-teaser]').getAttribute('src'), null);
   assert.equal(await mobile.locator('[data-download-primary]').getAttribute('aria-disabled'), 'true');
+  await mobile.goto(base + '/#writing');
+  await mobile.waitForSelector('html[data-ready]');
+  assert(await mobile.locator('#writing').isVisible());
+  assert(
+    await mobile
+      .locator('.task-tabs')
+      .evaluate(
+        (el) => el.getBoundingClientRect().top >= 60 && el.getBoundingClientRect().bottom < innerHeight,
+      ),
+  );
+  await mobile.goto(base + '/#film');
+  await mobile.locator('[data-preview]').scrollIntoViewIfNeeded();
+  assert(await mobile.locator('[data-preview]').evaluate((v) => !v.src));
   const noJs = await browser.newPage({ javaScriptEnabled: false });
   await noJs.goto(base);
   assert.equal(await noJs.locator('[data-download-card][download]').count(), 4);
-  assert.equal(await noJs.locator('.task:visible').count(), 5);
+  assert.equal(await noJs.locator('.task:visible').count(), 6);
   assert.match(await noJs.locator('[data-watch]').getAttribute('href'), /science.mp4/);
   console.log('Mobile, save data and script-free fallbacks passed');
 } finally {

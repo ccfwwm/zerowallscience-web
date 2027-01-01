@@ -6,21 +6,30 @@ export function initWorkbench() {
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-task]')];
   if (!tabs.length) return;
   const panels = tabs.map((tab) => document.getElementById(tab.dataset.task!)!);
+  const photo = document.querySelector<HTMLAnchorElement>('#workflow [data-zoom]')!;
+  const title = photo.querySelector<HTMLElement>('[data-zoom-title]')!;
   const choose = (index: number, save = false) => {
     tabs.forEach((tab, i) => {
       tab.setAttribute('aria-selected', String(i === index));
       tab.tabIndex = i === index ? 0 : -1;
       panels[i].hidden = i !== index;
     });
+    const { photo: src, photoLabel: label } = tabs[index].dataset;
+    photo.href = src!;
+    title.textContent = photo.dataset.zoomLabel = label!;
     if (save) history.replaceState(history.state, '', '#' + panels[index].id);
   };
-  const restore = () =>
-    choose(
-      Math.max(
-        0,
-        panels.findIndex((panel) => '#' + panel.id === location.hash),
-      ),
-    );
+  function restore() {
+    const index = panels.findIndex((panel) => '#' + panel.id === location.hash);
+    if (index === -1) {
+      if (location.hash === '#workflow' || !panels.some((panel) => panel.hidden)) choose(0);
+      return;
+    }
+    choose(index);
+    // A fragment that was hidden during native hash navigation needs an
+    // explicit scroll once its panel participates in layout.
+    panels[index].scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
   restore();
   window.addEventListener('hashchange', restore);
   tabs.forEach((tab, i) => {

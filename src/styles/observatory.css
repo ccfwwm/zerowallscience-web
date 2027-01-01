@@ -102,8 +102,7 @@ h3 {
 }
 .button,
 .icon-button,
-.pagination button,
-.watch {
+.pagination button {
   background: white;
   color: var(--fg);
   border: 1px solid var(--line2);
@@ -120,8 +119,7 @@ h3 {
   border-color: #2155df;
   box-shadow: 0 4px 10px #1e4cca18;
 }
-.button:hover,
-.watch:hover {
+.button:hover {
   transform: none;
   background: #eff4ff;
   color: #1845c2;
@@ -178,14 +176,37 @@ h3 {
   cursor: zoom-out;
 }
 .site-footer {
-  font-size: 15px;
-  gap: 26px;
+  flex-direction: row;
+  align-items: center;
+  font-size: clamp(12px, 1.1vw, 14px);
+  gap: 5px;
+  padding-block: 16px;
 }
 .footer-links {
-  gap: 16px;
+  gap: clamp(4px, 1vw, 12px);
+  flex-wrap: nowrap;
 }
-.site-footer .brand {
-  font-size: 21px;
+.footer-links .contact-link,
+[data-motion-toggle] {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 40px;
+}
+[data-motion-toggle] {
+  width: 36px;
+  justify-content: center;
+}
+[data-motion-toggle][aria-pressed='false'] .slash {
+  display: none;
+}
+.site-footer :is(a, button):hover {
+  color: var(--accent);
+}
+@media (max-width: 370px) {
+  .contact-link svg {
+    display: none;
+  }
 }
 @keyframes rise {
   from {
@@ -250,19 +271,6 @@ h3 {
   padding: 0 27px;
   font-size: 17px;
 }
-.watch {
-  height: 54px;
-  width: 54px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  border-color: #c7d7ee;
-  color: #244cb6;
-  box-shadow: 0 4px 10px #153a780a;
-}
-.watch:hover {
-  box-shadow: 0 0 0 5px #2a5cd60e;
-}
 .systems {
   color: #526788;
   font-size: 14px;
@@ -275,9 +283,16 @@ h3 {
 .workflow {
   background: white;
 }
+.js:not([data-ready]) .workflow .task:not(:target) {
+  display: none;
+}
+.js:not([data-ready]) .workflow:not(:has(.task:target)) #project {
+  display: grid;
+}
 .task-tabs {
   display: flex;
-  gap: clamp(25px, 4vw, 66px);
+  gap: 16px;
+  justify-content: space-between;
   border-bottom: 1px solid var(--line);
   margin: 28px 0 40px;
 }
@@ -300,16 +315,14 @@ h3 {
 }
 .task {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
   gap: 7%;
   align-items: center;
   min-height: 325px;
   scroll-margin-top: 195px;
   animation: rise 0.28s ease-out;
 }
-.task > div:first-child > small {
-  display: none;
-}
+
 .task h3 {
   font-size: clamp(24px, 2.1vw, 33px);
   line-height: 1.45;
@@ -342,51 +355,14 @@ h3 {
 .examples {
   background: #f7f9fc;
 }
-.directions {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 5%;
-  margin-top: 25px;
-}
-.directions article {
-  display: grid;
-  grid-template-columns: 100px auto;
-  grid-template-rows: auto 1fr;
-  gap: 7px 22px;
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  padding: 29px 0;
-  align-content: center;
-}
-.directions .direction-image {
-  margin: 0;
-  width: 100px;
-  height: 100px;
-  aspect-ratio: 1;
-  border-radius: 12px;
-  grid-row: span 2;
-}
-.directions p,
 .capabilities p,
 .module-page p,
 .layers p {
   margin: 0;
   font-size: 16px;
 }
-.directions h3,
 .capabilities h4 {
   font-size: 19px;
-}
-.directions article:is(:hover, :focus-within) {
-  background: transparent;
-  border-color: #adc5f3;
-}
-.directions article:hover h3 {
-  color: var(--accent);
-}
-.directions article:is(:hover, :focus-within) img {
-  transform: scale(1.07);
 }
 .cell {
   background: white;
@@ -435,27 +411,6 @@ h3 {
 }
 .badge {
   color: white;
-}
-.platform-path {
-  border-block: 1px solid var(--line);
-  background: #f3f7ff;
-  padding: 54px 0;
-}
-.platform-path #capabilities {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 30px;
-  margin: 0 auto;
-}
-.platform-path .text-link {
-  flex: none;
-}
-.platform-path h2 {
-  font-size: clamp(23px, 2.3vw, 32px);
-}
-.platform-path .lead {
-  margin-top: 10px;
 }
 .example,
 .module-card,
@@ -524,8 +479,6 @@ h3 {
   background: #f5f8fd;
   border-color: #e1e9f4;
 }
-.stack > g,
-.pulse-edge,
 .layers li,
 .layers li:after {
   animation: none !important;
@@ -617,9 +570,7 @@ h3 {
   .hero h1 {
     font-size: 4.84vw;
   }
-  .directions {
-    grid-template-columns: 1fr;
-  }
+
   .task {
     gap: 4%;
   }
@@ -651,10 +602,7 @@ h3 {
     font-size: 15px;
     min-height: 48px;
   }
-  .watch {
-    width: 48px;
-    height: 48px;
-  }
+
   .systems {
     margin-top: 12px;
     font-size: 13px;
@@ -677,7 +625,7 @@ h3 {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
     min-height: 0;
-    scroll-margin-top: 170px;
+    scroll-margin-top: 136px;
   }
   .task-tabs {
     gap: 5px;
@@ -698,27 +646,9 @@ h3 {
   .requires {
     margin-top: 19px;
   }
-  .platform-path #capabilities {
-    display: grid;
-    gap: 18px;
-  }
-  .direction-image {
-    align-self: start;
-  }
-  .directions article {
-    grid-template-columns: 72px auto;
-    gap: 7px 15px;
-    padding-block: 21px;
-  }
-  .directions .direction-image {
-    width: 72px;
-    height: 72px;
-  }
-  .directions p,
   .capabilities p {
     font-size: 15px;
   }
-  .directions h3,
   .capabilities h4 {
     font-size: 17px;
   }
@@ -809,98 +739,6 @@ h3 {
   }
 }
 
-/* The film owns its entire 16:9 surface. Everything except the player's exit
-   control and error recovery is part of the browser's native video UI. */
-.cinema {
-  margin: auto;
-  padding: 0;
-  overflow: hidden;
-  background: #020718;
-  width: min(97vw, calc(97dvh * 16 / 9), 1920px);
-  max-width: 100vw;
-  max-height: 100dvh;
-  border: 0;
-  border-radius: 13px;
-  aspect-ratio: 16/9;
-  color: white;
-}
-.cinema[open] {
-  animation: rise 0.2s var(--ease);
-}
-.cinema::backdrop {
-  background: #030713;
-}
-.cinema video {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
-  border: none;
-  outline: 0;
-}
-.cinema video::cue {
-  font-size: clamp(14px, 2.05vw, 38px);
-  font-family: Inter, 'PingFang SC', sans-serif;
-  background-color: #071020df;
-  color: #fff;
-}
-.cinema button {
-  position: absolute;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #0a183dbf;
-  color: white;
-  transition:
-    opacity 0.25s,
-    background-color 0.25s;
-}
-.cinema [data-close] {
-  width: 40px;
-  height: 40px;
-  right: 12px;
-  top: 12px;
-}
-.cinema.quiet [data-close]:not(:focus-visible):not(:hover) {
-  opacity: 0;
-}
-.cinema [data-replay] {
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  border-radius: 12px;
-  white-space: nowrap;
-  background: #203765;
-  padding: 13px 18px;
-}
-.cinema button:hover {
-  background: #071120;
-}
-@media (max-width: 760px), (max-height: 540px) {
-  .cinema {
-    width: min(100vw, calc(100dvh * 16 / 9));
-    border-radius: 0;
-  }
-  .cinema video::cue {
-    font-size: clamp(12px, 3.48vw, 19px);
-  }
-  .cinema [data-close] {
-    right: 6px;
-    top: 6px;
-    width: 34px;
-    height: 34px;
-  }
-}
-.footer-links .contact-link {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  color: #1c55ce;
-  font-weight: 600;
-}
-.footer-links button:hover {
-  color: var(--accent);
-}
 .hero .lead span {
   display: block;
 }
@@ -958,11 +796,8 @@ h3 {
   transform: translateY(-2px);
   box-shadow: 0 9px 24px #164ec528;
 }
-.watch:hover {
-  transform: scale(1.055);
-}
-.hero .primary,
-.watch {
+
+.hero .primary {
   transition:
     transform 0.25s,
     background-color 0.25s,
@@ -993,9 +828,7 @@ h3 {
 .task-tabs button:hover {
   color: var(--accent);
 }
-.directions article img {
-  transition: transform 0.6s var(--ease);
-}
+
 @media (max-width: 760px) {
   .hero {
     background:
@@ -1022,45 +855,59 @@ h3 {
     transform: translateY(-50%);
     height: auto;
   }
-  .task-tabs {
-    justify-content: space-between;
-    gap: 9px;
-  }
-  .task-tabs button {
-    font-size: clamp(13px, 3.65vw, 16px);
-  }
-  .task-tabs svg {
-    display: none;
-  }
   .hero h1 {
     letter-spacing: -0.04em;
   }
 }
-@media (max-width: 360px) {
-  :lang(en) .task-tabs button {
-    font-size: 11.5px;
-  }
-}
+
 @media (min-width: 1900px) {
   .helix {
     left: calc(50% - 160px);
   }
 }
 
-/* Keep the picture at full width on portrait phones. Use the existing
-   letterboxing for native controls so captions clear the product UI. */
-@media (max-width: 920px) and (orientation: portrait) {
-  .cinema {
-    width: 100vw;
-    height: min(100dvh, calc(56.25vw + 144px));
-    background: #030713;
-    border-radius: 0;
+@media (max-width: 1120px) {
+  .task-tabs button {
+    gap: 6px;
+    font-size: 16px;
   }
-  .cinema video {
-    background: transparent;
+}
+@media (max-width: 960px) {
+  .task-tabs svg {
+    display: none;
   }
-  .cinema [data-close] {
-    top: 24px;
-    right: 10px;
+  .task-tabs button {
+    font-size: 15px;
+  }
+}
+@media (max-width: 760px) {
+  .task-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 8px;
+    border: 0;
+    margin: 18px 0;
+  }
+  .task-tabs button {
+    font-size: clamp(13px, 3.76vw, 16px);
+    justify-content: center;
+    padding: 10px 0;
+    border-radius: 8px;
+  }
+  .task-tabs button[aria-selected='true'] {
+    background: #eaf2ff;
+  }
+  .task-tabs button::after {
+    display: none;
+  }
+  :lang(en) .task-tabs button {
+    font-size: clamp(12px, 3.16vw, 15px);
+  }
+  :is(.fields, .workflow, .examples) .section-row {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .workflow .section-row .text-link {
+    font-size: 14px;
   }
 }

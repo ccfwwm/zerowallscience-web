@@ -1,4 +1,5 @@
 ---
+import ResearchPreview from './ResearchPreview.astro';
 import { zh, en } from '../content/site';
 interface Props {
   lang: 'zh' | 'en';
@@ -41,13 +42,7 @@ const status = cn
     </div>
     <div class="cg-screen" data-reveal>
       <div class="cg-visual">
-        <img
-          loading="lazy"
-          width="1536"
-          height="1024"
-          src="/assets/portal/cell.webp"
-          alt={cn ? '细胞状态概念图' : 'Concept illustration of cell states'}
-        />
+        <ResearchPreview scene="cell" fallback="cell"/>
       </div>
       <div class="cg-meter" aria-hidden="true">
         {cg.steps.map((_, i) => (

@@ -31,7 +31,7 @@ try {
       if([1440,390,768].includes(width)) await page.screenshot({path:join(out,lang+'-'+name+'-'+width+'.png')})
     }
     await visit('','home')
-    assert.equal(await page.locator('.directions article').count(),6)
+    assert.equal(await page.locator('.tool-gallery article').count(),3)
     const pause=page.locator('[data-motion-toggle]')
     assert.equal(await pause.isVisible(), !reduced)
     if(width===1440){
@@ -46,11 +46,15 @@ try {
     if(reduced) assert.equal(await page.locator('[data-teaser]').getAttribute('src'),null)
     await page.locator('[data-task=data]').click()
     assert.match(await page.locator('#data').innerText(),/OmicVerse/)
-    assert.equal(await page.locator('[data-task]').count(),5)
+    assert.equal(await page.locator('[data-task]').count(),6)
     await page.locator('[data-task=data]').focus()
     await page.keyboard.press('End')
     assert(await page.locator('#writing').isVisible())
+    assert.match(await page.locator('#workflow [data-zoom]').getAttribute('href'),/image-generation-/)
     await page.keyboard.press('Home')
+    assert(await page.locator('#project').isVisible())
+    assert.match(await page.locator('#workflow [data-zoom]').getAttribute('href'),/sidebars-/)
+    await page.keyboard.press('ArrowRight')
     assert(await page.locator('#literature').isVisible())
     if([1440,390,768].includes(width)){
       for(const key of ['research','platform','capabilities','download']) {
@@ -58,7 +62,8 @@ try {
         await page.waitForTimeout(550)
         await page.screenshot({path:join(out,lang+'-'+key+'-section-'+width+'.png')})
       }
-      assert(await page.locator('.directions img').evaluateAll(images=>images.length===6 && images.every(img=>img.naturalWidth>0)))
+      assert.equal(await page.locator('.tool-gallery a[href*="#cap-"]').count(),6)
+      assert(await page.locator('.tool-gallery canvas').evaluateAll(nodes=>nodes.length===3 && nodes.every(c=>c.width>0 && c.height>0)))
     }
     assert.equal(await page.locator('[data-platform]').count(),4)
     const recommended=page.locator('[data-download-card][aria-current="true"]')
@@ -119,7 +124,13 @@ try {
     await checkDialog(page.locator('#workflow [data-zoom]'))
     await visit('platform/','platform')
     assert.equal(await page.locator('.capabilities article').count(),10)
-    assert(await page.locator('.stack>g').evaluateAll(layers=>new Set(layers.map(layer=>layer.getBoundingClientRect().y)).size===4))
+    const layersCanvas=page.locator('.architecture-map canvas[data-scene=data]')
+    await layersCanvas.scrollIntoViewIfNeeded()
+    await page.waitForFunction(()=>document.querySelector('.architecture-map canvas').toDataURL().length>8000)
+    const firstFrame=await layersCanvas.evaluate(c=>c.toDataURL())
+    await page.waitForTimeout(230)
+    assert.equal(await layersCanvas.evaluate(c=>c.toDataURL())===firstFrame, reduced)
+    assert(await page.locator('.layers li').evaluateAll(layers=>new Set(layers.map(layer=>layer.getBoundingClientRect().y)).size===4))
     assert.doesNotMatch(await page.locator('#cellgemma').innerText(),/费用|账单|成本|价格|billing|price|charge/i)
     await visit('showcase/','showcase')
     const search=page.locator('[data-search]'), cards=page.locator('[data-module-detail]:visible')

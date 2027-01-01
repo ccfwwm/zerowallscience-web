@@ -27,9 +27,9 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert(!html.includes('brand.svg'), 'The substitute brand must not be referenced');
   assert.equal((html.match(/data-cellgemma-tab/g)||[]).length,4);
   assert((html.match(/data-reveal/g)||[]).length>=6);
-  assert.equal((html.match(/data-task=/g)||[]).length,5);
+  assert.equal((html.match(/data-task=/g)||[]).length,6);
   assert(html.includes('data-watch') && html.includes('data-teaser') && html.includes('data-contact'))
-  for (const asset of ['science.mp4','science-mobile.mp4','zh.vtt','en.vtt','mul.vtt']) {
+  for (const asset of ['tour.mp4','tour.jpg','science.mp4','science-mobile.mp4','zh.vtt','en.vtt','mul.vtt']) {
     const name='/media/workbench-v3/'+asset
     assert(html.includes(name),name)
     const media=await readFile(join(root,'dist',name))
@@ -46,10 +46,19 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert(html.includes('class="helix"') && html.includes('srclang="mul"'))
   assert(!/模拟数据|体温|M01|example_cohort|data-dialogue|community-section|sample data|data-cc/i.test(html))
   assert(!/data-watch|data-motion-toggle/.test(html.match(/<nav [\s\S]*?<\/nav>/)?.[0] || ''))
-  assert(!/<header|<footer|<select|<a\b/.test(html.match(/<dialog class="cinema"[\s\S]*?<\/dialog>/)?.[0] || ''))
+  assert(!/<dialog[^>]*class="cinema"/.test(html))
+  const film = html.match(/<section id="film"[\s\S]*?<\/section>/)?.[0] || ''
+  assert(film.includes('data-preview') && film.includes('data-watch') && film.includes('id="feature"'))
+  assert.equal((html.match(/data-watch/g)||[]).length,1)
+  assert.equal((html.match(/data-scene=/g)||[]).length,11)
+  const photos=[...html.matchAll(/data-photo="([^"]+)"/g)]
+  assert.equal(photos.length,6)
+  for (const [,src] of photos) await access(join(root,'dist',src))
+  const footer=html.match(/<footer [\s\S]*?<\/footer>/)?.[0]||''
+  assert(footer.includes('data-contact') && (footer.match(/<a /g)||[]).length===2)
   assert(/<dialog[^>]*id="community"/.test(html))
   let previous = -1;
-  for (const id of ['hero','workflow','research','cellgemma','platform','download','community']) { const index = html.indexOf(`id="${id}"`); assert(index > previous, `${file}: ${id} order`); previous = index; }
+  for (const id of ['hero','film','workflow','research','platform','capabilities','cellgemma','download','community']) { const index = html.indexOf(`id="${id}"`); assert(index > previous, `${file}: ${id} order`); previous = index; }
   const imageTags = [...html.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
   const usages = [];
   for (const tag of imageTags) {

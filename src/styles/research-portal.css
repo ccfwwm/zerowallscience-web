@@ -2,18 +2,10 @@
 .platform-intro .shell,.catalog-top .shell{position:relative}
 [data-stream=ambient]{mask-image:linear-gradient(90deg,transparent 30%,#000 75%)}
 .fields,.architecture,.examples{border-block:1px solid var(--line);background:radial-gradient(ellipse at center top,#1232488c,transparent 67%)}
-.directions article,.example,.module-card,.capabilities>*{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;overflow-wrap:anywhere;transition:border-color .18s,background .22s,box-shadow .22s}
-.directions article{display:flex;flex-direction:column;position:relative;--gutter:clamp(18px,1.8vw,28px);padding:0 var(--gutter) var(--gutter)}
-.direction-image{position:relative;overflow:hidden;aspect-ratio:2.35;margin:0 calc(var(--gutter)*-1) 22px;background:#091e30}
-.direction-image img{height:100%;width:100%;object-fit:cover;transition:transform .85s var(--ease)}
-.direction-image small{position:absolute;top:14px;left:16px;color:#adf7ff;border:1px solid #83cccc55;background:#051420a6;padding:1px 8px;border-radius:5px}
-.directions a{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.directions a:after{content:'';position:absolute;inset:0}
-.directions svg,.capabilities svg{color:var(--accent);transition:transform .28s var(--ease)}
-.directions article:is(:focus-within,:hover),.capabilities :is(a:hover,article:target){border-color:var(--accent);background:#153047}
-.directions article:is(:focus-within,:hover) img{transform:scale(1.055)}
-.directions a:hover svg,.capabilities a:hover svg{transform:translateX(4px)}
-.directions p,.capabilities p,.steps p,.layers p,.module-page p{color:var(--muted);margin:10px 0;font-size:15px}
+.example,.module-card,.capabilities>*{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;overflow-wrap:anywhere;transition:border-color .18s,background .22s,box-shadow .22s}
+.capabilities svg{color:var(--accent);transition:transform .28s var(--ease)}
+.capabilities :is(a:hover,article:target){border-color:var(--accent);background:#153047}
+.capabilities p,.steps p,.layers p,.module-page p{color:var(--muted);margin:10px 0;font-size:15px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:12px}
 .tags li{font:12px/1.55 var(--mono);background:#14374a;color:#a0eae8;border-radius:5px;padding:4px 8px;max-width:100%}
 .example>a:last-child,.preview span{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px}
@@ -47,10 +39,7 @@
 .cg-meter .lit{background:var(--accent);box-shadow:0 0 12px #6ee6df88}
 .architecture .lead{max-width:54em}
 .architecture-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:4%;padding:28px 4%;margin-top:34px;border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:radial-gradient(ellipse at 20% 40%,#134262a6,transparent 60%),linear-gradient(#81cfe009 1px,transparent 1px),linear-gradient(90deg,#81cfe009 1px,transparent 1px),#091f31;background-size:auto,32px 32px,32px 32px,auto}
-.stack{width:100%;max-width:500px;justify-self:center;font-family:var(--mono)}
-.stack>g,.layers li{color:#7eabca;animation:emphasis 8s ease-in-out infinite;animation-delay:calc(var(--i)*2s - .65s)}
-.stack>g{transform-box:fill-box}
-.pulse-edge{stroke-dasharray:.14 .86;animation:edge 2.35s linear infinite;animation-delay:calc(var(--i)*-.6s)}
+.layers li{color:#7eabca;animation:emphasis 8s ease-in-out infinite;animation-delay:calc(var(--i)*2s - .65s)}
 @keyframes edge{to{stroke-dashoffset:-1}}
 @keyframes emphasis{0%,18%{color:#79fff1}26%,90%{color:#7199b5}}
 .layers{display:grid;gap:15px}
@@ -61,7 +50,7 @@
 @keyframes link{from{transform:translateY(-2px)}to{transform:translateY(12px)}}
 .steps small{animation:mark 9s ease-out infinite;animation-delay:calc(var(--i)*1.5s - .1s)}
 @keyframes mark{5%,14%{background:#74e7e1;color:#082237;box-shadow:0 0 16px #70edff4d}21%{box-shadow:none}}
-#capabilities{margin:58px 0 23px;font-size:28px}
+h3#capabilities{margin:58px 0 23px;font-size:28px}
 .capabilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .capabilities>*{display:flex;align-items:center;gap:20px;padding:16px 22px 16px 16px}
 .capabilities img{width:24%;aspect-ratio:1;object-fit:cover;flex:none;border-radius:10px}
@@ -117,7 +106,6 @@
 .prompt button{font-size:14px;min-height:40px}
 @media(max-width:960px){
   .architecture-map{grid-template-columns:1fr;gap:10px;padding:16px 4% 24px}
-  .stack{max-width:380px}
   .capabilities.full{grid-template-columns:1fr}
   .capabilities>*{padding:14px;gap:14px}
   .capabilities img{width:21%}
