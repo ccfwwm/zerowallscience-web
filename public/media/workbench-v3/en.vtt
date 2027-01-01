@@ -1,34 +1,31 @@
 WEBVTT
 
-00:00:00.260 --> 00:00:02.060
-Open your research workbench.
+00:00:00.260 --> 00:00:03.510
+How did the authors make this plot?
 
-00:00:02.210 --> 00:00:04.220
-Ask questions across your library.
+00:00:03.740 --> 00:00:07.360
+Open ZeroWall Science to review the literature.
 
-00:00:04.430 --> 00:00:06.580
-Compare papers and find key passages.
+00:00:07.530 --> 00:00:11.270
+Check which method the authors used.
 
-00:00:06.770 --> 00:00:08.550
-Check each claim against the text.
+00:00:11.470 --> 00:00:14.530
+With zerowallrmcp,
 
-00:00:09.620 --> 00:00:10.820
-Connect specialist tools.
+00:00:14.540 --> 00:00:16.470
+you can search health survey data
 
-00:00:11.350 --> 00:00:12.620
-Review the analysis plan.
+00:00:16.480 --> 00:00:19.450
+and databases of adverse drug event reports.
 
-00:00:14.030 --> 00:00:14.950
-Ready to plot?
+00:00:19.820 --> 00:00:21.820
+First, check the sample groups.
 
-00:00:15.160 --> 00:00:16.830
-Find the right chart.
+00:00:21.930 --> 00:00:24.980
+Then run R remotely to draw the scatter plot.
 
-00:00:17.260 --> 00:00:19.500
-Include figures and methods in your report.
+00:00:25.080 --> 00:00:29.380
+The plot shows which samples are close together.
 
-00:00:19.950 --> 00:00:21.650
-Trace every step back to its source.
-
-00:00:22.180 --> 00:00:23.860
-ZeroWall Science
+00:00:29.550 --> 00:00:34.000
+Include the plot and methods in your report.

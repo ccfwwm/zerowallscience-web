@@ -10,7 +10,7 @@ const { lang, t } = Astro.props;
 const cn = lang === 'zh';
 const path = '/media/workbench-v3/';
 // The production server caches media for 30 days. Keep existing direct links valid.
-const filmAsset = (file: string) => path + file + '?v=rmcp1';
+const filmAsset = (file: string) => path + file + '?v=voice4';
 ---
 
 <section id="hero" class="hero">
@@ -71,11 +71,11 @@ const filmAsset = (file: string) => path + file + '?v=rmcp1';
       controls
       playsinline
       preload="none"
-      aria-label={cn ? 'ZeroWall Science 产品演示' : 'ZeroWall Science product tour'}
+      aria-label={cn ? 'ZeroWall Science 产品演示，普通话 AI 合成男声，中英双语字幕' : 'ZeroWall Science product tour, AI-generated Mandarin narration, Chinese and English subtitles'}
     >
-      <track label="中英双语" kind="subtitles" srclang="mul" data-file={path + 'mul.vtt'} default />
-      <track label="中文" kind="subtitles" srclang="zh" data-file={path + 'zh.vtt'} />
-      <track label="English" kind="subtitles" srclang="en" data-file={path + 'en.vtt'} />
+      <track label="中英双语" kind="subtitles" srclang="mul" data-file={filmAsset('mul.vtt')} default />
+      <track label="中文" kind="subtitles" srclang="zh" data-file={filmAsset('zh.vtt')} />
+      <track label="English" kind="subtitles" srclang="en" data-file={filmAsset('en.vtt')} />
     </video>
     <button type="button" data-replay hidden>
       {cn ? '加载失败，点击重试' : 'Could not load video. Retry'}

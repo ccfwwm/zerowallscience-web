@@ -1,3 +1,4 @@
+import { cues, seconds } from '../design/film/edition4/timeline.mjs';
 import { readFile, writeFile, access, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve, join } from 'node:path';
@@ -31,13 +32,23 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert(html.includes('data-watch') && html.includes('data-teaser') && html.includes('data-contact'))
   for (const asset of ['tour.mp4','tour.jpg','science.mp4','science-mobile.mp4','zh.vtt','en.vtt','mul.vtt']) {
     const name='/media/workbench-v3/'+asset
-    assert(html.includes(name),name)
+    assert(html.includes(name+'?v=voice4'),name)
     const media=await readFile(join(root,'dist',name))
     assert(media.length > (asset.endsWith(".mp4") ? 1000000 : 600))
     if(asset.endsWith('.vtt')){
       const vtt=media.toString()
       assert(vtt.startsWith('WEBVTT'))
-      assert.equal((vtt.match(/-->/g)||[]).length,11)
+      const lang = asset.slice(0,-4)
+      const blocks = vtt.trim().split(/\n\n/).slice(1)
+      assert.equal(blocks.length, cues.length)
+      assert.match(vtt,/zerowallrmcp/)
+      assert.match(vtt,/远程用 R|run R remotely/)
+      const stamp = t => new Date(Math.round(t*1000)).toISOString().slice(11,23)
+      for (const [i, cue] of cues.entries()) {
+        assert(cue.a >= (cues[i-1]?.b ?? 0) && cue.b > cue.a && cue.b <= seconds)
+        const text = lang === 'mul' ? cue.zh+'\n'+cue.en : cue[lang]
+        assert.equal(blocks[i],stamp(cue.a)+' --> '+stamp(cue.b)+'\n'+text)
+      }
       assert(!/模拟数据|sample data|M01|体温/i.test(vtt))
     }
     if(asset.endsWith('.mp4'))assert(media.indexOf('moov')>0 && media.indexOf('moov')<media.indexOf('mdat'))

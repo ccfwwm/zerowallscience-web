@@ -1,44 +1,41 @@
 WEBVTT
 
-00:00:00.260 --> 00:00:02.060
-现在，打开科研工作台。
-Open your research workbench.
+00:00:00.260 --> 00:00:03.510
+论文里的这张图，是怎么画出来的？
+How did the authors make this plot?
 
-00:00:02.210 --> 00:00:04.220
-从你的文献库里直接提问。
-Ask questions across your library.
+00:00:03.740 --> 00:00:07.360
+打开 ZeroWall Science，查阅相关文献。
+Open ZeroWall Science to review the literature.
 
-00:00:04.430 --> 00:00:06.580
-对照多篇文献，找到相关段落。
-Compare papers and find key passages.
+00:00:07.530 --> 00:00:11.270
+对照原文，看看作者用了什么分析方法。
+Check which method the authors used.
 
-00:00:06.770 --> 00:00:08.550
-回到原文，逐条核对。
-Check each claim against the text.
+00:00:11.470 --> 00:00:14.530
+通过 zerowallrmcp，
+With zerowallrmcp,
 
-00:00:09.620 --> 00:00:10.820
-接入专业工具。
-Connect specialist tools.
+00:00:14.540 --> 00:00:16.470
+可以查阅健康调查
+you can search health survey data
 
-00:00:11.350 --> 00:00:12.620
-确认分析方法。
-Review the analysis plan.
+00:00:16.480 --> 00:00:19.450
+和药物不良事件等数据库。
+and databases of adverse drug event reports.
 
-00:00:14.030 --> 00:00:14.950
-需要绘图？
-Ready to plot?
+00:00:19.820 --> 00:00:21.820
+先核对样本分组，
+First, check the sample groups.
 
-00:00:15.160 --> 00:00:16.830
-找到适合你的图表。
-Find the right chart.
+00:00:21.930 --> 00:00:24.980
+再远程用 R 画出散点图。
+Then run R remotely to draw the scatter plot.
 
-00:00:17.260 --> 00:00:19.500
-把图表、分析方法写进报告。
-Include figures and methods in your report.
+00:00:25.080 --> 00:00:29.380
+哪些样本彼此接近，从图上就能看出来。
+The plot shows which samples are close together.
 
-00:00:19.950 --> 00:00:21.650
-每一步，都有据可查。
-Trace every step back to its source.
-
-00:00:22.180 --> 00:00:23.860
-ZeroWall Science
+00:00:29.550 --> 00:00:34.000
+最后，把图表和分析方法写进研究报告。
+Include the plot and methods in your report.

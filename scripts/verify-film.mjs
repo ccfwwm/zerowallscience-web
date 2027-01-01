@@ -68,14 +68,14 @@ for (const engine of [chromium, webkit]) {
             (v) =>
               !v.muted &&
               v.volume > 0 &&
-              Math.abs(v.duration - 25) < 0.1 &&
+              Math.abs(v.duration - 36) < 0.1 &&
               v.videoWidth === (innerWidth <= 700 ? 1920 : 2560),
           ),
         );
         assert.deepEqual(await tracks(), ['mul']);
-        await film.evaluate((v) => (v.currentTime = 15.58));
+        await film.evaluate((v) => (v.currentTime = 12.25));
         await page.waitForFunction(() =>
-          [...document.querySelector('#feature').textTracks].some((t) => t.activeCues?.length),
+          [...document.querySelector('#feature').textTracks].some((t) => t.activeCues?.[0]?.text.includes('zerowallrmcp')),
         );
         assert(
           await film.evaluate((v) =>
@@ -90,7 +90,7 @@ for (const engine of [chromium, webkit]) {
         );
         assert.match(
           await film.evaluate((v) => [...v.textTracks].find((t) => t.mode === 'showing').activeCues[0].text),
-          /找到适合你的图表/,
+          /通过 zerowallrmcp，\nWith zerowallrmcp,/,
         );
         assert.equal(await film.evaluate((v) => v.playbackRate), 1);
         assert.equal(await film.evaluate((v) => v.clientWidth), width);
@@ -125,7 +125,7 @@ for (const engine of [chromium, webkit]) {
         await film.scrollIntoViewIfNeeded();
         assert(await film.evaluate((v) => v.paused));
         await film.evaluate((v) => {
-          v.currentTime = 24.7;
+          v.currentTime = v.duration - 0.3;
           return v.play();
         });
         await watch.waitFor();
