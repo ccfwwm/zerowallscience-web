@@ -1,4 +1,5 @@
 ---
+import type { Scene } from '../content/scene-flow';
 import ResearchPreview from './ResearchPreview.astro';
 import Icon from './Icon.astro';
 import { platformModules } from '../data/platform-catalog';
@@ -8,7 +9,14 @@ interface Props {
 const { lang } = Astro.props;
 const cn = lang === 'zh',
   home = cn ? '/' : '/en/';
-const items = [
+const items: {
+  id: Scene;
+  icon: string;
+  tab: string[];
+  title: string[];
+  body: string[];
+  links: string[][];
+}[] = [
   {
     id: 'project',
     icon: 'message',
@@ -136,7 +144,7 @@ const photo: Record<string, [string, string, string]> = {
 <section class="section-pad workflow" id="workflow">
   <div class="shell">
     <div class="section-row" data-reveal>
-      <h2>{cn ? '在同一个项目里开展研究' : 'One workspace for your research'}</h2>
+      <h2>{cn ? '从文献到研究报告' : 'One workspace for your research'}</h2>
       <a
         data-zoom
         href={photo.project[0]}
@@ -193,9 +201,9 @@ const photo: Record<string, [string, string, string]> = {
   .resources a {
     display: inline-flex;
     align-items: center;
-    color: var(--accent);
+    color: #345997;
     font-size: 15px;
-    font-weight: 550;
+    font-weight: 500;
     gap: 4px;
     min-height: 36px;
   }

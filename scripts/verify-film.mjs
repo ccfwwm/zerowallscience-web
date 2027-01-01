@@ -46,6 +46,16 @@ for (const engine of [chromium, webkit]) {
         );
         assert(media.length && media.every((url) => url.endsWith('tour.mp4')));
         await page.screenshot({ path: out + '/' + id + '-preview.png' });
+        assert(
+          await page
+            .locator('.player')
+            .evaluate(
+              (e) =>
+                e.clientWidth === document.documentElement.clientWidth &&
+                getComputedStyle(e).borderRadius === '0px' &&
+                getComputedStyle(e).boxShadow === 'none',
+            ),
+        );
         assert.equal((await watch.innerText()).trim(), '');
         assert(await watch.getAttribute('aria-label'));
         await watch.click();
@@ -83,6 +93,7 @@ for (const engine of [chromium, webkit]) {
           /找到适合你的图表/,
         );
         assert.equal(await film.evaluate((v) => v.playbackRate), 1);
+        assert.equal(await film.evaluate((v) => v.clientWidth), width);
         if (width <= 768) {
           const layout = await film.evaluate((v) => [v.clientWidth, v.clientHeight]);
           assert.equal(layout[0], width);

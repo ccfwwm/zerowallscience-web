@@ -19,7 +19,7 @@ const Item=full?'article':'a';
     </div>
     <p class="lead">{copy.sub}</p>
     <div class="architecture-map" data-reveal>
-      <ResearchPreview scene="data" fallback="flow"/>
+      <ResearchPreview scene="platform" fallback="flow"/>
       <ol class="layers">{copy.layers.map((layer,i)=><li style={'--i:'+i}>
         <small>0{i+1}</small><Icon name={['file','network','cpu','graph'][i]} size={23}/><div><h3>{layer.title}</h3><p>{layer.detail}</p></div>
       </li>)}</ol>

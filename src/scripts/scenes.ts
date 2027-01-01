@@ -76,10 +76,19 @@ for (const canvas of document.querySelectorAll<HTMLCanvasElement>('canvas[data-s
   new ResizeObserver(() => {
     if (active.has(canvas)) draw(0);
   }).observe(canvas);
-  if (steps)
+  if (steps) {
+    const flow = steps.querySelector<HTMLElement>('[data-stages]')!;
+    const labels = flow.querySelectorAll('strong');
+    const stages: string[][] = JSON.parse(flow.dataset.stages!);
     new MutationObserver(() => {
+      const row = stages[Number(steps.dataset.step)];
+      labels.forEach((label, i) => {
+        label.textContent = row[i];
+      });
+      canvas.parentElement!.setAttribute('aria-label', row.join(' → '));
       if (!raf && active.has(canvas)) draw(0);
     }).observe(steps, { attributes: true, attributeFilter: ['data-step'] });
+  }
   const area = scene === 'helix' ? canvas.closest('section')! : canvas;
   area.addEventListener('pointermove', (e) => {
     const event = e as PointerEvent;

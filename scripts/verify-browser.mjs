@@ -32,6 +32,9 @@ try {
     }
     await visit('','home')
     assert.equal(await page.locator('.tool-gallery article').count(),3)
+    assert.equal(await page.locator('footer [data-source]').getAttribute('href'),'https://github.com/ccfwwm/zerowallscience')
+    assert.equal(await page.locator('[data-flow] .legend').count(),33)
+    assert.match(await page.locator('#hero h1').innerText(),/ZeroWall Science/)
     const pause=page.locator('[data-motion-toggle]')
     assert.equal(await pause.isVisible(), !reduced)
     if(width===1440){
@@ -47,6 +50,7 @@ try {
     await page.locator('[data-task=data]').click()
     assert.match(await page.locator('#data').innerText(),/OmicVerse/)
     assert.equal(await page.locator('[data-task]').count(),6)
+    assert.match(await page.locator('#data [data-flow]').innerText(),/Python · SSH/)
     await page.locator('[data-task=data]').focus()
     await page.keyboard.press('End')
     assert(await page.locator('#writing').isVisible())
@@ -89,6 +93,7 @@ try {
     await page.keyboard.press('ArrowRight')
     assert.equal(await tabs.first().getAttribute('aria-selected'),'true')
     await tabs.nth(2).click()
+    assert.match(await page.locator('.cg-visual').innerText(),/远程计算|Remote job/)
     assert.equal(await page.locator('#cg-step-2').getAttribute('aria-hidden'),'false')
     if(width===1440||width===390){
       await page.locator('#cellgemma').scrollIntoViewIfNeeded()

@@ -51,11 +51,14 @@ for (const [language, file, canonical] of [['zh-CN','index.html','https://zerowa
   assert(film.includes('data-preview') && film.includes('data-watch') && film.includes('id="feature"'))
   assert.equal((html.match(/data-watch/g)||[]).length,1)
   assert.equal((html.match(/data-scene=/g)||[]).length,11)
+  assert(/<h1[^>]*>\s*ZeroWall Science/.test(html))
+  assert.equal((html.match(/data-flow=/g)||[]).length,11)
+  assert.equal((html.match(/class="legend"/g)||[]).length,33)
   const photos=[...html.matchAll(/data-photo="([^"]+)"/g)]
   assert.equal(photos.length,6)
   for (const [,src] of photos) await access(join(root,'dist',src))
   const footer=html.match(/<footer [\s\S]*?<\/footer>/)?.[0]||''
-  assert(footer.includes('data-contact') && (footer.match(/<a /g)||[]).length===2)
+  assert(footer.includes('data-contact') && footer.includes('href="https://github.com/ccfwwm/zerowallscience"') && (footer.match(/<a /g)||[]).length===3)
   assert(/<dialog[^>]*id="community"/.test(html))
   let previous = -1;
   for (const id of ['hero','film','workflow','research','platform','capabilities','cellgemma','download','community']) { const index = html.indexOf(`id="${id}"`); assert(index > previous, `${file}: ${id} order`); previous = index; }

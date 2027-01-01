@@ -259,6 +259,12 @@ function plot({ point, bead, link }, surface, t) {
       grid.push(row);
     }
   } else {
+    // A projected grid gives the moving clusters depth without implying measured values.
+    for (let j = -4; j <= 4; j++) {
+      const u = j * 34;
+      link(point(u, 105, -136), point(u, 105, 136), 1.5, 1, 0.35);
+      link(point(-136, 105, u), point(136, 105, u), 1.5, 1, 0.35);
+    }
     for (let j = 0; j < 4; j++) {
       const a = j * PI * 0.5;
       for (let i = 0; i < 90; i++) {
@@ -339,7 +345,8 @@ function molecule({ point, bead, link }, t) {
 
 export function drawScene(g, materials, scene, t, tilt, step) {
   g.save();
-  g.translate(320, 197);
+  g.translate(320, 152);
+  g.scale(0.77, 0.77);
   shadow(g, 165, 201);
   g.translate(0, 5 * sin(t * 1.44));
   if (['literature', 'writing', 'project'].includes(scene)) {
@@ -351,7 +358,7 @@ export function drawScene(g, materials, scene, t, tilt, step) {
       { models: 0.25 * sin(t * 0.42), surface: 0.46 + 0.35 * sin(t * 0.46), cell: t * 0.27 + step * 0.49 }[
         scene
       ] ?? t * 0.29 + 0.36;
-    const pitch = { surface: -0.53, omics: -0.55, cell: 0.49 + step * 0.35 }[scene] ?? 0.19;
+    const pitch = { figures: -0.32, surface: -0.53, omics: -0.55, cell: 0.49 + step * 0.35 }[scene] ?? 0.19;
     const camera = projector(g, materials, yaw + tilt * 0.3, pitch);
     if (scene === 'models') orbits(camera, t);
     if (scene === 'surface' || scene === 'figures') plot(camera, scene === 'surface', t);

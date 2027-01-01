@@ -1,7 +1,7 @@
 export const zh = {
   meta: {
     title: 'ZeroWall Science · 医学与生命科学 AI 科研工作台',
-    description: '面向医学与生命科学的 AI 科研工作台。检索文献、分析数据、绘制科研图表，在同一个项目中整理报告并核对原始记录。',
+    description: 'ZeroWall Science 是面向医学与生命科学的 AI 科研工作台。连接 Zotero 文献库、本地与远程计算资源，在同一项目中分析数据、绘图、撰写报告并核对来源。',
   },
   nav: ['工作台', '专业工具', 'CellGemma', '科研平台', '绘图案例'],
   download: '下载桌面版',
@@ -9,9 +9,9 @@ export const zh = {
   close: '关闭',
   hero: {
     eyebrow: '医学与生命科学 · AI 科研工作台',
-    line1: '医学与生命科学',
-    line2: 'AI 科研工作台',
-    sub: '让 AI 读懂你的文献、文件和历史会话。在同一项目里运行分析、绘图并撰写报告。',
+    line1: 'ZeroWall Science',
+    line2: '医学与生命科学 AI 科研工作台',
+    sub: '让 AI 对照 Zotero 文献和项目文件回答问题。用 Python 或 R 分析数据，用 FigureYa 绘图。撰写报告时，随时回看原文和计算记录。',
     platform: 'Windows · macOS · Linux',
     version: '当前稳定版',
     tags: ['科研 Agent', '单细胞与空间组学', 'CellGemma', '可复现分析', '结果追踪'],
@@ -82,9 +82,9 @@ export const en = {
   close: 'Close',
   hero: {
     eyebrow: 'MEDICINE & LIFE SCIENCES',
-    line1: 'Your AI research',
-    line2: 'workbench',
-    sub: 'Bring papers, files and past conversations into your AI workspace. Run analyses, plot figures and write reports in one project.',
+    line1: 'ZeroWall Science',
+    line2: 'AI workbench for life sciences',
+    sub: 'Ask AI about medical literature in Zotero and files in your project. Analyse data with Python or R, plot with FigureYa and check sources and run logs as you write.',
     platform: 'Windows · macOS · Linux',
     version: 'Current stable',
     tags: ['Research Agent', 'Single-cell & spatial omics', 'CellGemma', 'Reproducible analysis', 'Result traceability'],
