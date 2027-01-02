@@ -20,5 +20,16 @@ const canonical = lang === 'zh' ? zhURL : enURL;
   <link rel="canonical" href={canonical} /><link rel="alternate" hreflang="zh-CN" href={zhURL} /><link rel="alternate" hreflang="en" href={enURL} /><link rel="alternate" hreflang="x-default" href={zhURL} />
   <meta property="og:type" content="website" /><meta property="og:site_name" content="ZeroWall Science" /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} /><meta property="og:locale" content={lang === 'zh' ? 'zh_CN' : 'en_US'} /><meta property="og:image" content={`https://zerowallscience.org/assets/v2/share-${lang}.png`} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" />
 </head><body><a class="skip-link" href="#main">{lang === 'zh' ? '跳到主要内容' : 'Skip to content'}</a><slot />
-  <script>import { refreshDownloadLinks } from '../lib/latest-release.mjs'; import { initPortal } from '../scripts/portal'; if(document.querySelector('[data-desktop-version]')) void refreshDownloadLinks(); initPortal();</script>
+  <script>
+    import { refreshDownloadLinks } from '../lib/latest-release.mjs';
+    import { initPortal } from '../scripts/portal';
+    import { consoleOrigin } from '../lib/console-embed.mjs';
+
+    if (window.parent !== window) {
+      const origin = consoleOrigin(document.referrer);
+      if (origin) window.parent.postMessage({ type: 'zerowallscience:ready' }, origin);
+    }
+    if (document.querySelector('[data-desktop-version]')) void refreshDownloadLinks();
+    initPortal();
+  </script>
 </body></html>
